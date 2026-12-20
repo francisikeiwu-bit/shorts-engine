@@ -20,5 +20,11 @@ Scripts are written by Claude inside the project, on the owner's Claude plan, so
    - `awaiting_script_approval`: commit and push, then tell Francis the Short is ready, listing
      the three titles, the field note and any flags from `signoff.json`.
 
+## After script approval: make the video
+
+7. Write `shorts/<id>/shots.json` following `engine/prompts/shots.md`.
+8. Commit, push, then run the `render` workflow on GitHub with the Short's id (voice on).
+9. Download the MP4 artifact and send it to Francis for the final-video approval tap.
+
 Rules that never bend: no expert persona, no diagnosis, no invented facts, the signature hook is never
 mentioned in words, and buzzwords appear only as satire of pop-psychology.
