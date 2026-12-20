@@ -29,6 +29,8 @@ jobs:
           pip install -r requirements.txt -r requirements-voice.txt && python -m spacy download en_core_web_sm
       - name: Voice
         if: inputs.voice
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: python -m engine.voice short "shorts/${{ inputs.short }}"
       - name: Music bed and sound effects
         if: inputs.voice

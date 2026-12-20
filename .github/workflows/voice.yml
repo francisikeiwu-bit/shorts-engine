@@ -7,7 +7,7 @@ on:
         required: true
         default: samples
         type: choice
-        options: [samples, narrators, short]
+        options: [samples, narrators, eleven_audition, short]
       short:
         description: "Short id (folder under shorts/) when mode is short"
         required: false
@@ -34,7 +34,18 @@ jobs:
         run: |
           python -m engine.voice narrators out/narrators
           for f in out/narrators/*.wav; do ffmpeg -loglevel error -y -i "$f" -b:a 128k "out/narrators/narrator-$(basename "${f%.wav}").mp3" && rm "$f"; done
+      - name: ElevenLabs narrator audition
+        if: inputs.mode == 'eleven_audition'
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          python -m engine.eleven audition out/eleven
+          cd out/eleven
+          for f in *.wav; do [ -e "$f" ] && ffmpeg -loglevel error -y -i "$f" -b:a 128k "${f%.wav}.mp3" && rm "$f"; done
+          for f in *.mp3 voices.json; do mv "$f" "el-$f"; done
       - name: Voice a Short
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         if: inputs.mode == 'short'
         run: |
           python -m engine.voice short "shorts/${{ inputs.short }}"
@@ -51,3 +62,4 @@ jobs:
           gh release view previews >/dev/null 2>&1 || gh release create previews --title "Previews" --notes "Latest voice samples, style sheets and renders for review." --prerelease
           if ls out/voices/*.mp3 >/dev/null 2>&1; then gh release upload previews out/voices/*.mp3 --clobber; fi
           if ls out/narrators/*.mp3 >/dev/null 2>&1; then gh release upload previews out/narrators/*.mp3 --clobber; fi
+          if ls out/eleven/el-* >/dev/null 2>&1; then gh release upload previews out/eleven/el-* --clobber; fi

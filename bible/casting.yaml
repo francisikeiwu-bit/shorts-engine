@@ -3,6 +3,8 @@
 engine: kokoro
 sample_rate: 24000
 speed: 1.0
+# A role can use ElevenLabs instead of Kokoro (Francis chose Starter, 2026-12-20):
+#   narrator: {engine: elevenlabs, voice_id: <id>, model: eleven_multilingual_v2}
 roles:
   # Francis (2026-12-20): narrator male, British or American, soulful, not too fast but not laboured.
   narrator: {voice: am_michael, lang: a}

@@ -29,18 +29,26 @@ def _casting() -> dict:
 
 class Voicer:
     def __init__(self, casting: dict):
-        from kokoro import KPipeline  # imported lazily: heavy, only on the voice runner
-
         self.casting = casting
         self.rate = casting["sample_rate"]
         self.speed = casting.get("speed", 1.0)
         self._pipes: dict = {}
-        self._KPipeline = KPipeline
 
     def _pipe(self, lang: str):
         if lang not in self._pipes:
-            self._pipes[lang] = self._KPipeline(lang_code=lang)
+            from kokoro import KPipeline  # imported lazily: heavy, only on the voice runner
+
+            self._pipes[lang] = KPipeline(lang_code=lang)
         return self._pipes[lang]
+
+    def say_role(self, text: str, role: dict, previous_text: str | None = None, next_text: str | None = None):
+        """Voices a line with the role's engine: Kokoro (default) or ElevenLabs."""
+        if role.get("engine") == "elevenlabs":
+            from engine import eleven
+
+            return eleven.tts(text, role["voice_id"], role.get("model", "eleven_multilingual_v2"), self.speed,
+                              role.get("settings"), previous_text, next_text)
+        return self.say(text, role["voice"], role["lang"])
 
     def say(self, text: str, voice: str, lang: str):
         """Returns (audio as float32 numpy array, list of word timings in seconds)."""
@@ -107,10 +115,15 @@ def _voice_all(script: dict, casting: dict, short_dir: Path, speed: float):
     v.speed = speed
     (short_dir / "audio").mkdir(exist_ok=True)
     durations, words = {}, {}
+    flat = [l["text"] for b in script["beats"] for l in b["lines"]]
+    k = 0
     for bi, beat in enumerate(script["beats"]):
         for li, line in enumerate(beat["lines"]):
             role = casting["roles"][roles[line["speaker"]]]
-            audio, w = v.say(line["text"], role["voice"], role["lang"])
+            prev_t = flat[k - 1] if k > 0 else None
+            next_t = flat[k + 1] if k + 1 < len(flat) else None
+            k += 1
+            audio, w = v.say_role(line["text"], role, prev_t, next_t)
             sf.write(short_dir / f"audio/b{bi:02d}_l{li}.wav", audio, v.rate)
             durations[(bi, li)] = len(audio) / v.rate
             words[(bi, li)] = w
