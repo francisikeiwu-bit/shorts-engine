@@ -2,13 +2,14 @@
 # (Actions -> voice -> mode=samples). Kokoro voice ids: a*_ = American, b*_ = British.
 engine: kokoro
 sample_rate: 24000
-speed: 1.05
+speed: 1.0
 roles:
-  narrator: {voice: bm_george, lang: b}
-  female_1: {voice: bf_emma, lang: b}
-  male_1: {voice: bm_lewis, lang: b}
-  female_2: {voice: bf_isabella, lang: b}
-  male_2: {voice: am_michael, lang: a}
+  # Francis (2026-12-20): narrator male, British or American, soulful, not too fast but not laboured.
+  narrator: {voice: am_michael, lang: a}
+  female_1: {voice: af_heart, lang: a}
+  male_1: {voice: am_puck, lang: a}
+  female_2: {voice: bf_emma, lang: b}
+  male_2: {voice: bm_george, lang: b}
 sample_candidates:
   - bf_emma
   - bf_isabella
