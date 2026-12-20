@@ -11,6 +11,8 @@ on:
       short:
         description: "Short id (folder under shorts/) when mode is short"
         required: false
+permissions:
+  contents: write
 jobs:
   voice:
     runs-on: ubuntu-latest
@@ -37,3 +39,9 @@ jobs:
           name: voice-${{ inputs.mode }}-${{ github.run_number }}
           path: out/
           retention-days: 30
+      - name: Publish to the "previews" release (easy to open from GitHub)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view previews >/dev/null 2>&1 || gh release create previews --title "Previews" --notes "Latest voice samples, style sheets and renders for review." --prerelease
+          if ls out/voices/*.mp3 >/dev/null 2>&1; then gh release upload previews out/voices/*.mp3 --clobber; fi

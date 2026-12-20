@@ -9,6 +9,8 @@ on:
         description: "Voice it with Kokoro first (otherwise silent with estimated timing)"
         type: boolean
         default: true
+permissions:
+  contents: write
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -42,3 +44,9 @@ jobs:
             render/out/*.mp4
             shorts/${{ inputs.short }}/timeline.json
           retention-days: 30
+      - name: Publish to the "previews" release (easy to open from GitHub)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view previews >/dev/null 2>&1 || gh release create previews --title "Previews" --notes "Latest voice samples, style sheets and renders for review." --prerelease
+          gh release upload previews render/out/*.mp4 --clobber
