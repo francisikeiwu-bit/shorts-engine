@@ -39,7 +39,7 @@ export const PanelView: React.FC<{panel: Panel; index: number; children?: React.
   const {fps} = useVideoConfig();
   const s = pop(frame, fps, index * 8);
   const [bg, ink] = TONES[panel.tone ?? (index ? 'alarm' : 'calm')];
-  const shake = panel.tone === 'alarm' ? Math.sin(frame * 1.7) * 4 : 0;
+  const shake = 0; // Francis: no shaking
   return (
     <div style={{flex: 1, margin: 18, borderRadius: 40, background: bg, padding: 40, display: 'flex', flexDirection: 'column', transform: `translateY(${(1 - s) * 200}px) translateX(${shake}px)`, opacity: s, position: 'relative', overflow: 'hidden'}}>
       <div style={{font: `900 40px ${FONT}`, letterSpacing: 3, color: ink, opacity: 0.8}}>{panel.title}</div>

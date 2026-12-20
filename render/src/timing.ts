@@ -25,8 +25,9 @@ export const estimateTimeline = (script: Script): Timeline => ({
   }),
 });
 
-export const allWords = (tl: Timeline): Word[] =>
-  tl.beats.flatMap((b) => b.lines.flatMap((l, li) => (l.words ?? []).map((w) => ({...w, lineId: `${b.index}-${li}`}))));
+export const allWords = (tl: Timeline, speaker?: string): Word[] =>
+  tl.beats.flatMap((b) => b.lines.flatMap((l, li) =>
+    speaker && l.speaker !== speaker ? [] : (l.words ?? []).map((w) => ({...w, lineId: `${b.index}-${li}`}))));
 
 // Mouth openness 0..1 for a speaker at absolute time `now`.
 export const talkAmount = (tl: Timeline, speaker: string, now: number): number => {

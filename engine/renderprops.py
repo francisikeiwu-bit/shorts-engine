@@ -21,12 +21,15 @@ def build(short_dir: Path) -> Path:
     audio_src = None
     if (short_dir / "timeline.json").exists():
         timeline = json.loads((short_dir / "timeline.json").read_text(encoding="utf-8"))
-    voice = short_dir / "audio" / "voice.wav"
-    if voice.exists():
-        dest = ROOT / "render" / "public" / script["id"]
-        dest.mkdir(parents=True, exist_ok=True)
-        shutil.copy(voice, dest / "voice.wav")
-        audio_src = f"{script['id']}/voice.wav"
+    # Prefer the full mix (voice + music bed + sfx from engine.sound); fall back to the bare voice.
+    for name in ("mix.wav", "voice.wav"):
+        track = short_dir / "audio" / name
+        if track.exists():
+            dest = ROOT / "render" / "public" / script["id"]
+            dest.mkdir(parents=True, exist_ok=True)
+            shutil.copy(track, dest / name)
+            audio_src = f"{script['id']}/{name}"
+            break
     bg_dir = ROOT / "render" / "public" / "bg"
     bg_images = {p.stem: f"bg/{p.name}" for p in sorted(bg_dir.glob("*.png"))} if bg_dir.exists() else {}
     props = {"script": script, "shots": {"beats": shots["beats"]}, "looks": shots["looks"], "timeline": timeline,

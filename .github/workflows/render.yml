@@ -30,6 +30,9 @@ jobs:
       - name: Voice
         if: inputs.voice
         run: python -m engine.voice short "shorts/${{ inputs.short }}"
+      - name: Music bed and sound effects
+        if: inputs.voice
+        run: python -m engine.sound "shorts/${{ inputs.short }}"
       - run: pip install -r requirements.txt
       - run: python -m engine.renderprops "shorts/${{ inputs.short }}"
       - working-directory: render

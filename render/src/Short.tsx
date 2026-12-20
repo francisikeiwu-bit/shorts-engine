@@ -29,7 +29,7 @@ const camera = (move: Shot['camera'], p: number, frame: number) => {
     case 'pan_left': return `scale(1.1) translateX(${interpolate(p, [0, 1], [40, -40])}px)`;
     case 'pan_right': return `scale(1.1) translateX(${interpolate(p, [0, 1], [-40, 40])}px)`;
     case 'zoom_in_fast': return `scale(${interpolate(p, [0, 0.3, 1], [1, 1.22, 1.26], {extrapolateRight: 'clamp'})})`;
-    case 'shake': return `translate(${Math.sin(frame * 2.1) * 8}px, ${Math.cos(frame * 1.7) * 6}px) scale(1.04)`;
+    case 'shake': return `scale(${interpolate(p, [0, 1], [1, 1.06])})`; // Francis: no shaking; treated as a gentle push
     default: return `scale(${interpolate(p, [0, 1], [1, 1.03])})`;
   }
 };
@@ -76,7 +76,7 @@ const BeatView: React.FC<{shot: Shot; props: ShortProps; tl: Timeline; offset: n
 export const Short: React.FC<ShortProps> = (props) => {
   const {fps} = useVideoConfig();
   const tl = props.timeline ?? estimateTimeline(props.script);
-  const words = allWords(tl);
+  const words = allWords(tl, 'narrator');
   return (
     <AbsoluteFill style={{background: '#111'}}>
       {tl.beats.map((b, i) => {

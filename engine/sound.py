@@ -1,0 +1,199 @@
+"""Original background music and sound effects, synthesised in code (no licences needed).
+
+  python -m engine.sound shorts/<id>     reads timeline.json + audio/voice.wav -> audio/mix.wav
+
+Music is a soft lo-fi bed whose key and tempo follow the Short's emotional register. It ducks under
+speech. Beat `sfx` cues (pop, whoosh, ding, tick...) are matched by keyword and placed at the beat start.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+SR = 24000
+NOTE = {n: i for i, n in enumerate(["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"])}
+
+# register -> (bpm, chords as lists of note names with octave, mood brightness 0..1)
+MOODS = {
+    "comedy": (92, [["F3", "A3", "C4", "E4"], ["E3", "G3", "B3", "D4"], ["D3", "F3", "A3", "C4"], ["C3", "E3", "G3", "B3"]], 0.8),
+    "tension": (74, [["A2", "C3", "E3", "G3"], ["F2", "A2", "C3", "E3"], ["D3", "F3", "A3", "C4"], ["E2", "G#2", "B2", "D3"]], 0.35),
+    "reveal": (84, [["D3", "F3", "A3", "E4"], ["G2", "B2", "F3", "A3"], ["C3", "E3", "G3", "D4"], ["A2", "C3", "E3", "G3"]], 0.6),
+    "relief": (78, [["C3", "E3", "G3", "D4"], ["A2", "C3", "E3", "B3"], ["F2", "A2", "C3", "G3"], ["G2", "B2", "D3", "A3"]], 0.7),
+}
+
+
+def hz(note: str) -> float:
+    name, octave = note[:-1], int(note[-1])
+    return 440.0 * 2 ** ((NOTE[name] - 9) / 12 + (octave - 4))
+
+
+def lowpass(x: np.ndarray, cutoff: float) -> np.ndarray:
+    a = np.exp(-2 * np.pi * cutoff / SR)
+    y = np.empty_like(x)
+    acc = 0.0
+    for i in range(len(x)):  # simple one-pole filter
+        acc = (1 - a) * x[i] + a * acc
+        y[i] = acc
+    return y
+
+
+def _keys(freq: float, dur: float, bright: float) -> np.ndarray:
+    t = np.arange(int(dur * SR)) / SR
+    env = np.exp(-t * 1.6) * (1 - np.exp(-t * 60))
+    tone = np.sin(2 * np.pi * freq * t) + 0.35 * bright * np.sin(4 * np.pi * freq * t) + 0.12 * np.sin(6 * np.pi * freq * t)
+    tone *= 1 + 0.003 * np.sin(2 * np.pi * 5 * t)  # gentle wobble
+    return tone * env
+
+
+def music(duration: float, register: str, seed: int = 7) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    bpm, chords, bright = MOODS.get(register, MOODS["reveal"])
+    beat = 60 / bpm
+    bar = beat * 4
+    n = int((duration + 2) * SR)
+    out = np.zeros(n, dtype=np.float64)
+    t_bar, k = 0.0, 0
+    while t_bar < duration + 1:
+        chord = chords[k % len(chords)]
+        i0 = int(t_bar * SR)
+        for j, note in enumerate(chord):  # slightly strummed chord
+            s = _keys(hz(note), bar * 1.1, bright) * 0.16
+            a = i0 + int(j * 0.018 * SR)
+            out[a:a + len(s)] += s[: max(0, n - a)]
+        # bass: root an octave down on beats 1 and 3
+        for b in (0, 2):
+            f = hz(chord[0]) / 2
+            t = np.arange(int(beat * 1.5 * SR)) / SR
+            s = np.sin(2 * np.pi * f * t) * np.exp(-t * 2.5) * 0.22
+            a = i0 + int(b * beat * SR)
+            out[a:a + len(s)] += s[: max(0, n - a)]
+        # soft kick on 1 and 3, brushed hat on the off-beats
+        for b in range(4):
+            a = i0 + int(b * beat * SR)
+            if b % 2 == 0:
+                t = np.arange(int(0.25 * SR)) / SR
+                kick = np.sin(2 * np.pi * (50 + 60 * np.exp(-t * 30)) * t) * np.exp(-t * 14) * 0.35
+                out[a:a + len(kick)] += kick[: max(0, n - a)]
+            h = rng.normal(0, 1, int(0.06 * SR)) * np.exp(-np.arange(int(0.06 * SR)) / SR * 70) * 0.05
+            ah = a + int(beat * SR / 2)
+            out[ah:ah + len(h)] += h[: max(0, n - ah)]
+        t_bar += bar
+        k += 1
+    out = lowpass(out, 2600 + 1800 * bright)
+    crackle = (rng.random(n) > 0.9993) * rng.normal(0, 0.3, n)
+    out += lowpass(crackle + rng.normal(0, 0.004, n), 3000)
+    fade = int(1.5 * SR)
+    out[:fade] *= np.linspace(0, 1, fade)
+    end = int(duration * SR)
+    out[end - fade:end] *= np.linspace(1, 0, fade)
+    out[end:] = 0
+    return out[: int(duration * SR)]
+
+
+def _t(d: float) -> np.ndarray:
+    return np.arange(int(d * SR)) / SR
+
+
+def sfx(kind: str, rng: np.random.Generator) -> np.ndarray:
+    if kind == "pop":
+        t = _t(0.12)
+        return np.sin(2 * np.pi * (900 - 2500 * t) * t) * np.exp(-t * 40) * 0.5
+    if kind == "whoosh":
+        t = _t(0.6)
+        noise = rng.normal(0, 1, len(t))
+        env = np.sin(np.pi * t / 0.6) ** 2
+        return lowpass(noise, 1800) * env * 0.5
+    if kind == "ding":
+        t = _t(1.2)
+        return sum(np.sin(2 * np.pi * f * t) * np.exp(-t * d) * a for f, d, a in [(1318, 3, 0.4), (2637, 5, 0.15), (3950, 7, 0.06)])
+    if kind == "tick":
+        out = np.zeros(int(1.0 * SR))
+        for i in range(4):
+            a = int(i * 0.25 * SR)
+            c = rng.normal(0, 1, 200) * np.exp(-np.arange(200) / 30) * 0.4
+            out[a:a + 200] += c
+        return out
+    if kind == "click":
+        out = np.zeros(int(0.9 * SR))
+        for i in range(9):
+            a = int((i * 0.09 + rng.random() * 0.03) * SR)
+            c = rng.normal(0, 1, 300) * np.exp(-np.arange(300) / 40) * 0.25
+            out[a:a + 300] += c
+        return out
+    if kind == "thud":
+        t = _t(0.4)
+        return (np.sin(2 * np.pi * (70 + 80 * np.exp(-t * 25)) * t) * np.exp(-t * 10) + rng.normal(0, 0.15, len(t)) * np.exp(-t * 40)) * 0.6
+    if kind == "rumble":
+        t = _t(1.5)
+        return lowpass(rng.normal(0, 1, len(t)), 120) * np.sin(np.pi * t / 1.5) * 1.5
+    if kind == "rewind":
+        t = _t(0.7)
+        return np.sin(2 * np.pi * (300 + 1500 * t ** 2) * t) * 0.12 * np.sin(np.pi * t / 0.7)
+    if kind == "paper":
+        t = _t(0.4)
+        return lowpass(rng.normal(0, 1, len(t)), 4000) * np.exp(-t * 6) * 0.25
+    return np.zeros(1)
+
+
+KEYWORDS = [
+    ("rewind", "rewind"), ("whoosh", "whoosh"), ("swoosh", "whoosh"), ("pop", "pop"), ("knock", "pop"),
+    ("ding", "ding"), ("chime", "ding"), ("bell", "ding"), ("tick", "tick"), ("clock", "tick"), ("timer", "tick"),
+    ("keyboard", "click"), ("typing", "click"), ("click", "click"), ("gavel", "thud"), ("thud", "thud"),
+    ("slap", "thud"), ("stamp", "thud"), ("rumble", "rumble"), ("paper", "paper"), ("page", "paper"),
+    ("scroll", "paper"), ("pencil", "paper"), ("confetti", "pop"),
+]
+
+
+def cues(text: str) -> list[str]:
+    text = (text or "").lower()
+    found = []
+    for word, kind in KEYWORDS:
+        if word in text and kind not in found:
+            found.append(kind)
+    return found[:2]
+
+
+def mix(short_dir: Path) -> Path:
+    import soundfile as sf
+
+    timeline = json.loads((short_dir / "timeline.json").read_text(encoding="utf-8"))
+    script = json.loads((short_dir / "script.json").read_text(encoding="utf-8"))
+    voice, sr = sf.read(short_dir / "audio" / "voice.wav", dtype="float32")
+    assert sr == SR, f"expected {SR} Hz voice"
+    n = len(voice)
+    register = script["brief"]["register"]
+    bed = music(n / SR, register)[:n]
+    bed = np.pad(bed, (0, n - len(bed)))
+
+    # Duck the music under speech: -6 dB more while anyone talks, with smooth ramps.
+    speech = np.zeros(n)
+    for b in timeline["beats"]:
+        for line in b["lines"]:
+            a, z = int(line["start"] * SR), int((line["start"] + line["duration"]) * SR)
+            speech[a:z] = 1
+    speech = lowpass(speech, 3.0)
+    gain = 0.16 * (1 - 0.55 * np.clip(speech * 1.4, 0, 1))
+    out = voice.astype(np.float64) + bed * gain
+
+    rng = np.random.default_rng(3)
+    for b, sb in zip(timeline["beats"], script["beats"]):
+        for j, kind in enumerate(cues(sb.get("sfx", ""))):
+            s = sfx(kind, rng) * 0.6
+            a = int((b["start"] + 0.05 + j * 0.25) * SR)
+            out[a:a + len(s)] += s[: max(0, n - a)]
+        out_a = int(b["start"] * SR)  # a soft transition whoosh on every cut
+        w = sfx("whoosh", rng) * 0.08
+        out[out_a:out_a + len(w)] += w[: max(0, n - out_a)]
+
+    peak = float(np.max(np.abs(out))) or 1.0
+    out = out * min(1.0, 0.95 / peak)
+    path = short_dir / "audio" / "mix.wav"
+    sf.write(path, out.astype(np.float32), SR)
+    return path
+
+
+if __name__ == "__main__":
+    print(mix(Path(sys.argv[1])))
