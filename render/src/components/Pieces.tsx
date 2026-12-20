@@ -182,15 +182,37 @@ export const Overlay: React.FC<{kind: string; beatFrames: number}> = ({kind, bea
     }
     case 'exit_sign':
       return <div style={{position: 'absolute', top: 260, left: 380, padding: '14px 40px', background: '#1db954', color: '#fff', font: `900 70px ${FONT}`, borderRadius: 12, opacity: Math.sin(frame / 3) > -0.3 ? 1 : 0.3}}>EXIT</div>;
-    case 'courtroom':
+    case 'courtroom': {
+      // A tiny courtroom inside Dev's head: wigged jurors, a judge with a gavel, wood panelling.
+      const juror = (x: number, y: number, i: number) => (
+        <g key={i} transform={`translate(${x},${y + Math.sin(frame / 5 + i) * 5})`}>
+          <path d="M-58 150 Q-60 40 0 34 Q60 40 58 150 Z" fill="#1d1d24" />
+          <path d="M-14 36 L0 70 L14 36" fill="#fff" />
+          <circle r={40} fill={['#f1d3b3', '#c68642', '#8d5524', '#e0ac69', '#a86b3c', '#f1c27d'][i % 6]} />
+          {[...Array(7)].map((_, k) => <circle key={k} cx={-40 + k * 13.3} cy={-30 + Math.abs(k - 3) * 5} r={13} fill="#f4f4f0" stroke="#d6d6cf" strokeWidth={2} />)}
+          <circle cx={-46} cy={0} r={11} fill="#f4f4f0" /><circle cx={46} cy={0} r={11} fill="#f4f4f0" />
+          <circle cx={-13} cy={4} r={5} fill="#111" /><circle cx={13} cy={4} r={5} fill="#111" />
+          <path d={`M-12 22 Q0 ${18 + (i % 3) * 4} 12 22`} stroke="#5a1f1f" strokeWidth={4} fill="none" strokeLinecap="round" />
+        </g>
+      );
+      const gavel = Math.max(0, Math.sin(frame / 4)) * -40;
       return (
         <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
-          <rect x={290} y={520} width={500} height={200} fill="#6b3e26" />
-          <rect x={250} y={500} width={580} height={40} fill="#4a2a19" />
-          <g transform={`rotate(${Math.max(0, Math.sin(frame / 4)) * -40},720,470)`}><rect x={700} y={400} width={30} height={140} fill="#3a2414" /><rect x={660} y={380} width={110} height={50} rx={10} fill="#3a2414" /></g>
-          {[...Array(6)].map((_, i) => <g key={i} transform={`translate(${190 + i * 140},${1000 + Math.sin(frame / 5 + i) * 6})`}><circle r={38} fill="#f1d3b3" /><rect x={-46} y={-62} width={92} height={40} rx={18} fill="#eee" /><rect x={-40} y={40} width={80} height={110} rx={20} fill="#222" /></g>)}
+          <rect x={0} y={300} width={1080} height={420} fill="#5a3320" />
+          {[...Array(6)].map((_, i) => <rect key={i} x={40 + i * 170} y={340} width={140} height={340} rx={8} fill="none" stroke="#3e2213" strokeWidth={8} />)}
+          <rect x={360} y={250} width={360} height={70} rx={10} fill="#e8c36a" stroke="#8a6d3b" strokeWidth={6} />
+          <text x={540} y={300} textAnchor="middle" fontFamily="Georgia, serif" fontWeight={700} fontSize={40} fill="#5a3320">ORDER</text>
+          {juror(540, 560, 0)}
+          <rect x={250} y={640} width={580} height={240} fill="#6b3e26" />
+          <rect x={230} y={620} width={620} height={40} rx={8} fill="#4a2a19" />
+          <rect x={300} y={690} width={480} height={160} rx={8} fill="none" stroke="#4a2a19" strokeWidth={8} />
+          <g transform={`rotate(${gavel},720,620)`}><rect x={705} y={500} width={26} height={130} rx={8} fill="#3a2414" /><rect x={660} y={470} width={116} height={52} rx={14} fill="#3a2414" /></g>
+          <rect x={0} y={1120} width={1080} height={70} fill="#4a2a19" />
+          {[...Array(6)].map((_, i) => juror(110 + i * 172, 1020, i + 1))}
+          <rect x={0} y={1180} width={1080} height={200} fill="#6b3e26" />
         </svg>
       );
+    }
     case 'ledger':
       return (
         <div style={{position: 'absolute', left: 140, right: 140, top: 300, height: interpolate(p, [0, 0.4], [0, 900], {extrapolateRight: 'clamp'}), overflow: 'hidden', background: '#f3e6b5', border: '8px solid #8a6d3b', borderRadius: 20}} />
