@@ -1,2 +1,52 @@
 # Every approved Short, oldest first. The slate rotates registers, presets and hooks from this log.
-shorts: []
+shorts:
+- id: 001-P01-S01-comedy
+  title: He Spent 25 Minutes Writing 'No' and Sent 'Sure!'
+  pattern: P01
+  scene: S01
+  register: comedy
+  preset: A
+  hook_category: fourth_wall
+  prop: mug
+  prop_stage: 0
+  approved: '2026-12-20T16:10:34+00:00'
+- id: 002-P02-S02-tension
+  title: She Said 'I Like You.' He Replied 14 Hours Later.
+  pattern: P02
+  scene: S02
+  register: tension
+  preset: B
+  hook_category: poster
+  prop: bookshelf
+  prop_stage: 0
+  approved: '2026-12-20T16:10:34+00:00'
+- id: 003-P03-S05-reveal
+  title: Why You Crash the Moment Something Goes Well
+  pattern: P03
+  scene: S05
+  register: reveal
+  preset: C
+  hook_category: series_gag
+  prop: gerald
+  prop_stage: 0
+  approved: '2026-12-20T16:10:35+00:00'
+- id: 004-P04-S04-relief
+  title: The Text From Mum She Almost Answered Wrong
+  pattern: P04
+  scene: S04
+  register: relief
+  preset: A
+  hook_category: environment_flip
+  prop: trophy
+  prop_stage: 0
+  approved: '2026-12-20T16:10:35+00:00'
+- id: 005-P05-S03-comedy
+  title: She Can't Watch Anyone Split a Bill
+  pattern: P05
+  scene: S03
+  register: comedy
+  preset: B
+  hook_category: poster
+  prop: bookshelf
+  prop_stage: 1
+  approved: '2026-12-20T16:10:35+00:00'
