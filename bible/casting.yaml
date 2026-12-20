@@ -28,3 +28,23 @@ sample_candidates:
 sample_text: >-
   Dev has not opened the message. Dinner is already cancelled.
   Inside, a full court is now in session. The charge: wanting to eat pasta.
+# Every free male Kokoro voice, for the narrator audition (voice.yml mode=narrators).
+narrator_candidates:
+  - am_michael
+  - am_fenrir
+  - am_puck
+  - am_echo
+  - am_eric
+  - am_liam
+  - am_onyx
+  - am_adam
+  - am_santa
+  - bm_george
+  - bm_lewis
+  - bm_daniel
+  - bm_fable
+narrator_text: >-
+  Okay, so here's the thing. You know that moment when someone texts "can we talk?"
+  and your whole body just... quietly packs a suitcase? Yeah. Me too.
+  It's not that you're dramatic. Somewhere along the way, you learned that being ready
+  for bad news felt safer than being surprised by it. And honestly? That made sense, once.

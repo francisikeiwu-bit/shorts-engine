@@ -3,11 +3,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "samples = one clip per candidate voice; short = voice one Short"
+        description: "samples = one clip per candidate voice; narrators = every male voice reads a narrator line; short = voice one Short"
         required: true
         default: samples
         type: choice
-        options: [samples, short]
+        options: [samples, narrators, short]
       short:
         description: "Short id (folder under shorts/) when mode is short"
         required: false
@@ -29,6 +29,11 @@ jobs:
         run: |
           python -m engine.voice samples out/voices
           for f in out/voices/*.wav; do ffmpeg -loglevel error -y -i "$f" -b:a 96k "${f%.wav}.mp3" && rm "$f"; done
+      - name: Narrator audition
+        if: inputs.mode == 'narrators'
+        run: |
+          python -m engine.voice narrators out/narrators
+          for f in out/narrators/*.wav; do ffmpeg -loglevel error -y -i "$f" -b:a 128k "out/narrators/narrator-$(basename "${f%.wav}").mp3" && rm "$f"; done
       - name: Voice a Short
         if: inputs.mode == 'short'
         run: |
@@ -45,3 +50,4 @@ jobs:
         run: |
           gh release view previews >/dev/null 2>&1 || gh release create previews --title "Previews" --notes "Latest voice samples, style sheets and renders for review." --prerelease
           if ls out/voices/*.mp3 >/dev/null 2>&1; then gh release upload previews out/voices/*.mp3 --clobber; fi
+          if ls out/narrators/*.mp3 >/dev/null 2>&1; then gh release upload previews out/narrators/*.mp3 --clobber; fi

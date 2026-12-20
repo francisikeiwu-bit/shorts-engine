@@ -4,6 +4,7 @@ Runs on GitHub Actions (see .github/workflows/voice.yml), because the model weig
 downloaded from Hugging Face at run time.
 
   python -m engine.voice samples out/voices            one clip per candidate voice
+  python -m engine.voice narrators out/narrators       every free male voice reads a narrator line
   python -m engine.voice short shorts/<id>             voice every line, write timeline.json
 """
 from __future__ import annotations
@@ -153,21 +154,28 @@ def voice_short(short_dir: Path) -> dict:
     return timeline
 
 
-def samples(out_dir: Path) -> None:
+def samples(out_dir: Path, voices_key: str = "sample_candidates", text_key: str = "sample_text") -> None:
     import soundfile as sf
 
     casting = _casting()
     v = Voicer(casting)
     out_dir.mkdir(parents=True, exist_ok=True)
-    for voice in casting["sample_candidates"]:
-        audio, _ = v.say(casting["sample_text"], voice, voice[0])
-        sf.write(out_dir / f"{voice}.wav", audio, v.rate)
+    for i, voice in enumerate(casting[voices_key], 1):
+        try:
+            audio, _ = v.say(casting[text_key], voice, voice[0])
+        except Exception as exc:  # a voice id missing from this Kokoro release
+            print(f"{voice}: skipped ({exc})")
+            continue
+        name = f"{i:02d}-{voice}" if voices_key != "sample_candidates" else voice
+        sf.write(out_dir / f"{name}.wav", audio, v.rate)
         print(f"{voice}: {len(audio) / v.rate:.1f}s")
 
 
 def main(argv: list[str]) -> int:
     if len(argv) == 2 and argv[0] == "samples":
         samples(Path(argv[1]))
+    elif len(argv) == 2 and argv[0] == "narrators":
+        samples(Path(argv[1]), "narrator_candidates", "narrator_text")
     elif len(argv) == 2 and argv[0] == "short":
         tl = voice_short(Path(argv[1]))
         stretched = [b for b in tl["beats"] if b["stretched"] > 0]
