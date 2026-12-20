@@ -1,0 +1,152 @@
+"""Voices a Short with Kokoro (free, Apache-2.0) and builds the audio timeline.
+
+Runs on GitHub Actions (see .github/workflows/voice.yml), because the model weights are
+downloaded from Hugging Face at run time.
+
+  python -m engine.voice samples out/voices            one clip per candidate voice
+  python -m engine.voice short shorts/<id>             voice every line, write timeline.json
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import yaml
+
+from engine.bible import BIBLE_DIR
+
+LINE_GAP = 0.18      # seconds of air between lines inside a beat
+BEAT_PAD = 0.25      # seconds of air at the end of each beat
+
+
+def _casting() -> dict:
+    return yaml.safe_load((BIBLE_DIR / "casting.yaml").read_text(encoding="utf-8"))
+
+
+class Voicer:
+    def __init__(self, casting: dict):
+        from kokoro import KPipeline  # imported lazily: heavy, only on the voice runner
+
+        self.casting = casting
+        self.rate = casting["sample_rate"]
+        self.speed = casting.get("speed", 1.0)
+        self._pipes: dict = {}
+        self._KPipeline = KPipeline
+
+    def _pipe(self, lang: str):
+        if lang not in self._pipes:
+            self._pipes[lang] = self._KPipeline(lang_code=lang)
+        return self._pipes[lang]
+
+    def say(self, text: str, voice: str, lang: str):
+        """Returns (audio as float32 numpy array, list of word timings in seconds)."""
+        import numpy as np
+
+        chunks, words, offset = [], [], 0.0
+        for result in self._pipe(lang)(text, voice=voice, speed=self.speed):
+            audio = result.audio.cpu().numpy() if hasattr(result.audio, "cpu") else np.asarray(result.audio)
+            for tok in getattr(result, "tokens", None) or []:
+                if getattr(tok, "start_ts", None) is not None and tok.text.strip():
+                    words.append({"word": tok.text, "start": round(offset + tok.start_ts, 3), "end": round(offset + tok.end_ts, 3)})
+            chunks.append(audio)
+            offset += len(audio) / self.rate
+        audio = np.concatenate(chunks) if chunks else np.zeros(1, dtype="float32")
+        if not words:  # fall back to spreading words evenly by length
+            words = _even_words(text, len(audio) / self.rate)
+        return audio.astype("float32"), words
+
+
+def _even_words(text: str, duration: float) -> list[dict]:
+    tokens = text.split()
+    total = sum(len(t) for t in tokens) or 1
+    out, t = [], 0.0
+    for tok in tokens:
+        d = duration * len(tok) / total
+        out.append({"word": tok, "start": round(t, 3), "end": round(t + d, 3)})
+        t += d
+    return out
+
+
+def build_timeline(script: dict, durations: dict) -> dict:
+    """Places voiced lines inside beats. A beat stretches if its audio runs long.
+
+    `durations` maps (beat_index, line_index) -> seconds of audio.
+    """
+    beats_out, t = [], 0.0
+    for bi, beat in enumerate(script["beats"]):
+        planned = float(beat["t"][1]) - float(beat["t"][0])
+        cursor, lines = 0.15, []
+        for li, line in enumerate(beat["lines"]):
+            d = durations[(bi, li)]
+            lines.append({"speaker": line["speaker"], "text": line["text"], "start": round(t + cursor, 3), "duration": round(d, 3),
+                          "file": f"audio/b{bi:02d}_l{li}.wav"})
+            cursor += d + LINE_GAP
+        length = max(planned, cursor - LINE_GAP + BEAT_PAD)
+        beats_out.append({"index": bi, "start": round(t, 3), "end": round(t + length, 3), "planned": planned,
+                          "stretched": round(length - planned, 3), "lines": lines})
+        t += length
+    return {"id": script["id"], "duration": round(t, 3), "beats": beats_out}
+
+
+def voice_short(short_dir: Path) -> dict:
+    import numpy as np
+    import soundfile as sf
+
+    casting = _casting()
+    script = json.loads((short_dir / "script.json").read_text(encoding="utf-8"))
+    roles = {c["id"]: c["voice"] for c in script["cast"]}
+    v = Voicer(casting)
+    (short_dir / "audio").mkdir(exist_ok=True)
+    durations, words = {}, {}
+    for bi, beat in enumerate(script["beats"]):
+        for li, line in enumerate(beat["lines"]):
+            role = casting["roles"][roles[line["speaker"]]]
+            audio, w = v.say(line["text"], role["voice"], role["lang"])
+            sf.write(short_dir / f"audio/b{bi:02d}_l{li}.wav", audio, v.rate)
+            durations[(bi, li)] = len(audio) / v.rate
+            words[(bi, li)] = w
+    timeline = build_timeline(script, durations)
+    for beat in timeline["beats"]:
+        for li, line in enumerate(beat["lines"]):
+            line["words"] = [{**w, "start": round(line["start"] + w["start"], 3), "end": round(line["start"] + w["end"], 3)}
+                             for w in words[(beat["index"], li)]]
+    # One continuous voice track for the renderer.
+    track = np.zeros(int(timeline["duration"] * v.rate) + v.rate, dtype="float32")
+    for beat in timeline["beats"]:
+        for line in beat["lines"]:
+            data, _ = sf.read(short_dir / line["file"], dtype="float32")
+            i = int(line["start"] * v.rate)
+            track[i:i + len(data)] += data
+    sf.write(short_dir / "audio/voice.wav", np.clip(track, -1, 1), v.rate)
+    (short_dir / "timeline.json").write_text(json.dumps(timeline, indent=2) + "\n", encoding="utf-8")
+    return timeline
+
+
+def samples(out_dir: Path) -> None:
+    import soundfile as sf
+
+    casting = _casting()
+    v = Voicer(casting)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for voice in casting["sample_candidates"]:
+        audio, _ = v.say(casting["sample_text"], voice, voice[0])
+        sf.write(out_dir / f"{voice}.wav", audio, v.rate)
+        print(f"{voice}: {len(audio) / v.rate:.1f}s")
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) == 2 and argv[0] == "samples":
+        samples(Path(argv[1]))
+    elif len(argv) == 2 and argv[0] == "short":
+        tl = voice_short(Path(argv[1]))
+        stretched = [b for b in tl["beats"] if b["stretched"] > 0]
+        print(f"Voiced {tl['id']}: {tl['duration']:.1f}s, {len(stretched)} beats stretched to fit their audio")
+    else:
+        print(__doc__)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

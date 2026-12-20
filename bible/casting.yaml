@@ -1,0 +1,29 @@
+# Which Kokoro voice plays each role in scripts. Francis picks from the samples
+# (Actions -> voice -> mode=samples). Kokoro voice ids: a*_ = American, b*_ = British.
+engine: kokoro
+sample_rate: 24000
+speed: 1.0
+roles:
+  narrator: {voice: bm_george, lang: b}
+  female_1: {voice: bf_emma, lang: b}
+  male_1: {voice: bm_lewis, lang: b}
+  female_2: {voice: bf_isabella, lang: b}
+  male_2: {voice: am_michael, lang: a}
+sample_candidates:
+  - bf_emma
+  - bf_isabella
+  - bf_alice
+  - bf_lily
+  - bm_george
+  - bm_lewis
+  - bm_daniel
+  - bm_fable
+  - af_heart
+  - af_bella
+  - af_nicole
+  - am_michael
+  - am_fenrir
+  - am_puck
+sample_text: >-
+  Dev has not opened the message. Dinner is already cancelled.
+  Inside, a full court is now in session. The charge: wanting to eat pasta.

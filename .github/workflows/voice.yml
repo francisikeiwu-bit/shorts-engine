@@ -1,0 +1,39 @@
+name: voice
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "samples = one clip per candidate voice; short = voice one Short"
+        required: true
+        default: samples
+        type: choice
+        options: [samples, short]
+      short:
+        description: "Short id (folder under shorts/) when mode is short"
+        required: false
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt -r requirements-voice.txt
+      - name: Voice samples
+        if: inputs.mode == 'samples'
+        run: |
+          python -m engine.voice samples out/voices
+          for f in out/voices/*.wav; do ffmpeg -loglevel error -y -i "$f" -b:a 96k "${f%.wav}.mp3" && rm "$f"; done
+      - name: Voice a Short
+        if: inputs.mode == 'short'
+        run: |
+          python -m engine.voice short "shorts/${{ inputs.short }}"
+          mkdir -p out && cp -r "shorts/${{ inputs.short }}/audio" "shorts/${{ inputs.short }}/timeline.json" out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-${{ inputs.mode }}-${{ github.run_number }}
+          path: out/
+          retention-days: 30
