@@ -1,0 +1,52 @@
+name: art
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "style = 3 style options to pick from; library = all rooms in the chosen style (commits them)"
+        required: true
+        default: style
+        type: choice
+        options: [style, library]
+permissions:
+  contents: write
+jobs:
+  art:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22", cache: npm, cache-dependency-path: render/package-lock.json}
+      - run: pip install -r requirements.txt
+      - name: Generate
+        run: python -m engine.art ${{ inputs.mode }}
+      - name: Style sheet stills (each style behind the real animated cast)
+        if: inputs.mode == 'style'
+        run: |
+          python -m engine.renderprops shorts/001-P01-S01-comedy
+          cd render && npm ci && npx remotion browser ensure
+          mkdir -p out/styles
+          for d in public/styles/*/; do
+            s=$(basename "$d")
+            python3 -c "import json,sys;p=json.load(open('props/001-P01-S01-comedy.json'));p['bgImages']={'kitchen_evening':'styles/$s/kitchen_evening.png'};json.dump(p,open('props/style.json','w'))"
+            npx remotion still src/index.ts Short "out/styles/$s-cast.png" --props=props/style.json --frame=850
+            cp "$d/kitchen_evening.png" "out/styles/$s-room.png"
+          done
+      - uses: actions/upload-artifact@v4
+        if: inputs.mode == 'style'
+        with:
+          name: styles-${{ github.run_number }}
+          path: render/out/styles/
+          retention-days: 30
+      - name: Commit the background library
+        if: inputs.mode == 'library'
+        run: |
+          git config user.name "shorts-engine bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add render/public/bg
+          git commit -m "Background library in the chosen style" && git push

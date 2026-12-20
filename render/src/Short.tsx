@@ -47,7 +47,7 @@ const BeatView: React.FC<{shot: Shot; props: ShortProps; tl: Timeline; offset: n
   return (
     <AbsoluteFill style={{opacity: enter, transform: `translateY(${(1 - enter) * 40}px)`}}>
       <AbsoluteFill style={{transform: camera(shot.camera, p, frame), transformOrigin: '50% 55%'}}>
-        <Background bg={shot.bg ?? 'plain'} palette={palette} />
+        <Background bg={shot.bg ?? 'plain'} palette={palette} image={props.bgImages?.[`${shot.bg ?? 'plain'}_${palette === 'night' ? 'evening' : palette === 'sepia' ? 'day' : palette}`] ?? null} />
         {layout === 'full' && (shot.characters ?? []).map((c, i) => (
           <CharacterSlot key={c.id + i} c={c} look={looks[c.id] ?? DEFAULT_LOOK} tl={tl} offset={offset} mugText={mugText} seed={index * 7 + i + 1} />
         ))}

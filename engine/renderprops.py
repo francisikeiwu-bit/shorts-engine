@@ -27,7 +27,10 @@ def build(short_dir: Path) -> Path:
         dest.mkdir(parents=True, exist_ok=True)
         shutil.copy(voice, dest / "voice.wav")
         audio_src = f"{script['id']}/voice.wav"
-    props = {"script": script, "shots": {"beats": shots["beats"]}, "looks": shots["looks"], "timeline": timeline, "audioSrc": audio_src}
+    bg_dir = ROOT / "render" / "public" / "bg"
+    bg_images = {p.stem: f"bg/{p.name}" for p in sorted(bg_dir.glob("*.png"))} if bg_dir.exists() else {}
+    props = {"script": script, "shots": {"beats": shots["beats"]}, "looks": shots["looks"], "timeline": timeline,
+             "audioSrc": audio_src, "bgImages": bg_images}
     out = ROOT / "render" / "props" / f"{script['id']}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")

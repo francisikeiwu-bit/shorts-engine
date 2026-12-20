@@ -1,11 +1,20 @@
 import React from 'react';
-import {useCurrentFrame} from 'remotion';
+import {Img, staticFile, useCurrentFrame} from 'remotion';
 import {PALETTES, type PaletteName} from '../palette';
 
 // Flat editorial rooms drawn in SVG (1080x1920). Generated art can replace these later.
-export const Background: React.FC<{bg: string; palette: PaletteName}> = ({bg, palette}) => {
+export const Background: React.FC<{bg: string; palette: PaletteName; image?: string | null}> = ({bg, palette, image}) => {
   const p = PALETTES[palette];
   const frame = useCurrentFrame();
+  if (image) {
+    // Generated room art with a slow drift so the background never sits still.
+    return (
+      <div style={{position: 'absolute', inset: 0, overflow: 'hidden'}}>
+        <Img src={staticFile(image)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.06 + frame * 0.0004}) translateX(${Math.sin(frame / 90) * 10}px)`, filter: palette === 'sepia' ? 'sepia(0.6) saturate(0.8)' : 'none'}} />
+        <div style={{position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 45%, transparent 60%, rgba(0,0,0,0.3))'}} />
+      </div>
+    );
+  }
   const W = 1080, H = 1920;
   const windowEl = (x: number, y: number, w: number, h: number) => (
     <g>

@@ -1,0 +1,36 @@
+# Art direction for generated backgrounds. Characters stay code-drawn (for lip sync), so rooms
+# are generated empty, with the lower half kept clear for the cast.
+model: gemini-nano-banana-2.1
+fallback_models: [gemini-3.1-flash-image, gemini-2.5-flash-image]
+aspect_ratio: "9:16"
+chosen_style: null   # set after Francis picks from the style sheet
+styles:
+  flat_editorial:
+    label: Flat editorial
+    prompt: >-
+      Flat vector editorial illustration, bold simple shapes, no outlines, muted mid-century palette
+      with one warm accent colour, soft paper grain, gentle long shadows, like a modern magazine spot illustration.
+  risograph:
+    label: Warm risograph
+    prompt: >-
+      Risograph print illustration with three ink colours (warm red, teal, mustard) on off-white paper,
+      visible halftone dots and slight ink misregistration, flat shapes, cosy and tactile.
+  pastel_soft:
+    label: Soft pastel 2D
+    prompt: >-
+      Soft pastel 2D illustration, rounded friendly shapes, gentle gradients, clean modern storybook look,
+      calm lighting, minimal detail.
+rules: >-
+  Empty interior, absolutely no people, no faces, no hands, no animals, no text, no letters, no logos, no brand
+  names. Vertical 9:16 composition. Keep the lower 55% of the frame simple and uncluttered (floor, a table edge
+  or counter) so animated characters can stand in front. Stylised and clearly illustrated, never photorealistic.
+rooms:
+  kitchen: a small rented-flat kitchen with a little dining table, cupboards and a window
+  living: a cosy living room with a sofa, floor lamp and a window
+  office: a modern open-plan office desk area with a monitor and a big window
+  bedroom: a bedroom with a bed against the wall, bedside lamp and a window
+  restaurant: a casual neighbourhood restaurant interior with hanging lamps and a table in the foreground
+  memory: a slightly faded 1990s family kitchen remembered from childhood, soft warm haze
+palettes:
+  evening: at evening, deep blue dusk light through the window, warm lamp glow inside
+  day: in bright daytime, soft natural light

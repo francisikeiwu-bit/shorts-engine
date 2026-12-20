@@ -49,4 +49,4 @@ export type Shot = {
 export type Shots = {beats: Shot[]};
 
 export type Look = {skin: string; hair: string; hairStyle: 'short' | 'curly' | 'long' | 'braids' | 'beanie' | 'bun' | 'bob'; top: string; accent?: string; glasses?: boolean; earrings?: boolean};
-export type ShortProps = {script: Script; shots: Shots; timeline?: Timeline | null; looks: Record<string, Look>; audioSrc?: string | null};
+export type ShortProps = {script: Script; shots: Shots; timeline?: Timeline | null; looks: Record<string, Look>; audioSrc?: string | null; bgImages?: Record<string, string>};
