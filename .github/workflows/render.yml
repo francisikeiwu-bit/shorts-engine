@@ -1,0 +1,44 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      short:
+        description: "Short id (folder under shorts/)"
+        required: true
+      voice:
+        description: "Voice it with Kokoro first (otherwise silent with estimated timing)"
+        type: boolean
+        default: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22", cache: npm, cache-dependency-path: render/package-lock.json}
+      - name: Install voice tools
+        if: inputs.voice
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt -r requirements-voice.txt && python -m spacy download en_core_web_sm
+      - name: Voice
+        if: inputs.voice
+        run: python -m engine.voice short "shorts/${{ inputs.short }}"
+      - run: pip install -r requirements.txt
+      - run: python -m engine.renderprops "shorts/${{ inputs.short }}"
+      - working-directory: render
+        run: |
+          npm ci
+          npx remotion browser ensure
+          npx remotion render src/index.ts Short "out/${{ inputs.short }}.mp4" --props="props/${{ inputs.short }}.json" --concurrency=2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: render-${{ inputs.short }}-${{ github.run_number }}
+          path: |
+            render/out/*.mp4
+            shorts/${{ inputs.short }}/timeline.json
+          retention-days: 30

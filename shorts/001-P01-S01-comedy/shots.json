@@ -1,0 +1,410 @@
+{
+  "looks": {
+    "dev": {
+      "skin": "#c68642",
+      "hair": "#1b1b1b",
+      "hairStyle": "short",
+      "top": "#4a5d7e"
+    },
+    "priya": {
+      "skin": "#a86b3c",
+      "hair": "#2a1a12",
+      "hairStyle": "bun",
+      "top": "#c98bb9",
+      "earrings": true
+    }
+  },
+  "beats": [
+    {
+      "layout": "phone",
+      "bg": "kitchen",
+      "palette": "evening",
+      "camera": "push_in",
+      "phoneTitle": "Priya (work)",
+      "bubbles": [
+        {
+          "from": "left",
+          "name": "Priya",
+          "text": "Hey, super quick favour before tomorrow morning?",
+          "at": 0.05
+        }
+      ]
+    },
+    {
+      "bg": "kitchen",
+      "palette": "evening",
+      "camera": "static",
+      "characters": [
+        {
+          "id": "dev",
+          "x": 0.5,
+          "expression": "worried",
+          "action": "freeze",
+          "holding": "phone",
+          "scale": 1.05
+        }
+      ],
+      "texts": [
+        {
+          "text": "DINNER: CANCELLED",
+          "style": "stamp",
+          "pos": "upper",
+          "at": 0.45
+        }
+      ]
+    },
+    {
+      "layout": "phone",
+      "bg": "kitchen",
+      "palette": "evening",
+      "camera": "push_in",
+      "phoneTitle": "Priya (work)",
+      "bubbles": [
+        {
+          "from": "left",
+          "name": "Priya",
+          "text": "Hey, super quick favour before tomorrow morning?",
+          "at": 0
+        },
+        {
+          "from": "right",
+          "text": "Hi! Totally happy to help, it's just that tonight I sort of—",
+          "at": 0.12
+        }
+      ]
+    },
+    {
+      "layout": "split",
+      "bg": "plain",
+      "palette": "night",
+      "panels": [
+        {
+          "title": "LITERAL TEXT",
+          "text": "\"I'm busy.\"",
+          "tone": "calm"
+        },
+        {
+          "title": "SUBTEXT HEARD",
+          "text": "\"I am a bad person.\"",
+          "tone": "alarm"
+        }
+      ]
+    },
+    {
+      "layout": "phone",
+      "bg": "kitchen",
+      "palette": "evening",
+      "camera": "shake",
+      "phoneTitle": "Draft 3",
+      "bubbles": [
+        {
+          "from": "right",
+          "text": "...my cousin's flatmate's birthday, which I committed to in March, and I'd hate to let anyone down, but also I could maybe log on after 10 if—",
+          "at": 0.05
+        }
+      ]
+    },
+    {
+      "bg": "mind",
+      "palette": "alarm",
+      "camera": "zoom_in_fast",
+      "overlay": "courtroom",
+      "texts": [
+        {
+          "text": "THE CHARGE: PASTA",
+          "style": "stamp",
+          "pos": "top",
+          "at": 0.4
+        }
+      ]
+    },
+    {
+      "bg": "kitchen",
+      "palette": "evening",
+      "camera": "push_in",
+      "characters": [
+        {
+          "id": "dev",
+          "x": 0.5,
+          "expression": "deadpan",
+          "action": "sip",
+          "holding": "mug",
+          "scale": 1.25
+        }
+      ],
+      "texts": [
+        {
+          "text": "draft 4: has references",
+          "style": "label",
+          "pos": "top",
+          "at": 0.35
+        }
+      ]
+    },
+    {
+      "layout": "phone",
+      "bg": "kitchen",
+      "palette": "night",
+      "overlay": "clock_spin",
+      "phoneTitle": "Priya (work)",
+      "bubbles": [
+        {
+          "from": "left",
+          "name": "Priya",
+          "text": "Hey, super quick favour before tomorrow morning?",
+          "at": 0
+        },
+        {
+          "from": "right",
+          "text": "Sure! What do you need?",
+          "at": 0.62
+        }
+      ]
+    },
+    {
+      "layout": "phone",
+      "bg": "kitchen",
+      "palette": "night",
+      "phoneTitle": "Priya (work)",
+      "bubbles": [
+        {
+          "from": "right",
+          "text": "Sure! What do you need?",
+          "at": 0
+        },
+        {
+          "from": "left",
+          "name": "Priya",
+          "text": "Oh, no worries if you're busy! It can wait till Thursday.",
+          "at": 0.18
+        }
+      ]
+    },
+    {
+      "bg": "kitchen",
+      "palette": "night",
+      "camera": "push_in",
+      "characters": [
+        {
+          "id": "dev",
+          "x": 0.5,
+          "expression": "deadpan",
+          "action": "freeze",
+          "scale": 1.15
+        }
+      ],
+      "texts": [
+        {
+          "text": "(the pasta is cold now)",
+          "style": "small",
+          "pos": "top",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "bg": "memory",
+      "palette": "sepia",
+      "camera": "pull_out",
+      "characters": [
+        {
+          "id": "dev",
+          "x": 0.5,
+          "young": true,
+          "expression": "neutral",
+          "action": "idle"
+        }
+      ],
+      "texts": [
+        {
+          "text": "not a flaw",
+          "style": "title",
+          "pos": "upper",
+          "at": 0.5,
+          "color": "#4a3521"
+        }
+      ]
+    },
+    {
+      "bg": "memory",
+      "palette": "sepia",
+      "camera": "pan_right",
+      "characters": [
+        {
+          "id": "dev",
+          "x": 0.5,
+          "young": true,
+          "expression": "worried",
+          "action": "nod"
+        }
+      ],
+      "texts": [
+        {
+          "text": "keep everyone pleased = keep things calm",
+          "style": "small",
+          "pos": "top",
+          "at": 0.3,
+          "color": "#4a3521"
+        }
+      ]
+    },
+    {
+      "layout": "split",
+      "bg": "plain",
+      "palette": "evening",
+      "panels": [
+        {
+          "title": "PRIYA",
+          "text": "one casual message",
+          "tone": "cool",
+          "character": {
+            "id": "priya",
+            "x": 0.5,
+            "expression": "happy",
+            "action": "idle",
+            "holding": "phone"
+          }
+        },
+        {
+          "title": "DEV",
+          "text": "a yes she didn't need",
+          "tone": "warm",
+          "character": {
+            "id": "dev",
+            "x": 0.5,
+            "expression": "worried",
+            "action": "freeze"
+          }
+        }
+      ]
+    },
+    {
+      "bg": "plain",
+      "palette": "day",
+      "texts": [
+        {
+          "text": "LONG EXCUSE",
+          "style": "big",
+          "pos": "upper",
+          "at": 0.05,
+          "color": "#22223b"
+        },
+        {
+          "text": "= OPEN FOR NEGOTIATION",
+          "style": "label",
+          "pos": "center",
+          "at": 0.45
+        }
+      ]
+    },
+    {
+      "layout": "phone",
+      "bg": "kitchen",
+      "palette": "night",
+      "camera": "zoom_in_fast",
+      "phoneTitle": "Priya (work)",
+      "bubbles": [
+        {
+          "from": "right",
+          "text": "Sure!",
+          "at": 0
+        }
+      ],
+      "texts": [
+        {
+          "text": "protecting an old rule",
+          "style": "label",
+          "pos": "bottom",
+          "at": 0.55
+        }
+      ]
+    },
+    {
+      "bg": "plain",
+      "palette": "day",
+      "camera": "pull_out",
+      "texts": [
+        {
+          "text": "7-DAY FIELD NOTE",
+          "style": "title",
+          "pos": "center",
+          "at": 0.05,
+          "color": "#22223b"
+        }
+      ]
+    },
+    {
+      "layout": "phone",
+      "bg": "kitchen",
+      "palette": "day",
+      "overlay": "clock_spin",
+      "phoneTitle": "Priya (work)",
+      "bubbles": [
+        {
+          "from": "right",
+          "text": "Can't tonight, happy to look first thing tomorrow.",
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "bg": "kitchen",
+      "palette": "day",
+      "camera": "pull_out",
+      "overlay": "confetti",
+      "characters": [
+        {
+          "id": "dev",
+          "x": 0.5,
+          "expression": "happy",
+          "action": "idle"
+        }
+      ],
+      "texts": [
+        {
+          "text": "nothing exploded ✓",
+          "style": "label",
+          "pos": "top",
+          "at": 0.4
+        }
+      ]
+    },
+    {
+      "layout": "split",
+      "bg": "plain",
+      "palette": "evening",
+      "panels": [
+        {
+          "title": "DEV",
+          "text": "",
+          "tone": "warm",
+          "character": {
+            "id": "dev",
+            "x": 0.5,
+            "expression": "worried",
+            "action": "shrug"
+          }
+        },
+        {
+          "title": "PRIYA",
+          "text": "",
+          "tone": "cool",
+          "character": {
+            "id": "priya",
+            "x": 0.5,
+            "expression": "neutral",
+            "action": "shrug"
+          }
+        }
+      ],
+      "texts": [
+        {
+          "text": "?",
+          "style": "big",
+          "pos": "upper",
+          "at": 0.2
+        }
+      ]
+    }
+  ]
+}
