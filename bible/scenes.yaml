@@ -1,0 +1,31 @@
+# 02 Scene Bank. One scene per Short. Every scene keeps two non-villain perspectives.
+scenes:
+  S01: {area: Work, seed: 'A manager sends a Slack message at 7:48 PM: "Hey, super quick favour before tomorrow morning?" The employee cancels dinner plans internally before even opening the message.'}
+  S02: {area: Dating, seed: 'After three great dates, Person A texts "I really like spending time with you." Person B suddenly feels annoyed and replies 14 hours later with a dry joke.'}
+  S03: {area: Friendship, seed: 'Friend A always picks up the group dinner bill "to keep it simple" and silently tracks who never offers to pay them back.'}
+  S04: {area: Family, seed: 'A parent casually says "You look tired, are you sure you are eating properly?" during a calm Sunday call. The adult child immediately snaps and goes quiet for a week.'}
+  S05: {area: Ambition, seed: 'Someone receives glowing feedback on a project and instantly opens a tab to find a harder flaw they missed instead of enjoying the win.'}
+  S06: {area: Roommates, seed: 'Nobody says anything about the unwashed pan for four days. Person A finally scrubs it loudly at 11 PM while sighing; Person B puts on headphones.'}
+  S07: {area: Money, seed: 'Splitting a holiday cottage where one friend silently absorbs the extra £80 cleaning fee just to avoid sending a "petty" follow-up message.'}
+  S08: {area: Burnout, seed: 'Promising "I am taking the whole weekend off" on Friday, then reorganising the entire kitchen and answering old emails in a panic by Saturday afternoon.'}
+  S09: {area: Group chat, seed: 'Someone drops a vulnerable paragraph about having a rough week. The chat goes silent for 45 minutes until one person replies with a meme to break tension.'}
+  S10: {area: Feedback, seed: 'A colleague writes "Interesting approach, let us chat Monday" on a shared doc. The writer spends the entire weekend convinced they are getting fired.'}
+
+# Pairings that fit naturally. The slate prefers these but may use any pair.
+good_pairs:
+  - [P08, S01]
+  - [P01, S01]
+  - [P02, S02]
+  - [P02, S09]
+  - [P05, S03]
+  - [P01, S03]
+  - [P04, S04]
+  - [P06, S04]
+  - [P07, S05]
+  - [P03, S05]
+  - [P06, S06]
+  - [P01, S07]
+  - [P03, S08]
+  - [P05, S09]
+  - [P04, S10]
+  - [P06, S10]

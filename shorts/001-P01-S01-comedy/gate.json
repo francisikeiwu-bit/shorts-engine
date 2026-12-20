@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "failures": [],
+  "flags": [
+    "Beat 3: 18 words in 4.5s will feel rushed",
+    "Beat 7: 16 words in 4.5s will feel rushed",
+    "Beat 16: 17 words in 4.5s will feel rushed"
+  ],
+  "stats": {
+    "duration_s": 84.0,
+    "spoken_words": 223,
+    "words_per_minute": 159
+  }
+}

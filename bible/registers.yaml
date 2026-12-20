@@ -1,0 +1,23 @@
+# Emotional registers (Francis, 2026-12-20). Fixed order, never the same twice in a row.
+order: [comedy, tension, reveal, relief]
+registers:
+  comedy:
+    name: Absurd / Deadpan Comedy ("Look how ridiculous we are")
+    vibe: Wry, dry, self-deprecating. Zero gloom.
+    method: Take a completely normal adult defence and exaggerate the internal courtroom behind it (25 minutes drafting a two-word "sounds good!" text; rehearsing a fake argument in the shower and still losing it).
+    goal: Shareability and comment velocity ("why did you have to call me out like this").
+  tension:
+    name: Tension ("Wait, who was wrong?")
+    vibe: Sharp, grounded, mildly uncomfortable. Classic social friction.
+    method: Drop straight into a realistic two-person clash (boss, flatmate, partner, parent) where neither is a villain. Pause on the exact moment one person over-accommodates or withdraws, and show the hidden fear driving both sides.
+    goal: Watch time and comment-section arguments; viewers pick a side before realising both are running old scripts.
+  reveal:
+    name: Sharp "Aha" / Pattern Reveal ("Once you see it, you can't unsee it")
+    vibe: Curious, observant, slightly mind-bending. Intellectual fun.
+    method: Connect two things people assume are unrelated (procrastinating on the easiest email of the week; feeling exhausted the second a high-stress project ends). Peel back the protective logic in plain English.
+    goal: Authority and saves; bridges viewers into longer content.
+  relief:
+    name: Quiet Relief / Optimistic Reframe ("You're not broken")
+    vibe: Warm, grounding, genuinely hopeful, without forced positivity.
+    method: Show someone catching an old habit mid-flight and running a tiny, low-drama update (a clean "no" without over-explaining, letting a silence sit for five seconds, accepting help without spiralling) and show that nothing exploded.
+    goal: Trust and repeat viewers; saved and re-watched as proof that changing an old script works.

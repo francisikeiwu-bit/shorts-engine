@@ -1,0 +1,17 @@
+{
+  "id": "001-P01-S01-comedy",
+  "number": 1,
+  "pattern": "P01",
+  "scene": "S01",
+  "register": "comedy",
+  "preset": "A",
+  "hook_category": "fourth_wall",
+  "prop": "mug",
+  "prop_stage": 0,
+  "prop_stage_text": "READ THE COMMENTS",
+  "previous": {
+    "register": null,
+    "preset": null
+  },
+  "recent_titles": []
+}

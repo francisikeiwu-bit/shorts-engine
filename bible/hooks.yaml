@@ -1,0 +1,13 @@
+# Signature Visual Hook / Channel Lore (Francis, 2026-12-20). Mandatory, 1 per Short.
+# Unmistakable on first watch, NEVER mentioned in voiceover, dialogue, captions, title, description or pinned comment.
+categories_order: [fourth_wall, poster, series_gag, environment_flip]
+categories:
+  fourth_wall: The character casually holds or uses an object that acknowledges they are in a video, or glances straight into camera deadpan right after caving.
+  poster: A clearly readable framed poster, book cover or laptop screen referencing a meme format, film trope or internet lore. ORIGINAL PARODY ONLY. No real photos, film stills, logos or real faces.
+  series_gag: A recurring absurd element that evolves across Shorts without comment.
+  environment_flip: A completely serious conversation in an overtly absurd setting or beside an unmistakable prop.
+rules:
+  - Legible on a phone without zooming. On-screen prop text at most 32 characters.
+  - Characters and narrator play it 100% straight.
+  - Reuse and escalate the same 3-5 signature props so returning viewers build an inside joke.
+max_prop_text_chars: 32

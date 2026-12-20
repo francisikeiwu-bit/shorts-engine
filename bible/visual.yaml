@@ -1,0 +1,13 @@
+# 04 Visual Grammar & Clip Duration Spec
+duration_seconds: {min: 65, max: 95, hard_floor: 60}
+words: {min: 165, target_min: 185, target_max: 230, max: 230}
+words_per_minute: 150
+beat_seconds: {min: 2, max: 6}   # a visual beat change every 4-6 s; never longer than 6
+parts: [hook, scene, turn, takeaway]   # Cold Hook -> Friction Scene -> Pattern Turn -> Takeaway Question
+presets_order: [A, B, C]
+presets:
+  A: {name: Text Autopsy, description: 'Opens on an animated message thread; pauses and rewinds key lines with side-by-side "Literal Text" vs "Subtext Heard".'}
+  B: {name: Two-POV Split, description: "Plays the same short interaction twice: first from Person A's internal monologue, then from Person B's."}
+  C: {name: Timeline Reversal, description: 'Starts at the awkward blow-up or ghosting, then rewinds 72 hours to find the tiny unvoiced moment that caused it.'}
+style: Stylised editorial 2D cut-out animation. Every frame moves. No photorealism, no real people.
+beat_types: [kinetic_text, scene_cut, message_bubbles, zoom, split_screen, camera_move, character_action, colour_shift]

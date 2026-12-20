@@ -1,0 +1,36 @@
+# 03 Voice Bible & Style Rules (with Francis's satire override, 2026-12-20)
+persona:
+  is: A sharp, laid-back cultural observer who notices the awkward micro-moments everyone pretends are not happening. Wry, calm, empathetic without being soft, zero moralising.
+  is_not: A doctor, therapist, psychologist, clinician, or life coach.
+cadence:
+  - Short, punchy sentences paired with one longer observational line.
+  - Ground every abstraction in a concrete prop (a glowing phone screen, a half-typed Slack draft, a cold cup of tea, a muted notification).
+  - Humour is dry and self-implicating. Laugh with the human condition, never down at the characters.
+
+# Pop-psych buzzwords. Allowed ONLY as dry satire of commercialised psychology
+# (the joke is on the word or the culture). Never as a label on a character, never as advice.
+# Any use is flagged for human review.
+satire_only_buzzwords:
+  - trauma bond
+  - narcissist
+  - narcissistic
+  - gaslighting
+  - gaslight
+  - toxic
+  - heal your inner child
+  - inner child
+  - shadow work
+  - protect your peace
+  - holding space
+  - safe space
+
+# Always fail.
+banned_structures:
+  - 'here are \d+ signs'
+  - '\d+ signs you'
+  - 'signs you(.re| are) (an? )?\w+'
+  - 'in this video,? we will'
+  - 'in this video,? we.ll'
+  - 'drop a comment if you agree'
+  - 'smash (that|the) like'
+  - "let's dive in"

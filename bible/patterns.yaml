@@ -1,0 +1,51 @@
+# 01 Pattern Taxonomy. One pattern per Short is the hidden engine.
+# Never name the concept in the first 30 seconds; earn it through the scene.
+patterns:
+  P01:
+    behaviour: Over-explaining a simple "no"
+    feels_like: Fear of being seen as selfish, cold, or ungrateful
+    adaptive_logic: Harmony kept the environment safe; compliance prevented conflict
+    adult_cost: Resentment, exhaustion, inviting pushback on weak excuses
+    field_note: Give one clean "I can't make it this time" without adding a justifying story.
+  P02:
+    behaviour: Withdrawing right after closeness
+    feels_like: Sudden feeling of being trapped, exposed, or losing autonomy
+    adaptive_logic: Relying on others historically led to intrusion, disappointment, or abandonment
+    adult_cost: Keeps relationships shallow; confuses partners who feel punished for caring
+    field_note: Name the urge to pull away silently. Stay in the room or chat for 10 extra minutes without shutting down.
+  P03:
+    behaviour: Boom-bust sprint and crash
+    feels_like: Intense urgency to prove worth, followed by sudden numbness or apathy
+    adaptive_logic: High output bought temporary relief or approval; rest felt unsafe or lazy
+    adult_cost: Chronic guilt, broken consistency, self-sabotage after momentum
+    field_note: Cap one productive block deliberately at 80% effort and log how the next day feels.
+  P04:
+    behaviour: Pre-emptive cynicism, expecting betrayal
+    feels_like: Calm superiority or bracing for the "inevitable" letdown
+    adaptive_logic: Expecting disappointment softened the blow when promises broke
+    adult_cost: Misses genuine goodwill; forces others to constantly audition for trust
+    field_note: Notice one assumption about someone's motive and test a neutral alternative interpretation.
+  P05:
+    behaviour: Taking over when someone struggles
+    feels_like: Anxiety watching another person fumble or sit in discomfort
+    adaptive_logic: Being the competent fixer prevented chaos or earned a secure role
+    adult_cost: Robs others of agency; leaves you carrying everyone else's emotional weight
+    field_note: Ask "Do you want ideas or just to vent?" before offering a single fix.
+  P06:
+    behaviour: Rehearsing arguments in the shower
+    feels_like: Restless need to win a debate that already ended
+    adaptive_logic: Unexpressed anger had nowhere safe to go; mental control restored safety
+    adult_cost: Burns hours of attention; keeps old slights alive in the present
+    field_note: Write down the unsent 2-sentence boundary in plain English, then close the note.
+  P07:
+    behaviour: Minimising good news, deflecting praise
+    feels_like: Awkwardness, dread of "raising the bar," or waiting for the drop
+    adaptive_logic: Standing out invited envy, criticism, or higher demands
+    adult_cost: Zero felt satisfaction; reinforces feeling like a fraud
+    field_note: When praised, say only "Thank you, I worked hard on that" with zero caveats.
+  P08:
+    behaviour: Urgent "quick question" compliance
+    feels_like: Spike of dread when notified late at night; immediate urge to resolve
+    adaptive_logic: Responsiveness kept caregivers and authority figures regulated and predictable
+    adult_cost: Trains others to expect 24/7 access; erodes personal boundaries
+    field_note: Delay non-emergency evening replies until the next morning once this week.

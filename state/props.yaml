@@ -1,0 +1,63 @@
+# Signature prop library. The slate picks one prop per Short from the scheduled category,
+# and `engine approve` advances the prop's stage so the gag escalates over time.
+props:
+  mug:
+    on_screen_text: true   # stage is readable text on the prop (size-checked)
+    category: fourth_wall
+    description: Plain white mug the main character always drinks from. Front text faces camera.
+    stages:
+      - 'READ THE COMMENTS'
+      - 'REPLAY AT 0:42'
+      - 'YES, YOU'
+      - 'SEND IT TO THEM'
+      - 'WE BOTH KNOW'
+    mention_words: [mug]   # flagged if spoken or captioned; the on-screen text itself always fails
+    stage: 0
+  bookshelf:
+    on_screen_text: true   # stage is readable text on the prop (size-checked)
+    category: poster
+    description: Coffee-table book or framed print, cover fully readable. Original parody titles only.
+    stages:
+      - 'How to Argue in the Shower'
+      - 'Sounds Good! A Memoir'
+      - 'The Art of the 14-Hour Reply'
+      - 'Sorry For The Late Reply (Vol. 9)'
+      - 'Just Circling Back: The Musical'
+    mention_words: [coffee-table book, framed print, book cover]   # flagged if spoken or captioned; the on-screen text itself always fails
+    stage: 0
+  gerald:
+    on_screen_text: false   # stage is readable text on the prop (size-checked)
+    category: series_gag
+    description: Gerald, a house plant on the windowsill that gets progressively more dramatic. Never named on screen.
+    stages:
+      - tiny sprout in a mug
+      - leafy, slightly smug
+      - full jungle taking over the shelf
+      - jungle wearing a tiny scarf
+      - jungle in tiny sunglasses holding a tinier plant
+    mention_words: [plant, gerald]   # flagged if spoken or captioned; the on-screen text itself always fails
+    stage: 0
+  tally:
+    on_screen_text: true   # stage is readable text on the prop (size-checked)
+    category: series_gag
+    description: Whiteboard on the wall. The count is always reset to 0 or 1, the handwriting gets more defeated.
+    stages:
+      - 'DAYS WITHOUT OVER-EXPLAINING: 0'
+      - 'DAYS WITHOUT OVER-EXPLAINING: 1'
+      - 'DAYS WITHOUT OVER-EXPLAINING: 0'
+      - 'DAYS WITHOUT OVER-EXPLAINING: 0 (again)'
+      - 'DAYS WITHOUT OVER-EXPLAINING: -1'
+    mention_words: [whiteboard, tally]   # flagged if spoken or captioned; the on-screen text itself always fails
+    stage: 0
+  trophy:
+    on_screen_text: true   # stage is readable text on the prop (size-checked)
+    category: environment_flip
+    description: Small glowing trophy on the desk, engraved plate readable.
+    stages:
+      - '2ND PLACE AT SAYING NO'
+      - 'PARTICIPANT: BOUNDARIES 101'
+      - 'MOST IMPROVED SILENCE'
+      - 'BEST "NO WORRIES!" 2026'
+      - 'HONOURABLE MENTION: RESTING'
+    mention_words: [trophy]   # flagged if spoken or captioned; the on-screen text itself always fails
+    stage: 0

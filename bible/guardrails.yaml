@@ -1,0 +1,32 @@
+# 05 Guardrails, Compliance & Non-Clinical Framing
+disclaimer: >-
+  This video explores everyday human behaviour through fictionalised scenarios and educational commentary.
+  It is not medical or psychological advice, diagnosis, or therapy. If you are in distress, please reach out
+  to a qualified professional or local support service.
+ai_note: Made with AI voices and animation. All characters and scenarios are fictional.
+
+safe_phrases: ["a common pattern", "one way this plays out", "an old survival habit"]
+
+# Regexes (case-insensitive) that fail a script outright.
+clinical_fail:
+  - "\\bas an? (therapist|psychologist|psychiatrist|doctor|clinician|counsellor|counselor)\\b"
+  - "\\b(i.m|i am) an? (therapist|psychologist|psychiatrist|doctor|clinician|counsellor|counselor)\\b"
+  - "\\byou (have|probably have|might have|definitely have|clearly have) (an? )?(anxiety|depression|adhd|bpd|ptsd|ocd|disorder|attachment disorder)\\b"
+  - "\\b(this|it) (cures|treats|heals|fixes) (your )?(anxiety|depression|trauma|adhd|ptsd)\\b"
+  - "\\b(cure|treat|heal) (your )?(anxiety|depression|trauma|adhd|ptsd)\\b"
+  - "\\byou(.re| are) (an? )?(avoidant|anxiously attached|codependent|narcissist)\\b"
+  - "\\bdiagnos(e|is|ed)\\b"
+  - "\\b(studies|research|science|scientists) (show|shows|says|say|prove|proves|found)\\b"
+  - "\\baccording to (a |one )?(study|research|scientists)\\b"
+
+# Regexes that do not fail but are flagged for the reviewer and Francis.
+review_flags:
+  - "\\d+(\\.\\d+)?\\s?%"
+  - "\\b(always|never) (works|fails)\\b"
+  - "\\b(attachment|avoidant|anxious|defen[cs]e mechanism|projection|splitting|fawning)\\b"
+
+# Implicit lens. Use the ideas, never the names, on screen.
+lens:
+  - Attachment and internal working models (Bowlby, Ainsworth)
+  - Defence mechanisms (A. Freud, Vaillant)
+  - Holding and adaptation (Winnicott)
