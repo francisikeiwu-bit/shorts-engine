@@ -1,2 +1,4 @@
-kokoro>=0.9.4
+kokoro==0.9.4
 soundfile
+transformers<5
+# torch is installed separately (CPU build, pinned to 2.5.1: newer torch drops torch.jit.script, which spaCy models still use)

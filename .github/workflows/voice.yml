@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
-      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install "torch==2.5.1" --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r requirements.txt -r requirements-voice.txt && python -m spacy download en_core_web_sm
       - name: Voice samples
         if: inputs.mode == 'samples'
