@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "failures": [],
+  "flags": [],
+  "stats": {
+    "duration_s": 79.5,
+    "spoken_words": 197,
+    "words_per_minute": 149
+  }
+}

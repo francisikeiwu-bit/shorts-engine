@@ -1,0 +1,20 @@
+{
+  "id": "003-P03-S05-reveal",
+  "number": 3,
+  "pattern": "P03",
+  "scene": "S05",
+  "register": "reveal",
+  "preset": "C",
+  "hook_category": "series_gag",
+  "prop": "gerald",
+  "prop_stage": 0,
+  "prop_stage_text": "tiny sprout in a mug",
+  "previous": {
+    "register": "tension",
+    "preset": "B"
+  },
+  "recent_titles": [
+    "",
+    ""
+  ]
+}

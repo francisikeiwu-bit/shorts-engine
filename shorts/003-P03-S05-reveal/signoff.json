@@ -1,0 +1,10 @@
+{
+  "id": "003-P03-S05-reveal",
+  "signed_off": "2026-12-20T15:46:09+00:00",
+  "policy": "No fake-expert framing, no diagnostic claim, distinct narrative variation (register, preset, scene, hook).",
+  "layer1": "pass",
+  "layer2": "pass",
+  "flags_for_francis": [
+    "Both earlier blockers are fixed: the hook is now legible, and the experiment is timer-based and consistent. Title 3 now says 'Wrecked', not 'Gone'. Two small optional points. The field note says 'write two lines' but the VO only says 'write down how the next day feels'; this is harmless, but you could add 'two lines' to the VO. The beat-9 childhood flashback states a cause for Ade's habit; it is framed as a story, not a diagnosis, but check that it doesn't read as armchair analysis."
+  ]
+}

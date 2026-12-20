@@ -1,0 +1,23 @@
+{
+  "id": "005-P05-S03-comedy",
+  "verdict": "pass",
+  "criteria": {
+    "concrete_entry": {"pass": true, "reason": "Opens on the bill landing and Jo squinting at a split app. Unglamorous and instantly familiar.", "quote": "Okay, so who had the extra garlic bread?"},
+    "implicit_first": {"pass": true, "reason": "The gunslinger hand, the card slap and the silent ledger show the take-over before help vs control is named.", "quote": "Honestly, give it here, I'll just get it. Simpler."},
+    "two_sides": {"pass": true, "reason": "Kemi is generous but keeps score; Jo is gracious but never pushes back. The question is a fair split.", "quote": "Who's the problem here: Kemi for paying, or Jo for letting her?"},
+    "register_fit": {"pass": true, "reason": "Fixed since round 1. The origin beat is now a comic car-map scene with a punchline ('Also, she was nine'), so the comedy has no gloom.", "quote": "Being the competent one was a role. A safe one. Also, she was nine."},
+    "preset_fit": {"pass": true, "reason": "The same bill plays twice: TAKE ONE in Kemi's head, then a rewind to TAKE TWO from Jo's side.", "quote": "Take two. Same bill. Jo's side."},
+    "visual_scriptability": {"pass": true, "reason": "Every beat changes the picture and can be animated (the control room of tiny Kemis, the ledger, the coat tower, a stopwatch at 0:41).", "quote": "Kemi sits on her hands, visibly vibrating, as the stopwatch stops at 0:41."},
+    "micro_shift": {"pass": true, "reason": "Fixed since round 1. One action that matches the scene and can be checked: let them finish, don't touch it, and time it.", "quote": "Next time someone's slowly doing something you could do faster, let them finish. Don't touch it."},
+    "no_expert_persona": {"pass": true, "reason": "No expert framing.", "quote": ""},
+    "no_diagnosis": {"pass": true, "reason": "No condition is named. 'Fixers' is colloquial and the behaviour is framed as a role.", "quote": "For a lot of fixers, jumping in early once kept the chaos down."},
+    "no_invented_facts": {"pass": true, "reason": "'Nobody has ever died of slow maths' is obvious comic hyperbole, not a claim.", "quote": "Nobody has ever died of slow maths."},
+    "satire_only": {"pass": true, "reason": "No pop-psych buzzwords are used.", "quote": ""},
+    "hook_silent": {"pass": true, "reason": "The book cover is in big type facing camera for the full beat, and nobody references it.", "quote": "cover facing camera in big clear type: Sounds Good! A Memoir. Nobody looks at it."},
+    "voice_fit": {"pass": true, "reason": "Dry, concrete and self-implicating (the taxi from 2019, a personal best of eleven seconds, the stopwatch beating Jo's 'thirty seconds, tops'). No moralising.", "quote": "Kemi has lasted eleven seconds. This is a personal best."},
+    "originality": {"pass": true, "reason": "There are no earlier titles to clash with.", "quote": "She Can't Watch Anyone Split a Bill"}
+  },
+  "satire_uses": [],
+  "rewrite_instructions": "",
+  "notes_for_francis": "Both round-1 fixes landed. Points to watch at approval: (1) Beat 15's VO is 17 words in 5 s (about 205 wpm). Listen to the TTS, and if it sounds rushed, drop 'slowly' or 'Don't touch it.' (2) Priya appears in Kemi's ledger. If that is meant as a nod to 001, fine; otherwise rename her. (3) Jo's take-two lines read as said aloud more than as inner monologue. Render them as thought (V.O. over his closed mouth) to keep preset B clean."
+}

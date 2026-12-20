@@ -4,7 +4,9 @@
   python -m engine gate shorts/<id>                     layer 1 code checks on script.json
   python -m engine review-prompt shorts/<id>            write the layer 2 reviewer prompt
   python -m engine finalize shorts/<id>                 combine gate + review into the Short's status
+  python -m engine export shorts/<id>                   write a readable dual-column script.md for approval
   python -m engine approve shorts/<id>                  Francis approved the script: log it, escalate the prop
+  python -m engine reject shorts/<id> [--reason ...]   drop a Short; it stops counting toward rotation
   python -m engine status                               list every Short and where it stands
 """
 from __future__ import annotations
@@ -15,7 +17,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from engine import gate, prompts, slate
+from engine import export, gate, prompts, slate
 from engine.bible import SHORTS_DIR, Bible, load_history, load_props, save_history, save_props
 
 MAX_REWRITES = 2
@@ -45,10 +47,15 @@ def cmd_slate(args) -> int:
     bible, history, props = Bible.load(), load_history(), load_props()
     pending = [p for p in SHORTS_DIR.glob("*/status.json") if _read(p)["status"] not in ("approved", "published", "rejected")]
     if pending and not args.force:
-        print("A Short is still in progress; finish or reject it first (or pass --force):")
+        print("A Short is still in progress; finish or reject it first (or pass --force to queue another):")
         for p in pending:
             print(f"  {p.parent.name}: {_read(p)['status']}")
         return 1
+    # Shorts already slated but not yet approved count toward rotation, so several can be queued.
+    queued = sorted((_read(p.parent / "brief.json") for p in pending), key=lambda b: b["number"])
+    for b in queued:
+        history.append({k: b[k] for k in ["id", "pattern", "scene", "register", "preset", "hook_category", "prop"]})
+        props[b["prop"]]["stage"] = max(props[b["prop"]].get("stage", 0), b["prop_stage"] + 1)
     brief = slate.next_brief(bible, history, props, args.pattern, args.scene)
     d = SHORTS_DIR / brief["id"]
     d.mkdir(parents=True, exist_ok=True)
@@ -130,11 +137,26 @@ def cmd_approve(args) -> int:
         "prop_stage": brief["prop_stage"],
         "approved": _now(),
     })
-    props[brief["prop"]]["stage"] = brief["prop_stage"] + 1
+    props[brief["prop"]]["stage"] = max(props[brief["prop"]].get("stage", 0), brief["prop_stage"] + 1)
     save_history(history)
     save_props(props)
     _set_status(d, "approved")
     print(f"Approved {brief['id']}. Prop '{brief['prop']}' escalates to stage {brief['prop_stage'] + 1}.")
+    return 0
+
+
+def cmd_export(args) -> int:
+    d, brief = _load_short(args.short)
+    signoff = _read(d / "signoff.json") if (d / "signoff.json").exists() else None
+    (d / "script.md").write_text(export.to_markdown(_read(d / "script.json"), brief, signoff), encoding="utf-8")
+    print(f"Wrote {d / 'script.md'}")
+    return 0
+
+
+def cmd_reject(args) -> int:
+    d, _ = _load_short(args.short)
+    _set_status(d, "rejected", reason=args.reason or "")
+    print(f"Rejected {d.name}. It no longer counts toward rotation.")
     return 0
 
 
@@ -156,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--scene")
     p.add_argument("--force", action="store_true")
     p.set_defaults(fn=cmd_slate)
-    for name, fn in [("gate", cmd_gate), ("review-prompt", cmd_review_prompt), ("finalize", cmd_finalize)]:
+    for name, fn in [("gate", cmd_gate), ("review-prompt", cmd_review_prompt), ("finalize", cmd_finalize), ("export", cmd_export)]:
         p = sub.add_parser(name)
         p.add_argument("short")
         p.set_defaults(fn=fn)
@@ -164,6 +186,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("short")
     p.add_argument("--force", action="store_true")
     p.set_defaults(fn=cmd_approve)
+    p = sub.add_parser("reject")
+    p.add_argument("short")
+    p.add_argument("--reason")
+    p.set_defaults(fn=cmd_reject)
     sub.add_parser("status").set_defaults(fn=cmd_status)
     args = parser.parse_args(argv)
     return args.fn(args)

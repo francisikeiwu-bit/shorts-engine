@@ -1,0 +1,19 @@
+{
+  "id": "002-P02-S02-tension",
+  "number": 2,
+  "pattern": "P02",
+  "scene": "S02",
+  "register": "tension",
+  "preset": "B",
+  "hook_category": "poster",
+  "prop": "bookshelf",
+  "prop_stage": 0,
+  "prop_stage_text": "How to Argue in the Shower",
+  "previous": {
+    "register": "comedy",
+    "preset": "A"
+  },
+  "recent_titles": [
+    ""
+  ]
+}

@@ -46,7 +46,7 @@
       ],
       "part": "hook",
       "beat_type": "message_bubbles",
-      "visual": "Phone fills the frame. Slack notification slides in at 7:48 PM from Priya, bubble bounces once.",
+      "visual": "Phone fills the frame. A generic work-chat notification (no real app logos) slides in at 7:48 PM from Priya, bubble bounces once.",
       "lines": [
         {
           "speaker": "priya",
@@ -97,14 +97,14 @@
       ],
       "part": "scene",
       "beat_type": "split_screen",
-      "visual": "Split screen. Left panel labelled LITERAL TEXT: 'I'm busy.' Right panel labelled SUBTEXT HEARD: 'I am a bad employee.' The right panel shakes slightly.",
+      "visual": "Split screen. Left panel labelled LITERAL TEXT: 'I'm busy.' Right panel labelled SUBTEXT HEARD: 'I am a bad person.' The right panel shakes slightly.",
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Literal text: I'm busy. Subtext heard, by Dev: I am a bad employee and possibly a bad person."
+          "text": "Literal text: I'm busy. What Dev hears: I am a bad person."
         }
       ],
-      "caption": "SUBTEXT: bad person",
+      "caption": "HEARD: bad person",
       "sfx": ""
     },
     {
@@ -169,7 +169,7 @@
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Twenty-five minutes later, he deletes all of it and sends:"
+          "text": "Twenty-five minutes later, he deletes everything:"
         },
         {
           "speaker": "dev",
@@ -326,7 +326,7 @@
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Next time you say no, send one sentence. No story. Then count the seconds until they reply."
+          "text": "Next time you say no, send one sentence. No story. Then count the seconds."
         }
       ],
       "caption": "one sentence. no story.",

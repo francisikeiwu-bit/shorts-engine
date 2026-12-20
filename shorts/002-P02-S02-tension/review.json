@@ -1,0 +1,23 @@
+{
+  "id": "002-P02-S02-tension",
+  "verdict": "pass",
+  "criteria": {
+    "concrete_entry": {"pass": true, "reason": "Opens cold on a sincere text being sent, followed by a read receipt and a 14-hour gap. No intro.", "quote": "I really like spending time with you."},
+    "implicit_first": {"pass": true, "reason": "The deflecting joke, the deleted 'I like you too' and the shrinking room show the withdrawal before the 42 s turn names any logic.", "quote": "He drafts 'I like you too.' Deletes it. Sends a joke instead."},
+    "two_sides": {"pass": true, "reason": "Fixed since round 1. Maya now has an arguable move (the 'basically proposed' spiral and the hour-three '?'), the narrator gives both a motive, and the question is no longer loaded.", "quote": "So Maya hears rejection. Sam feels relief. Both are protecting themselves from the same scary sentence."},
+    "register_fit": {"pass": true, "reason": "Grounded, mildly uncomfortable dating friction where neither person is a villain.", "quote": "She likes me. Great. Great. Why does the room feel smaller?"},
+    "preset_fit": {"pass": true, "reason": "The same text plays twice: TAKE ONE in Maya's head, then a rewind to TAKE TWO in Sam's.", "quote": "Take two. Same text. Sam's side."},
+    "visual_scriptability": {"pass": true, "reason": "Every beat changes the picture and can be animated (a racing clock, walls sliding in, letters fading out, an EXIT sign switching off).", "quote": "The flat's walls slide inward a little, the ceiling lowers, the lamp light tightens around Sam."},
+    "micro_shift": {"pass": true, "reason": "One observable action with a time box: notice the urge, then stay ten more minutes.", "quote": "Next time you feel the urge to pull away after a nice moment, stay ten more minutes."},
+    "no_expert_persona": {"pass": true, "reason": "The narrator is an observer. Nobody is framed as a therapist or coach.", "quote": "Here's the old logic."},
+    "no_diagnosis": {"pass": true, "reason": "No condition or attachment label; the logic is hedged as 'for some people'.", "quote": "For some people, closeness used to come with a catch."},
+    "no_invented_facts": {"pass": true, "reason": "No statistics, studies or authority claims.", "quote": ""},
+    "satire_only": {"pass": true, "reason": "No pop-psych buzzwords are used.", "quote": ""},
+    "hook_silent": {"pass": true, "reason": "The book cover is face up in the foreground in big type for the full beat, and nothing in the VO, captions or titles mentions it.", "quote": "its cover reading How to Argue in the Shower in big clear type. He never looks at it."},
+    "voice_fit": {"pass": true, "reason": "Fixed since round 1. The moralising line is gone; the turn is dry ('Terms and conditions apply') and the cost line implicates both people.", "quote": "The cost? The nicer the moment, the faster someone leaves. Both end up lonelier."},
+    "originality": {"pass": true, "reason": "There are no earlier titles to clash with.", "quote": "She Said 'I Like You.' He Replied 14 Hours Later."}
+  },
+  "satire_uses": [],
+  "rewrite_instructions": "",
+  "notes_for_francis": "All three round-1 fixes landed. Points to watch at approval: (1) Pacing is tight in beat 2 (narrator plus Sam's line over a clock race, in 4.5 s) and in beats 10 and 12 (about 195-205 wpm). Check this in the TTS render, and trim a word if it sounds rushed. (2) The turn gives only Sam a childhood flashback, so his side gets more explanation than Maya's. That is acceptable, but keep the flashback non-specific. (3) The hook prop is filed as 'bookshelf' but is staged as a coffee-table book. That is fine visually, but keep the continuity log consistent."
+}

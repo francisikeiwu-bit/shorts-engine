@@ -1,0 +1,10 @@
+{
+  "id": "002-P02-S02-tension",
+  "signed_off": "2026-12-20T15:46:09+00:00",
+  "policy": "No fake-expert framing, no diagnostic claim, distinct narrative variation (register, preset, scene, hook).",
+  "layer1": "pass",
+  "layer2": "pass",
+  "flags_for_francis": [
+    "All three round-1 fixes landed. Points to watch at approval: (1) Pacing is tight in beat 2 (narrator plus Sam's line over a clock race, in 4.5 s) and in beats 10 and 12 (about 195-205 wpm). Check this in the TTS render, and trim a word if it sounds rushed. (2) The turn gives only Sam a childhood flashback, so his side gets more explanation than Maya's. That is acceptable, but keep the flashback non-specific. (3) The hook prop is filed as 'bookshelf' but is staged as a coffee-table book. That is fine visually, but keep the continuity log consistent."
+  ]
+}

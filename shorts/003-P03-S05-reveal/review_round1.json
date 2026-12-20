@@ -1,0 +1,79 @@
+{
+  "id": "003-P03-S05-reveal",
+  "verdict": "fail",
+  "criteria": {
+    "concrete_entry": {
+      "pass": true,
+      "reason": "Opens cold on Sunday 4 PM: Ade face-down, phone buzzing unanswered.",
+      "quote": "Sunday, 4 PM. Ade can't answer a single text."
+    },
+    "implicit_first": {
+      "pass": true,
+      "reason": "Midnight deck rebuilds, 'what I got wrong' tabs and the new tab opened within ninety seconds show the pattern before PRAISE → SPRINT → CRASH is named.",
+      "quote": "Ade logged on to find the catch."
+    },
+    "two_sides": {
+      "pass": true,
+      "reason": "Lena is warm and logs off happy; 'gift or new deadline' is genuinely arguable.",
+      "quote": "Lena logged off feeling great about her team."
+    },
+    "register_fit": {
+      "pass": true,
+      "reason": "A clear 'aha' connecting praise with a Sunday crash; curious, not gloomy.",
+      "quote": "The crash didn't start Sunday."
+    },
+    "preset_fit": {
+      "pass": true,
+      "reason": "Starts at the crash and steps back Sat → Fri → Thu (~72 h) to the unvoiced moment.",
+      "quote": "Rewind. Saturday, 2 AM."
+    },
+    "visual_scriptability": {
+      "pass": true,
+      "reason": "Every beat is animatable (deflating DONE, a looping arrow, an invoice stamped THE BILL).",
+      "quote": "an invoice slides under the door stamped THE BILL"
+    },
+    "micro_shift": {
+      "pass": true,
+      "reason": "One experiment: stop one block at ~80% and write two lines the next day. '80 percent' is soft but the stopping and writing are observable.",
+      "quote": "Pick one work block and deliberately stop at eighty percent."
+    },
+    "no_expert_persona": {
+      "pass": true,
+      "reason": "No expert framing.",
+      "quote": ""
+    },
+    "no_diagnosis": {
+      "pass": true,
+      "reason": "Avoids 'burnout' or 'depression'; it is described as 'mysteriously off'.",
+      "quote": "Not sad. Not tired exactly. Just completely, mysteriously off."
+    },
+    "no_invented_facts": {
+      "pass": true,
+      "reason": "No stats or studies; 'good news raises the bar' is the narrator's framing, not a cited fact.",
+      "quote": "because good news raises the bar."
+    },
+    "satire_only": {
+      "pass": true,
+      "reason": "No pop-psych buzzwords are used.",
+      "quote": ""
+    },
+    "hook_silent": {
+      "pass": false,
+      "reason": "Not overt. A tiny sprout in a mug on a background windowsill is a normal object. A first-time phone viewer will not read it as a deliberate gag, which breaks the 'zero subtlety, legible on a phone' rule. It is unmentioned, but it is not unmistakable.",
+      "quote": "On the windowsill behind him, perfectly framed and lit, a tiny sprout grows out of a mug."
+    },
+    "voice_fit": {
+      "pass": true,
+      "reason": "Dry, concrete and lightly wry, with no sermon.",
+      "quote": "Eleven tabs open, all titled some version of 'what I got wrong.'"
+    },
+    "originality": {
+      "pass": true,
+      "reason": "No title clash.",
+      "quote": "Why You Crash the Moment Something Goes Well"
+    }
+  },
+  "satire_uses": [],
+  "rewrite_instructions": "Make stage 1 of the Gerald gag unmistakable without words. Move the sprout-mug to the foreground desk beside the laptop, at least 1/5 of frame width. Give it something overtly absurd that stays legible on a phone: a big handwritten name tag on the mug reading GERALD, a tiny spotlight on it, or a tiny 'DO NOT DISTURB' sign stuck in the soil. Keep the VO unchanged. Optionally swap '80 percent effort' for a more observable stop rule (for example 'stop when the timer ends, even mid-slide').",
+  "notes_for_francis": "Otherwise this is the best-structured reveal and the preset fits exactly. The only blocker is hook legibility at Gerald's sprout stage; the same issue will recur for any 'small' early stage of an escalating gag, so the bible may want a rule that stage 1 still needs an overt marker such as a name tag."
+}

@@ -1,0 +1,79 @@
+{
+  "id": "001-P01-S01-comedy",
+  "verdict": "pass",
+  "criteria": {
+    "concrete_entry": {
+      "pass": true,
+      "reason": "Opens cold on a 7:48 PM Slack favour landing mid-dinner; no intro.",
+      "quote": "Hey, super quick favour before tomorrow morning?"
+    },
+    "implicit_first": {
+      "pass": true,
+      "reason": "The ballooning draft and the cave-in 'Sure!' show the habit for ~44 s before the narrator names it.",
+      "quote": "Hi! Totally happy to help, it's just that tonight I sort of—"
+    },
+    "two_sides": {
+      "pass": true,
+      "reason": "Priya is casual, not cruel; sending a 'quick favour' at 7:48 PM is arguable, and so is Dev's cave-in.",
+      "quote": "Priya sent one casual message and accidentally got a yes she didn't need."
+    },
+    "register_fit": {
+      "pass": true,
+      "reason": "Deadpan exaggeration (courtroom, draft with references) and no gloom; the flashback stays light.",
+      "quote": "The charge: wanting to eat pasta."
+    },
+    "preset_fit": {
+      "pass": true,
+      "reason": "Animated message thread, then a LITERAL TEXT vs SUBTEXT HEARD split on the key line; the thread drives the scene.",
+      "quote": "Left panel labelled LITERAL TEXT: 'I'm busy.' Right panel labelled SUBTEXT HEARD"
+    },
+    "visual_scriptability": {
+      "pass": true,
+      "reason": "Every beat has a distinct, animatable picture (scrolling draft, courtroom, cold pasta, cracking bubble).",
+      "quote": "the scrollbar shrinks to a sliver"
+    },
+    "micro_shift": {
+      "pass": true,
+      "reason": "One concrete, observable action: a one-sentence no, then count the seconds.",
+      "quote": "Next time you say no, send one sentence. No story. Then count the seconds."
+    },
+    "no_expert_persona": {
+      "pass": true,
+      "reason": "The narrator is an observer; nobody is framed as a therapist or coach.",
+      "quote": "Here's the thing."
+    },
+    "no_diagnosis": {
+      "pass": true,
+      "reason": "Explicitly calls the habit not a flaw; no condition is implied.",
+      "quote": "Over-explaining a no isn't a personality flaw."
+    },
+    "no_invented_facts": {
+      "pass": true,
+      "reason": "No stats or studies; 'for a lot of people' is a hedged observation.",
+      "quote": "For a lot of people, it started somewhere"
+    },
+    "satire_only": {
+      "pass": true,
+      "reason": "No pop-psych buzzwords are used.",
+      "quote": ""
+    },
+    "hook_silent": {
+      "pass": true,
+      "reason": "READ THE COMMENTS mug, big text facing camera for 4.5 s, never mentioned; the VO in that beat is about draft four.",
+      "quote": "Draft four is three paragraphs and includes a reference."
+    },
+    "voice_fit": {
+      "pass": true,
+      "reason": "Dry, concrete props (pasta, gavel, stopwatch), self-implicating, no sermon.",
+      "quote": "It could always wait till Thursday."
+    },
+    "originality": {
+      "pass": true,
+      "reason": "First in the series; no prior titles to clash with.",
+      "quote": "He Spent 25 Minutes Writing 'No' and Sent 'Sure!'"
+    }
+  },
+  "satire_uses": [],
+  "rewrite_instructions": "",
+  "notes_for_francis": "Strongest of the batch. The preset asks for a rewind of key lines; there is one LITERAL/SUBTEXT split and no explicit rewind effect. That is acceptable, but a quick rewind scrub before beat 3 would make the preset clearer. Note that the bible frames the 'Here's the thing' origin story as typical ('for a lot of people'); keep it hedged."
+}

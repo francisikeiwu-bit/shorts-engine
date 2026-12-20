@@ -1,0 +1,23 @@
+{
+  "id": "003-P03-S05-reveal",
+  "verdict": "fail",
+  "criteria": {
+    "concrete_entry": {"pass": true, "reason": "Opens cold on Sunday 4 PM: Ade face-down, with his phone buzzing unanswered.", "quote": "Sunday, 4 PM. Ade can't answer a single text."},
+    "implicit_first": {"pass": true, "reason": "The 2 AM deck rebuild, the 'what I got wrong' tabs and the new tab opened within ninety seconds show the pattern before PRAISE → SPRINT → CRASH is named.", "quote": "Ade logged on to find the catch."},
+    "two_sides": {"pass": true, "reason": "Lena is warm and sincere and Ade reads it as a threat; 'gift or new deadline' is genuinely arguable.", "quote": "Lena logged off feeling great about her team. Ade logged on to find the catch."},
+    "register_fit": {"pass": true, "reason": "A clear 'aha' that links a compliment with a Sunday crash; curious, not gloomy.", "quote": "Once you see it, you can't unsee it. The crash didn't start Sunday."},
+    "preset_fit": {"pass": true, "reason": "Starts at the crash and steps back Sat 2 AM → Fri → Thu 4:52 PM (about 71 h) to the unvoiced moment.", "quote": "Rewind. Saturday, 2 AM."},
+    "visual_scriptability": {"pass": true, "reason": "Every beat changes the picture and can be animated. One small continuity problem: beat 10 has 'late at night' while 'other kids play outside', which should be dusk.", "quote": "Young Ade at a desk late at night, lamp on, while other kids play outside the window."},
+    "micro_shift": {"pass": false, "reason": "The experiment is not cleanly observable, and the on-screen and written versions disagree. The VO and visual mean stopping before the task is done (a progress bar at 4/5), but the field note says '80 percent effort', which is an internal intensity no one can observe or check.", "quote": "deliberately stop at about 80 percent effort"},
+    "no_expert_persona": {"pass": true, "reason": "No expert framing.", "quote": ""},
+    "no_diagnosis": {"pass": true, "reason": "Avoids 'burnout' or 'depression'; the state is described only as 'mysteriously off'.", "quote": "Not sad. Not tired exactly. Just completely, mysteriously off."},
+    "no_invented_facts": {"pass": true, "reason": "No stats or studies. 'Good news raises the bar' and 'for a lot of people' are the narrator's framing, not cited facts.", "quote": "because good news raises the bar."},
+    "satire_only": {"pass": true, "reason": "No pop-psych buzzwords are used.", "quote": ""},
+    "hook_silent": {"pass": true, "reason": "Fixed since round 1. The sprout is now in the foreground beside the laptop, under its own spotlight, with a DO NOT DISTURB sign, so it is unmistakable on a phone. It is never mentioned.", "quote": "big in the foreground under its own tiny spotlight, a tiny sprout grows out of a mug, a little DO NOT DISTURB sign stuck in its soil. Nobody looks at it."},
+    "voice_fit": {"pass": true, "reason": "Dry, concrete and lightly wry, with no sermon.", "quote": "Rebuilding a deck nobody asked him to rebuild."},
+    "originality": {"pass": true, "reason": "There are no earlier titles to clash with.", "quote": "Why You Crash the Moment Something Goes Well"}
+  },
+  "satire_uses": [],
+  "rewrite_instructions": "1) Make the experiment observable and consistent everywhere. Define the stop by something you can see, for example: 'Once this week, set a timer for one work block and stop when it rings, even if the thing isn't finished. The next day, write two lines about how you feel, not about the work.' Update field_note, beat 13's VO ('stop when the timer rings, even mid-slide'), beat 13's visual (a timer ringing and a hand lifting off the keyboard while the slide is visibly unfinished) and worksheet.reflection_question ('the day after your stopped-early block'). Remove the word 'effort'. 2) Beat 10 visual: change 'late at night' to 'at dusk' so kids playing outside makes sense. Keep everything else, including the hook staging.",
+  "notes_for_francis": "The hook fix landed well. This is very close to a pass: only the experiment wording and a one-word visual fix remain. Also check the third title and cover text ('By Sunday He Was Gone' / 'Gone Sunday'). Without context, 'gone' can read as a death or disappearance, which risks looking like misleading clickbait or triggering sensitive-content handling. 'Wrecked' or 'Done' is safer."
+}

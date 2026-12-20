@@ -1,0 +1,22 @@
+{
+  "id": "005-P05-S03-comedy",
+  "number": 5,
+  "pattern": "P05",
+  "scene": "S03",
+  "register": "comedy",
+  "preset": "B",
+  "hook_category": "poster",
+  "prop": "bookshelf",
+  "prop_stage": 1,
+  "prop_stage_text": "Sounds Good! A Memoir",
+  "previous": {
+    "register": "relief",
+    "preset": "A"
+  },
+  "recent_titles": [
+    "",
+    "",
+    "",
+    ""
+  ]
+}

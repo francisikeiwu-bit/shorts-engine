@@ -1,0 +1,79 @@
+{
+  "id": "002-P02-S02-tension",
+  "verdict": "fail",
+  "criteria": {
+    "concrete_entry": {
+      "pass": true,
+      "reason": "Opens on the sent sincere text and the 'Read 10:14 PM' receipt.",
+      "quote": "I really like spending time with you."
+    },
+    "implicit_first": {
+      "pass": true,
+      "reason": "Sam's deflecting joke and his deleted 'I like you too' show the withdrawal before the narrator explains it.",
+      "quote": "Who let you be this sincere on a Tuesday?"
+    },
+    "two_sides": {
+      "pass": false,
+      "reason": "Lopsided. Maya sent one warm, ordinary text after three dates; almost nobody will argue that she was wrong, and the narrator says she is 'punished for being kind'. The comment question is loaded ('Sam for running'), so it reads as a verdict on Sam, not a debate.",
+      "quote": "Maya gets punished for being kind, and Sam stays safe and alone."
+    },
+    "register_fit": {
+      "pass": true,
+      "reason": "Grounded, mildly uncomfortable dating friction with both internal monologues.",
+      "quote": "Why does the room feel smaller?"
+    },
+    "preset_fit": {
+      "pass": true,
+      "reason": "Clean Two-POV: TAKE ONE: MAYA, then a rewind to TAKE TWO: SAM on the same text.",
+      "quote": "Take two. Same text. Sam's side."
+    },
+    "visual_scriptability": {
+      "pass": true,
+      "reason": "Every beat is animatable (walls sliding inward, an EXIT sign, a door swinging shut).",
+      "quote": "The flat's walls slide inward a little, the ceiling lowers"
+    },
+    "micro_shift": {
+      "pass": true,
+      "reason": "One concrete action: stay ten more minutes instead of pulling away.",
+      "quote": "stay ten more minutes."
+    },
+    "no_expert_persona": {
+      "pass": true,
+      "reason": "No expert framing.",
+      "quote": "Here's the old logic."
+    },
+    "no_diagnosis": {
+      "pass": true,
+      "reason": "No condition or attachment label is applied; it is hedged as 'for some people'.",
+      "quote": "For some people, closeness used to come with a catch."
+    },
+    "no_invented_facts": {
+      "pass": true,
+      "reason": "No stats, studies or authority claims.",
+      "quote": ""
+    },
+    "satire_only": {
+      "pass": true,
+      "reason": "No pop-psych buzzwords are used.",
+      "quote": ""
+    },
+    "hook_silent": {
+      "pass": true,
+      "reason": "How to Argue in the Shower cover, face up, big type for 5 s, never referenced.",
+      "quote": "a coffee-table book lies face up, its cover reading How to Argue in the Shower"
+    },
+    "voice_fit": {
+      "pass": false,
+      "reason": "The turn moralises. 'Punished for being kind' and 'safe and alone' assign blame and pathos in place of the channel's dry, self-implicating tone.",
+      "quote": "The cost? Maya gets punished for being kind, and Sam stays safe and alone."
+    },
+    "originality": {
+      "pass": true,
+      "reason": "First of its pattern; no title clash.",
+      "quote": "She Said 'I Like You.' He Replied 14 Hours Later."
+    }
+  },
+  "satire_uses": [],
+  "rewrite_instructions": "1) Give Maya a defensible-but-arguable move, so viewers split. For example, she follows up at hour 3 with '?' or 'sorry, that was a lot lol', or she makes the text heavier ('I think I'm falling for you' after three dates). Or let Take One show her own tiny over-reach, such as drafting a 'no worries if not!' retreat. 2) Replace beat 12's VO with a neutral cost line that implicates both, for example 'So the nicer the moment, the faster someone leaves it.' Drop 'punished for being kind'. 3) Make the comment question unloaded, for example 'Too much too soon, or not enough, too late?' and not 'Sam for running'. 4) Optionally add one dry, self-implicating joke in the turn to keep the voice wry.",
+  "notes_for_francis": "Structure, preset and hook are solid. The only problem is fairness: the script currently decides who was wrong for the viewer. The childhood flashback (a hand pulling away, then a grown-up crowding in) edges toward an attachment-style story. It is hedged, so it passes, but keep it non-specific."
+}

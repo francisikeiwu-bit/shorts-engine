@@ -1,0 +1,10 @@
+{
+  "id": "005-P05-S03-comedy",
+  "signed_off": "2026-12-20T15:46:09+00:00",
+  "policy": "No fake-expert framing, no diagnostic claim, distinct narrative variation (register, preset, scene, hook).",
+  "layer1": "pass",
+  "layer2": "pass",
+  "flags_for_francis": [
+    "Both round-1 fixes landed. Points to watch at approval: (1) Beat 15's VO is 17 words in 5 s (about 205 wpm). Listen to the TTS, and if it sounds rushed, drop 'slowly' or 'Don't touch it.' (2) Priya appears in Kemi's ledger. If that is meant as a nod to 001, fine; otherwise rename her. (3) Jo's take-two lines read as said aloud more than as inner monologue. Render them as thought (V.O. over his closed mouth) to keep preset B clean."
+  ]
+}

@@ -28,7 +28,7 @@ props:
   gerald:
     on_screen_text: false   # stage is readable text on the prop (size-checked)
     category: series_gag
-    description: Gerald, a house plant on the windowsill that gets progressively more dramatic. Never named on screen.
+    description: Gerald, a house plant that gets progressively more dramatic. Never named on screen. Always placed big in the foreground with its tiny DO NOT DISTURB sign in the soil, so even the sprout stage reads as a deliberate gag.
     stages:
       - tiny sprout in a mug
       - leafy, slightly smug

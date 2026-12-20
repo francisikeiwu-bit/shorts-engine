@@ -1,0 +1,79 @@
+{
+  "id": "004-P04-S04-relief",
+  "verdict": "pass",
+  "criteria": {
+    "concrete_entry": {
+      "pass": true,
+      "reason": "Opens on a Sunday-evening text from Mum; very relatable.",
+      "quote": "You looked tired on the call. Are you sure you're eating properly?"
+    },
+    "implicit_first": {
+      "pass": true,
+      "reason": "Zara's half-typed snap and the subtext split show the defence before the 'expecting the worst' explanation.",
+      "quote": "I'm thirty-one, Mum. I can feed myself."
+    },
+    "two_sides": {
+      "pass": true,
+      "reason": "Mum's line is genuinely ambiguous (care or a dig), and Zara's read is understandable; the comment question stays open.",
+      "quote": "Was Mum's text a dig, or just bad at saying I love you?"
+    },
+    "register_fit": {
+      "pass": true,
+      "reason": "A tiny pause, a softer reply, and nothing explodes: warm without forced positivity.",
+      "quote": "Nothing exploded. No lecture. Just a mum who missed her."
+    },
+    "preset_fit": {
+      "pass": true,
+      "reason": "Message thread opener, LITERAL TEXT vs SUBTEXT HEARD split, a pause symbol and a rewind to MY READ vs ONE OTHER READ.",
+      "quote": "The text rewinds. Side by side: MY READ ('dig') and ONE OTHER READ"
+    },
+    "visual_scriptability": {
+      "pass": true,
+      "reason": "Every beat changes the picture (hood into cardboard armour, confetti puff, note card).",
+      "quote": "the hood becomes a stylised suit of cardboard armour"
+    },
+    "micro_shift": {
+      "pass": true,
+      "reason": "One concrete experiment: write one neutral alternative reading and test it once.",
+      "quote": "Then write down one neutral alternative."
+    },
+    "no_expert_persona": {
+      "pass": true,
+      "reason": "No expert framing.",
+      "quote": ""
+    },
+    "no_diagnosis": {
+      "pass": true,
+      "reason": "No 'trust issues' label; it is framed as a strategy that once made sense.",
+      "quote": "Expecting the worst used to make sense."
+    },
+    "no_invented_facts": {
+      "pass": true,
+      "reason": "No stats, studies or authority claims.",
+      "quote": ""
+    },
+    "satire_only": {
+      "pass": true,
+      "reason": "No pop-psych buzzwords are used.",
+      "quote": ""
+    },
+    "hook_silent": {
+      "pass": true,
+      "reason": "A glowing 2ND PLACE AT SAYING NO trophy, readable for 3 s or more and never acknowledged; the VO in that beat is about her stopping typing.",
+      "quote": "its engraved plate reading 2ND PLACE AT SAYING NO in big clear letters"
+    },
+    "voice_fit": {
+      "pass": true,
+      "reason": "Calm, concrete ('Had pasta.'), lightly wry, and not preachy.",
+      "quote": "Bit tired, yeah. Had pasta. You okay?"
+    },
+    "originality": {
+      "pass": true,
+      "reason": "No title clash.",
+      "quote": "The Text From Mum She Almost Answered Wrong"
+    }
+  },
+  "satire_uses": [],
+  "rewrite_instructions": "",
+  "notes_for_francis": "Passes. Minor points: title 1 ('Answered Wrong') leans judgmental, so title 3 or 2 may be the safer pick. The pattern is 'expecting betrayal', but the scene reads more as 'expecting criticism'; that is fine, but check it fits the P04 slot. Mum turning out kind slightly tilts the debate, but the comment question still invites both readings."
+}

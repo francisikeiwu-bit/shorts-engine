@@ -1,0 +1,23 @@
+{
+  "id": "003-P03-S05-reveal",
+  "verdict": "pass",
+  "criteria": {
+    "concrete_entry": {"pass": true, "reason": "Opens cold on Sunday 4 PM: Ade face-down on the sofa with his phone buzzing unanswered. There is no intro.", "quote": "Sunday, 4 PM. Ade can't answer a single text."},
+    "implicit_first": {"pass": true, "reason": "The 2 AM rebuild, the 'what I got wrong' tabs, the unsmiling read and the new tab opened within ninety seconds show the defence before PRAISE → SPRINT → CRASH is named at 32 s.", "quote": "He reads it once. And within ninety seconds, he's opened a new tab."},
+    "two_sides": {"pass": true, "reason": "Lena is sincere and warm, and Ade reads her praise as a raised bar. 'Gift or new deadline' is genuinely arguable, and neither of them is a villain.", "quote": "Lena logged off feeling great about her team. Ade logged on to find the catch."},
+    "register_fit": {"pass": true, "reason": "A clean 'aha' that links a compliment with a crash three days later. Curious and mind-bending, not gloomy.", "quote": "Once you see it, you can't unsee it. The crash didn't start Sunday."},
+    "preset_fit": {"pass": true, "reason": "Starts at the Sunday shutdown (texts ghosted) and steps back Sat 2 AM → Fri → Thu 4:52 PM (about 71 h) to the unvoiced moment of reading the praise.", "quote": "Rewind. Saturday, 2 AM. Rebuilding a deck nobody asked him to rebuild."},
+    "visual_scriptability": {"pass": true, "reason": "Every beat changes the picture and can be animated as written. The round-2 dusk fix has landed.", "quote": "Young Ade at a desk at dusk, lamp on, while other kids play outside the window."},
+    "micro_shift": {"pass": true, "reason": "Fixed since round 2. There is one observable experiment with a visible stop rule (the timer rings, even mid-slide) and a next-day written note. The VO, the visual, field_note and the worksheet all agree, and 'effort' is gone.", "quote": "Set a timer for one work block. When it rings, stop. Even mid-slide."},
+    "no_expert_persona": {"pass": true, "reason": "The narrator observes and never frames itself as a therapist, coach or clinician.", "quote": "One experiment for the next seven days."},
+    "no_diagnosis": {"pass": true, "reason": "No condition is named. The state is described as 'mysteriously off', not as burnout or depression.", "quote": "Not sad. Not tired exactly. Just completely, mysteriously off."},
+    "no_invented_facts": {"pass": true, "reason": "No stats, studies or authority claims. 'For a lot of people' is a soft observation, not a cited fact.", "quote": "For a lot of people, being great once just meant being expected to be great forever."},
+    "satire_only": {"pass": true, "reason": "No pop-psych buzzwords are used.", "quote": ""},
+    "hook_silent": {"pass": true, "reason": "The sprout-mug is in the foreground, under its own spotlight, with a DO NOT DISTURB sign, so it is overt on a phone. It is never mentioned in the VO, the caption, the titles or the comment question.", "quote": "big in the foreground under its own tiny spotlight, a tiny sprout grows out of a mug, a little DO NOT DISTURB sign stuck in its soil. Nobody looks at it."},
+    "voice_fit": {"pass": true, "reason": "Wry, calm and concrete (eleven tabs, an invoice stamped THE BILL), with no sermon.", "quote": "Eleven tabs open, all titled some version of 'what I got wrong.'"},
+    "originality": {"pass": true, "reason": "There are no earlier titles to clash with.", "quote": "Why You Crash the Moment Something Goes Well"}
+  },
+  "satire_uses": [],
+  "rewrite_instructions": "",
+  "notes_for_francis": "Both earlier blockers are fixed: the hook is now legible, and the experiment is timer-based and consistent. Title 3 now says 'Wrecked', not 'Gone'. Two small optional points. The field note says 'write two lines' but the VO only says 'write down how the next day feels'; this is harmless, but you could add 'two lines' to the VO. The beat-9 childhood flashback states a cause for Ade's habit; it is framed as a story, not a diagnosis, but check that it doesn't read as armchair analysis."
+}

@@ -1,0 +1,79 @@
+{
+  "id": "005-P05-S03-comedy",
+  "verdict": "fail",
+  "criteria": {
+    "concrete_entry": {
+      "pass": true,
+      "reason": "Opens on a bill landing and Jo squinting at a split app.",
+      "quote": "Okay, so who had the extra garlic bread?"
+    },
+    "implicit_first": {
+      "pass": true,
+      "reason": "The card slap and the mental ledger show the take-over before 'help vs control' is named.",
+      "quote": "Honestly, give it here, I'll just get it. Simpler."
+    },
+    "two_sides": {
+      "pass": true,
+      "reason": "Kemi is generous, Jo feels managed but keeps letting it happen; it is arguable.",
+      "quote": "Kemi thinks she's being generous. Jo feels a bit managed."
+    },
+    "register_fit": {
+      "pass": false,
+      "reason": "The comedy register promises zero gloom, but the turn drops into a child tidying while voices argue offscreen, and a line about the only role available. A comedy editor would cut or lighten this: it changes the mood from deadpan to sad.",
+      "quote": "young Kemi tidying a chaotic kitchen while voices argue offscreen ... Sometimes the only one available."
+    },
+    "preset_fit": {
+      "pass": true,
+      "reason": "Clean Two-POV: TAKE ONE: KEMI, then a rewind to TAKE TWO: JO on the same bill.",
+      "quote": "Take two. Same bill. Jo's side."
+    },
+    "visual_scriptability": {
+      "pass": true,
+      "reason": "Every beat is animatable (control room, unrolling ledger, coat tower).",
+      "quote": "an emergency control room, red lights spinning, tiny Kemis running with clipboards"
+    },
+    "micro_shift": {
+      "pass": false,
+      "reason": "The experiment doesn't fit the scene and splits into two instructions. 'Ideas or vent?' makes no sense for splitting a bill (nobody is venting), and the VO then adds a second step: 'sit on your hands and watch'.",
+      "quote": "Before you fix anything for anyone, ask: do you want ideas, or just to vent? ... Then sit on your hands and watch."
+    },
+    "no_expert_persona": {
+      "pass": true,
+      "reason": "No expert framing.",
+      "quote": ""
+    },
+    "no_diagnosis": {
+      "pass": true,
+      "reason": "No label; 'fixers' is used colloquially and the role is framed as a strategy.",
+      "quote": "For a lot of fixers, jumping in early once kept the chaos down."
+    },
+    "no_invented_facts": {
+      "pass": true,
+      "reason": "'Nobody has ever died of slow maths' is obvious comic hyperbole, not a claim.",
+      "quote": "Nobody has ever died of slow maths."
+    },
+    "satire_only": {
+      "pass": true,
+      "reason": "No pop-psych buzzwords are used.",
+      "quote": ""
+    },
+    "hook_silent": {
+      "pass": true,
+      "reason": "Sounds Good! A Memoir cover, big type facing camera for 5 s, never referenced.",
+      "quote": "cover facing camera in big clear type: Sounds Good! A Memoir"
+    },
+    "voice_fit": {
+      "pass": true,
+      "reason": "Dry and concrete (taxi from 2019, personal best of eleven seconds).",
+      "quote": "Kemi has lasted eleven seconds. This is a personal best."
+    },
+    "originality": {
+      "pass": true,
+      "reason": "No title clash.",
+      "quote": "She Can't Watch Anyone Split a Bill"
+    }
+  },
+  "satire_uses": [],
+  "rewrite_instructions": "1) Lighten the origin beat so it stays comedic. Cut 'voices argue offscreen' and 'Sometimes the only one available'. Instead, show young Kemi organising a chaotic family picnic or holding the map on a car trip while everyone else dithers, keeping 'THE SENSIBLE ONE' sticker. 2) Replace the field note with ONE action that matches the scene, for example: 'Once this week, when someone is slowly doing something you could do faster, let them finish without touching it, and count how long it actually took.' Keep 'Nobody has ever died of slow maths' as the closer. Update field_note, beats 14-15 and worksheet.reflection_question to match.",
+  "notes_for_francis": "Very funny scene and a strong Two-POV. The fixes are tone in the turn and the mismatched experiment. Note that Priya appears in Kemi's ledger; if that is a deliberate cross-episode nod to 001, it is nice, but confirm it is intended."
+}

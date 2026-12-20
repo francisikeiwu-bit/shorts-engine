@@ -1,0 +1,10 @@
+{
+  "id": "001-P01-S01-comedy",
+  "signed_off": "2026-12-20T15:42:59+00:00",
+  "policy": "No fake-expert framing, no diagnostic claim, distinct narrative variation (register, preset, scene, hook).",
+  "layer1": "pass",
+  "layer2": "pass",
+  "flags_for_francis": [
+    "Strongest of the batch. The preset asks for a rewind of key lines; there is one LITERAL/SUBTEXT split and no explicit rewind effect. That is acceptable, but a quick rewind scrub before beat 3 would make the preset clearer. Note that the bible frames the 'Here's the thing' origin story as typical ('for a lot of people'); keep it hedged."
+  ]
+}
