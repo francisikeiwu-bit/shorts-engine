@@ -3,7 +3,7 @@
 model: gemini-nano-banana-2.1
 fallback_models: [gemini-3.1-flash-image, gemini-2.5-flash-image]
 aspect_ratio: "9:16"
-chosen_style: null   # set after Francis picks from the style sheet
+chosen_style: flat_editorial   # provisional default (2026-12-20) until Francis picks
 styles:
   flat_editorial:
     label: Flat editorial
@@ -22,13 +22,15 @@ styles:
       calm lighting, minimal detail.
 rules: >-
   Empty interior, absolutely no people, no faces, no hands, no animals, no text, no letters, no logos, no brand
-  names. Vertical 9:16 composition. Keep the lower 55% of the frame simple and uncluttered (floor, a table edge
-  or counter) so animated characters can stand in front. Stylised and clearly illustrated, never photorealistic.
+  names. Vertical 9:16 composition. Rich, lived-in detail: a nicely decorated, stylish, well-kept home or space
+  with plants, framed abstract art, books, textiles, warm lamps and layered depth. Keep a clear open area in the
+  lower-middle of the frame (floor or a table edge) where animated characters stand, with detail around the sides
+  and top. Stylised and clearly illustrated, never photorealistic.
 rooms:
-  kitchen: a small rented-flat kitchen with a little dining table, cupboards and a window
-  living: a cosy living room with a sofa, floor lamp and a window
-  office: a modern open-plan office desk area with a monitor and a big window
-  bedroom: a bedroom with a bed against the wall, bedside lamp and a window
+  kitchen: a stylish small city-flat kitchen with open shelves, herbs on the windowsill, a little round dining table and pendant light
+  living: a cosy, tasteful living room with a deep sofa, rug, floor lamp, bookshelf, big plants and a large window
+  office: a bright modern office desk area with a monitor, desk plants, pinboard and a big window with city view
+  bedroom: a calm, well-styled bedroom with a made bed, layered cushions, bedside lamp, art print and a window
   restaurant: a casual neighbourhood restaurant interior with hanging lamps and a table in the foreground
   memory: a slightly faded 1990s family kitchen remembered from childhood, soft warm haze
 palettes:
