@@ -49,7 +49,7 @@ jobs:
           git config user.name "shorts-engine bot"
           git config user.email "actions@users.noreply.github.com"
           git add render/public/bg
-          git commit -m "Background library in the chosen style" && git push
+          git commit -m "Background library in the chosen style" && for i in 1 2 3 4; do git pull --rebase -q origin main && git push && break; sleep 5; done
       - name: Publish to the "previews" release (easy to open from GitHub)
         if: inputs.mode == 'style'
         env:
