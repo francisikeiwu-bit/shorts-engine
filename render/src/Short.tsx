@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Background} from './components/Background';
 import {Character} from './components/Character';
-import {Captions, KineticText, Overlay, PanelView, Phone} from './components/Pieces';
+import {Captions, KineticText, Notification, Overlay, PanelView, Phone, QuestionCard} from './components/Pieces';
 import {PropView} from './components/Props';
 import {allWords, estimateTimeline, talkAmount} from './timing';
 import type {Look, Shot, ShotCharacter, ShortProps, Timeline} from './types';
@@ -48,7 +48,7 @@ const BeatView: React.FC<{shot: Shot; props: ShortProps; tl: Timeline; offset: n
     <AbsoluteFill style={{opacity: enter, transform: `translateY(${(1 - enter) * 40}px)`}}>
       <AbsoluteFill style={{transform: camera(shot.camera, p, frame), transformOrigin: '50% 55%'}}>
         <Background bg={shot.bg ?? 'plain'} palette={palette} image={props.bgImages?.[`${shot.bg ?? 'plain'}_${palette === 'night' ? 'evening' : palette === 'sepia' ? 'day' : palette}`] ?? null} />
-        {layout === 'full' && (shot.characters ?? []).map((c, i) => (
+        {(layout === 'full' || layout === 'question') && (shot.characters ?? []).map((c, i) => (
           <CharacterSlot key={c.id + i} c={c} look={looks[c.id] ?? DEFAULT_LOOK} tl={tl} offset={offset} mugText={mugText} seed={index * 7 + i + 1} />
         ))}
         {(shot.props ?? []).map((pr, i) => (
@@ -68,7 +68,10 @@ const BeatView: React.FC<{shot: Shot; props: ShortProps; tl: Timeline; offset: n
         {layout === 'phone' && <Phone bubbles={shot.bubbles ?? []} title={shot.phoneTitle} beatFrames={frames} />}
       </AbsoluteFill>
       {shot.overlay && <Overlay kind={shot.overlay} beatFrames={frames} />}
-      {(shot.texts ?? []).map((t, i) => <KineticText key={i} t={t} beatFrames={frames} palette={palette} />)}
+      {(shot.texts ?? []).map((t, i) => t.style === 'notify'
+        ? <Notification key={i} t={t} beatFrames={frames} />
+        : <KineticText key={i} t={t} beatFrames={frames} palette={palette} />)}
+      {layout === 'question' && shot.question && <QuestionCard {...shot.question} beatFrames={frames} />}
     </AbsoluteFill>
   );
 };
@@ -76,7 +79,9 @@ const BeatView: React.FC<{shot: Shot; props: ShortProps; tl: Timeline; offset: n
 export const Short: React.FC<ShortProps> = (props) => {
   const {fps} = useVideoConfig();
   const tl = props.timeline ?? estimateTimeline(props.script);
-  const words = allWords(tl, 'narrator');
+  // Narrator-only captions, hidden while the bold question card is up (the card already says it).
+  const quiet = tl.beats.filter((b, i) => props.shots.beats[i]?.layout === 'question');
+  const words = allWords(tl, 'narrator').filter((w) => !quiet.some((b) => w.start >= b.start && w.start < b.end));
   return (
     <AbsoluteFill style={{background: '#111'}}>
       {tl.beats.map((b, i) => {

@@ -37,15 +37,19 @@ Cadence:
 
 1. Four parts in order: `hook` (cold hook, zero intro, mid-moment) -> `scene` (the friction plays out)
    -> `turn` (the pattern turn: what was really going on, why it once made sense, without shame and
-   without excusing the cost) -> `takeaway` (the 7-day field note and one comment question).
+   without excusing the cost) -> `takeaway` (one quiet, offhand tip, then the comment question; 12 s max).
 2. Total runtime 65-95 seconds. 165-200 spoken words (never over 215), so the voices can read at a relaxed pace.
 3. Beats are contiguous: each beat's start equals the previous beat's end, starting at 0.
    Every beat is 2-6 seconds long, and each one changes the picture (beat types: {{beat_types}}).
 4. Implicit first: show the defence through dialogue and subtext. Do not name any concept
    (attachment, fawning, people-pleasing, defence mechanism...) before 0:30. Naming it later is optional.
 5. Two perspectives, neither a villain. Viewers should be able to argue about who was wrong.
-6. The takeaway gives ONE concrete, observable experiment for the next 7 days (build on the field
-   note seed). Never vague advice like "set boundaries" or "heal your inner child".
+6. The takeaway is small. ONE concrete, observable tip in a single line of about 5 seconds, said offhand
+   like a friend ("Next time, try one sentence. No backstory."). Build it on the field note seed.
+   Never call it an experiment, challenge, field note or "7 days", and no title card for it.
+   Never vague advice like "set boundaries" or "heal your inner child". Then the comment question,
+   which the video shows as a big bold card so viewers answer it. Whole takeaway: 12 s max, 3 beats max.
+   The fuller 7-day version lives only in `field_note` (description and worksheet), not on screen.
 7. Visual style: {{style}}
 
 ## Signature visual hook (mandatory)
@@ -78,7 +82,7 @@ Characters play it 100% straight.
   "cover_text": "max 4 words",
   "description": "1-2 lines about the scene, then a blank line, then the disclaimer and AI note below, verbatim",
   "comment_question": "One question viewers will argue about?",
-  "field_note": "The single 7-day experiment, one or two sentences",
+  "field_note": "The fuller 7-day version of the tip, one or two sentences (description/worksheet only, never on screen)",
   "worksheet": {
     "pattern_recap": "Two plain-English lines naming the pattern in the channel's voice",
     "reflection_question": "One end-of-week question"
@@ -114,6 +118,6 @@ Description must end with, verbatim:
 - [ ] hook -> scene -> turn -> takeaway, no concept named before 0:30
 - [ ] two sides, no villain; register and preset as slated
 - [ ] exactly one `[SIGNATURE VISUAL HOOK]`, never mentioned in words
-- [ ] one concrete 7-day experiment; disclaimer verbatim
+- [ ] one quiet ~5 s tip (no 'experiment'/'7 days' framing), takeaway <= 12 s; disclaimer verbatim
 
 Then run `python -m engine gate shorts/{{id}}`. Fix every failure and re-run. Read every flag.

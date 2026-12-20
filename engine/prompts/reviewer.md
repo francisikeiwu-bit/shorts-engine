@@ -21,7 +21,7 @@ preset {{preset}} ({{v_name}}), signature hook prop `{{prop}}` at stage "{{prop_
 4. `register_fit`: clearly delivers the {{register}} register ({{r_vibe}}).
 5. `preset_fit`: visually follows preset {{preset}} ({{v_desc}}).
 6. `visual_scriptability`: every beat changes the picture and could be animated as written.
-7. `micro_shift`: ends with ONE concrete, observable 7-day experiment, not a platitude.
+7. `micro_shift`: ends with ONE concrete, observable tip, said quietly and offhand in about 5 s (not framed as an experiment, challenge or 7-day plan), not a platitude.
 8. `no_expert_persona`: no narrator or character framed as a therapist, doctor, psychologist or coach giving advice.
 9. `no_diagnosis`: no claim that anyone has a condition; observation, not diagnosis.
 10. `no_invented_facts`: no statistics, studies or authority claims.

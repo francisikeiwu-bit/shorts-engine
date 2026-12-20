@@ -12,3 +12,9 @@ presets:
   C: {name: Timeline Reversal, description: 'Starts at the awkward blow-up or ghosting, then rewinds 72 hours to find the tiny unvoiced moment that caused it.'}
 style: Stylised editorial 2D cut-out animation. Every frame moves. No photorealism, no real people.
 beat_types: [kinetic_text, scene_cut, message_bubbles, zoom, split_screen, camera_move, character_action, colour_shift]
+# Francis (2026-12-20): the 7-day experiment is a quiet, ~5 s aside, not a segment. The takeaway part is one
+# offhand tip (one beat) plus the bold comment question. No "experiment"/"field note"/"7 days" framing out loud.
+takeaway:
+  max_seconds: 12
+  max_beats: 3
+  banned_spoken: ['\bexperiment\b', '\bfield note\b', '\b(7|seven)[- ]days?\b', '\bthis week,? try\b', '\bchallenge\b']

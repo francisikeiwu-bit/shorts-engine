@@ -46,9 +46,11 @@
       ],
       "texts": [
         {
-          "text": "DINNER: CANCELLED",
-          "style": "stamp",
-          "pos": "upper",
+          "text": "Dinner: cancelled",
+          "style": "notify",
+          "app": "Calendar",
+          "color": "#e63946",
+          "pos": "top",
           "at": 0.45
         }
       ]
@@ -94,7 +96,7 @@
       "layout": "phone",
       "bg": "kitchen",
       "palette": "evening",
-      "camera": "shake",
+      "camera": "push_in",
       "phoneTitle": "Draft 3",
       "bubbles": [
         {
@@ -111,8 +113,10 @@
       "overlay": "courtroom",
       "texts": [
         {
-          "text": "THE CHARGE: PASTA",
-          "style": "stamp",
+          "text": "Charge: wanting pasta",
+          "style": "notify",
+          "app": "Court",
+          "color": "#6b3e26",
           "pos": "top",
           "at": 0.4
         }
@@ -134,8 +138,10 @@
       ],
       "texts": [
         {
-          "text": "draft 4: has references",
-          "style": "label",
+          "text": "Draft 4 (has references)",
+          "style": "notify",
+          "app": "Drafts",
+          "color": "#2f80ed",
           "pos": "top",
           "at": 0.35
         }
@@ -195,8 +201,10 @@
       ],
       "texts": [
         {
-          "text": "(the pasta is cold now)",
-          "style": "small",
+          "text": "Pasta: now cold",
+          "style": "notify",
+          "app": "Kitchen",
+          "color": "#f4a261",
           "pos": "top",
           "at": 0.5
         }
@@ -214,15 +222,6 @@
           "expression": "neutral",
           "action": "idle"
         }
-      ],
-      "texts": [
-        {
-          "text": "not a flaw",
-          "style": "title",
-          "pos": "upper",
-          "at": 0.5,
-          "color": "#4a3521"
-        }
       ]
     },
     {
@@ -236,15 +235,6 @@
           "young": true,
           "expression": "worried",
           "action": "nod"
-        }
-      ],
-      "texts": [
-        {
-          "text": "keep everyone pleased = keep things calm",
-          "style": "small",
-          "pos": "top",
-          "at": 0.3,
-          "color": "#4a3521"
         }
       ]
     },
@@ -279,20 +269,20 @@
       ]
     },
     {
-      "bg": "plain",
+      "layout": "phone",
+      "bg": "kitchen",
       "palette": "day",
-      "texts": [
+      "camera": "push_in",
+      "phoneTitle": "Notes",
+      "bubbles": [
         {
-          "text": "LONG EXCUSE",
-          "style": "big",
-          "pos": "upper",
-          "at": 0.05,
-          "color": "#22223b"
+          "from": "right",
+          "text": "Long excuse",
+          "at": 0.05
         },
         {
-          "text": "= OPEN FOR NEGOTIATION",
-          "style": "label",
-          "pos": "center",
+          "from": "right",
+          "text": "= open for negotiation",
           "at": 0.45
         }
       ]
@@ -309,102 +299,52 @@
           "text": "Sure!",
           "at": 0
         }
-      ],
-      "texts": [
-        {
-          "text": "protecting an old rule",
-          "style": "label",
-          "pos": "bottom",
-          "at": 0.55
-        }
-      ]
-    },
-    {
-      "bg": "plain",
-      "palette": "day",
-      "camera": "pull_out",
-      "texts": [
-        {
-          "text": "7-DAY FIELD NOTE",
-          "style": "title",
-          "pos": "center",
-          "at": 0.05,
-          "color": "#22223b"
-        }
       ]
     },
     {
       "layout": "phone",
       "bg": "kitchen",
       "palette": "day",
-      "overlay": "clock_spin",
       "phoneTitle": "Priya (work)",
       "bubbles": [
         {
+          "from": "left",
+          "name": "Priya",
+          "text": "Hey, super quick favour before tomorrow morning?",
+          "at": 0
+        },
+        {
           "from": "right",
           "text": "Can't tonight, happy to look first thing tomorrow.",
-          "at": 0.1
+          "at": 0.12
         }
       ]
     },
     {
+      "layout": "question",
       "bg": "kitchen",
-      "palette": "day",
-      "camera": "pull_out",
-      "overlay": "confetti",
+      "palette": "evening",
       "characters": [
         {
           "id": "dev",
-          "x": 0.5,
-          "expression": "happy",
-          "action": "idle"
-        }
-      ],
-      "texts": [
-        {
-          "text": "nothing exploded ✓",
-          "style": "label",
-          "pos": "top",
-          "at": 0.4
-        }
-      ]
-    },
-    {
-      "layout": "split",
-      "bg": "plain",
-      "palette": "evening",
-      "panels": [
-        {
-          "title": "DEV",
-          "text": "",
-          "tone": "warm",
-          "character": {
-            "id": "dev",
-            "x": 0.5,
-            "expression": "worried",
-            "action": "shrug"
-          }
+          "x": 0.25,
+          "expression": "worried",
+          "action": "shrug",
+          "scale": 0.8
         },
         {
-          "title": "PRIYA",
-          "text": "",
-          "tone": "cool",
-          "character": {
-            "id": "priya",
-            "x": 0.5,
-            "expression": "neutral",
-            "action": "shrug"
-          }
+          "id": "priya",
+          "x": 0.75,
+          "expression": "neutral",
+          "action": "shrug",
+          "scale": 0.8
         }
       ],
-      "texts": [
-        {
-          "text": "?",
-          "style": "big",
-          "pos": "upper",
-          "at": 0.2
-        }
-      ]
+      "question": {
+        "text": "Who made Thursday a problem?",
+        "left": "DEV",
+        "right": "PRIYA"
+      }
     }
   ]
 }

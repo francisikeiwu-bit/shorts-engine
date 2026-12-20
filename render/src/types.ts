@@ -29,12 +29,13 @@ export type ShotCharacter = {
   young?: boolean;
   flip?: boolean;
 };
-export type ShotText = {text: string; style: 'title' | 'stamp' | 'label' | 'big' | 'small'; pos?: 'top' | 'center' | 'bottom' | 'upper' | 'lower'; at?: number; color?: string};
+export type ShotText = {text: string; style: 'title' | 'stamp' | 'label' | 'big' | 'small' | 'notify'; app?: string; pos?: 'top' | 'center' | 'bottom' | 'upper' | 'lower'; at?: number; color?: string};
 export type Bubble = {from: 'left' | 'right'; name?: string; text: string; at?: number};
 export type Panel = {title: string; text: string; tone?: 'calm' | 'alarm' | 'warm' | 'cool'; character?: ShotCharacter};
 export type ShotProp = {id: string; text?: string; x: number; y: number; scale?: number; variant?: number};
 export type Shot = {
-  layout?: 'full' | 'split' | 'phone';
+  layout?: 'full' | 'split' | 'phone' | 'question';
+  question?: {text: string; left?: string; right?: string};
   bg?: 'kitchen' | 'living' | 'office' | 'bedroom' | 'restaurant' | 'memory' | 'plain' | 'mind';
   palette?: 'evening' | 'day' | 'sepia' | 'alarm' | 'night';
   camera?: 'static' | 'push_in' | 'pull_out' | 'pan_left' | 'pan_right' | 'shake' | 'zoom_in_fast';

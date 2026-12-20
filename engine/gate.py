@@ -135,6 +135,20 @@ def _check_timing(beats: list[dict], vis: dict, r: Report) -> None:
     if missing:
         r.fail(f"Missing parts: {', '.join(missing)}")
 
+    tk = vis.get("takeaway")
+    take = [b for b in beats if b["part"] == "takeaway"]
+    if tk and take:
+        secs = float(take[-1]["t"][1]) - float(take[0]["t"][0])
+        if secs > tk["max_seconds"]:
+            r.fail(f"Takeaway runs {secs:.1f}s; keep it to a quiet tip plus the question (max {tk['max_seconds']}s)")
+        if len(take) > tk["max_beats"]:
+            r.fail(f"Takeaway has {len(take)} beats; max {tk['max_beats']}")
+        spoken = " ".join(l["text"] for b in take for l in b["lines"]) + " " + " ".join(b.get("caption", "") for b in take)
+        visual = " ".join(b["visual"] for b in take)
+        for pat in tk["banned_spoken"]:
+            if re.search(pat, spoken, re.I) or re.search(pat, visual, re.I):
+                r.fail(f"Takeaway frames the tip as an experiment (/{pat}/); make it an offhand aside")
+
 
 def _check_words(beats: list[dict], spoken_all: str, vis: dict, r: Report) -> None:
     n = _words(spoken_all)

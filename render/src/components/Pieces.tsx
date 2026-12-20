@@ -40,16 +40,67 @@ export const PanelView: React.FC<{panel: Panel; index: number; children?: React.
   const s = pop(frame, fps, index * 8);
   const [bg, ink] = TONES[panel.tone ?? (index ? 'alarm' : 'calm')];
   const shake = 0; // Francis: no shaking
+  // Francis: on-screen words live inside a phone. Each panel is a phone screen; its text is a message bubble.
+  const b = pop(frame, fps, index * 8 + 10);
   return (
-    <div style={{flex: 1, margin: 18, borderRadius: 40, background: bg, padding: 40, display: 'flex', flexDirection: 'column', transform: `translateY(${(1 - s) * 200}px) translateX(${shake}px)`, opacity: s, position: 'relative', overflow: 'hidden'}}>
-      <div style={{font: `900 40px ${FONT}`, letterSpacing: 3, color: ink, opacity: 0.8}}>{panel.title}</div>
-      {panel.text && <div style={{font: `800 64px/1.12 ${FONT}`, color: ink, marginTop: 24}}>{panel.text}</div>}
-      <div style={{flex: 1, position: 'relative'}}>{children}</div>
+    <div style={{flex: 1, margin: 14, borderRadius: 64, background: '#111', padding: 16, transform: `translateY(${(1 - s) * 200}px) translateX(${shake}px)`, opacity: s, position: 'relative', boxShadow: '0 30px 70px rgba(0,0,0,0.45)'}}>
+      <div style={{position: 'absolute', top: 30, left: '50%', width: 120, height: 30, marginLeft: -60, borderRadius: 20, background: '#000', zIndex: 2}} />
+      <div style={{width: '100%', height: '100%', borderRadius: 50, background: bg, overflow: 'hidden', display: 'flex', flexDirection: 'column', padding: '84px 28px 28px'}}>
+        <div style={{font: `900 34px ${FONT}`, letterSpacing: 3, color: ink, opacity: 0.75, textAlign: 'center'}}>{panel.title}</div>
+        {panel.text && (
+          <div style={{alignSelf: index ? 'flex-end' : 'flex-start', marginTop: 30, maxWidth: '92%', background: index ? ink : '#fff', color: index ? '#fff' : ink, padding: '24px 28px', borderRadius: 34, font: `700 50px/1.15 ${FONT}`, transform: `scale(${b})`, transformOrigin: index ? 'right top' : 'left top', boxShadow: '0 4px 10px rgba(0,0,0,0.1)'}}>{panel.text}</div>
+        )}
+        <div style={{flex: 1, position: 'relative'}}>{children}</div>
+      </div>
     </div>
   );
 };
 
 const POS = {top: 220, upper: 480, center: 860, lower: 1180, bottom: 1400};
+
+// A phone notification banner: how every on-screen label appears (Francis: texts live inside a phone).
+export const Notification: React.FC<{t: ShotText; beatFrames: number}> = ({t, beatFrames}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const start = Math.round((t.at ?? 0.1) * beatFrames);
+  if (frame < start) return null;
+  const s = pop(frame, fps, start);
+  const top = Math.min(POS[t.pos ?? 'top'], 1180);
+  return (
+    <div style={{position: 'absolute', left: 70, right: 70, top, transform: `translateY(${(1 - s) * -160}px)`, opacity: Math.min(1, s * 1.4)}}>
+      <div style={{display: 'flex', gap: 26, alignItems: 'center', padding: '26px 32px', borderRadius: 44, background: 'rgba(250,250,252,0.94)', boxShadow: '0 18px 50px rgba(0,0,0,0.35)'}}>
+        <div style={{width: 92, height: 92, borderRadius: 24, background: t.color ?? '#2f80ed', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', font: `900 48px ${FONT}`, color: '#fff'}}>{(t.app ?? 'Notes')[0]}</div>
+        <div style={{flex: 1, minWidth: 0}}>
+          <div style={{display: 'flex', justifyContent: 'space-between', font: `600 30px ${FONT}`, color: '#777'}}><span>{t.app ?? 'Notes'}</span><span>now</span></div>
+          <div style={{font: `800 48px/1.15 ${FONT}`, color: '#111', marginTop: 6}}>{t.text}</div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// The closing question: a big bold card so viewers answer it in the comments.
+export const QuestionCard: React.FC<{text: string; left?: string; right?: string; beatFrames: number}> = ({text, left, right}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const s = pop(frame, fps, 3);
+  const vs = pop(frame, fps, 14);
+  return (
+    <div style={{position: 'absolute', inset: 0, background: 'rgba(10,12,24,0.55)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 70}}>
+      <div style={{background: '#fff', borderRadius: 48, padding: '70px 60px', transform: `scale(${0.7 + 0.3 * s}) rotate(${(1 - s) * -4}deg)`, boxShadow: '0 40px 100px rgba(0,0,0,0.5)', border: '10px solid #111'}}>
+        <div style={{font: `900 112px/1.02 ${FONT}`, color: '#111', textAlign: 'center', textTransform: 'uppercase'}}>{text}</div>
+      </div>
+      {left && right && (
+        <div style={{display: 'flex', gap: 40, marginTop: 60, transform: `translateY(${(1 - vs) * 120}px)`, opacity: vs}}>
+          <div style={{font: `900 84px ${FONT}`, background: '#ffd23f', color: '#111', padding: '18px 44px', borderRadius: 24, border: '8px solid #111'}}>{left}</div>
+          <div style={{font: `900 60px ${FONT}`, color: '#fff', alignSelf: 'center'}}>or</div>
+          <div style={{font: `900 84px ${FONT}`, background: '#7bdff2', color: '#111', padding: '18px 44px', borderRadius: 24, border: '8px solid #111'}}>{right}</div>
+        </div>
+      )}
+      <div style={{marginTop: 50, font: `800 44px ${FONT}`, color: '#fff', opacity: vs}}>💬 ↓</div>
+    </div>
+  );
+};
 
 export const KineticText: React.FC<{t: ShotText; beatFrames: number; palette: PaletteName}> = ({t, beatFrames, palette}) => {
   const frame = useCurrentFrame();
@@ -64,6 +115,7 @@ export const KineticText: React.FC<{t: ShotText; beatFrames: number; palette: Pa
     stamp: {font: `900 96px/1 ${FONT}`, color: '#e63946', border: '12px solid #e63946', padding: '16px 34px', borderRadius: 18, transform: `rotate(-8deg) scale(${1.4 - 0.4 * Math.min(1, s)})`, background: 'rgba(255,255,255,0.92)'},
     label: {font: `800 54px/1.15 ${FONT}`, color: '#111', background: '#ffd23f', padding: '18px 30px', borderRadius: 16},
     small: {font: `800 56px/1.2 ${FONT}`, color: ink, background: 'rgba(0,0,0,0.38)', padding: '14px 26px', borderRadius: 16},
+    notify: {},
   };
   const st = styles[t.style];
   return (

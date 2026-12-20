@@ -67,7 +67,7 @@
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Dev has not opened the message. Dinner is already cancelled."
+          "text": "Dev hasn't even opened it. But dinner? Already cancelled."
         }
       ],
       "caption": "dinner: cancelled",
@@ -97,11 +97,11 @@
       ],
       "part": "scene",
       "beat_type": "split_screen",
-      "visual": "Split screen. Left panel labelled LITERAL TEXT: 'I'm busy.' Right panel labelled SUBTEXT HEARD: 'I am a bad person.' The right panel shakes slightly.",
+      "visual": "Split screen. Left panel labelled LITERAL TEXT: 'I'm busy.' Right panel labelled SUBTEXT HEARD: 'I am a bad person.' The right panel glows red.",
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Literal text: I'm busy. What Dev hears: I am a bad person."
+          "text": "What it says: I'm busy. What Dev hears: I am a bad person."
         }
       ],
       "caption": "HEARD: bad person",
@@ -135,7 +135,7 @@
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Inside, a full court is now in session. The charge: wanting to eat pasta."
+          "text": "Inside his head, a full court is now in session. The charge? Wanting pasta."
         }
       ],
       "caption": "THE CHARGE: pasta",
@@ -152,7 +152,7 @@
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Draft four is three paragraphs and includes a reference."
+          "text": "Draft four is three paragraphs, and it has a reference."
         }
       ],
       "caption": "draft four: has references",
@@ -169,7 +169,7 @@
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Twenty-five minutes later, he deletes everything:"
+          "text": "Twenty-five minutes later, he deletes the lot and sends:"
         },
         {
           "speaker": "dev",
@@ -224,7 +224,7 @@
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Here's the thing. Over-explaining a no isn't a personality flaw."
+          "text": "Look, I've done this too. Over-explaining a no isn't a personality flaw."
         }
       ],
       "caption": "not a flaw",
@@ -241,7 +241,7 @@
       "lines": [
         {
           "speaker": "narrator",
-          "text": "For a lot of people, it started somewhere where keeping everyone pleased kept things calm."
+          "text": "For a lot of us, it started somewhere keeping everyone happy kept things calm."
         }
       ],
       "caption": "keeping things calm",
@@ -258,7 +258,7 @@
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Meanwhile, Priya sent one casual message and accidentally got a yes she didn't need."
+          "text": "And Priya? One casual message, and she accidentally got a yes she didn't need."
         }
       ],
       "caption": "a yes she didn't need",
@@ -275,7 +275,7 @@
       "lines": [
         {
           "speaker": "narrator",
-          "text": "And the cost: the longer the excuse, the more it sounds open for negotiation."
+          "text": "Here's the catch: the longer the excuse, the more it sounds up for negotiation."
         }
       ],
       "caption": "long excuse = negotiable",
@@ -292,7 +292,7 @@
       "lines": [
         {
           "speaker": "narrator",
-          "text": "The essay wasn't protecting Dev's evening. It was protecting an old rule."
+          "text": "That essay wasn't protecting Dev's evening. It was protecting an old rule."
         }
       ],
       "caption": "protecting an old rule",
@@ -301,70 +301,36 @@
     {
       "t": [
         66.5,
-        71
-      ],
-      "part": "takeaway",
-      "beat_type": "kinetic_text",
-      "visual": "Clean title card slides in: 7-DAY FIELD NOTE, with a small notebook icon.",
-      "lines": [
-        {
-          "speaker": "narrator",
-          "text": "So, one experiment for the next seven days."
-        }
-      ],
-      "caption": "7-day field note",
-      "sfx": "page flip"
-    },
-    {
-      "t": [
-        71,
-        75.5
+        72
       ],
       "part": "takeaway",
       "beat_type": "message_bubbles",
-      "visual": "A single short bubble types and sends: 'Can't tonight, happy to look first thing tomorrow.' A stopwatch starts beside it.",
+      "visual": "Phone screen: Dev types one short bubble, 'Can't tonight, happy to look first thing tomorrow.', and sends it. Cut wide: phone face down, he finally eats the pasta. Nothing happens.",
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Next time you say no, send one sentence. No story. Then count the seconds."
+          "text": "Next time, try one sentence. No backstory. Spoiler: nothing explodes."
         }
       ],
-      "caption": "one sentence. no story.",
-      "sfx": "stopwatch tick"
+      "caption": "one sentence. no backstory.",
+      "sfx": "send pop, fork clink"
     },
     {
       "t": [
-        75.5,
-        80
+        72,
+        76
       ],
       "part": "takeaway",
-      "beat_type": "character_action",
-      "visual": "Dev puts his phone face down and finally eats the pasta. Nothing explodes. A tiny 'nothing exploded' checkmark pops.",
+      "beat_type": "kinetic_text",
+      "visual": "Big bold question card fills the screen: WHO MADE THURSDAY A PROBLEM? with DEV on the left and PRIYA on the right, both shrugging.",
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Notice whether anything actually explodes."
-        }
-      ],
-      "caption": "nothing exploded",
-      "sfx": "tiny ding"
-    },
-    {
-      "t": [
-        80,
-        84
-      ],
-      "part": "takeaway",
-      "beat_type": "split_screen",
-      "visual": "Final split: Dev on the left, Priya on the right, a big question mark between them.",
-      "lines": [
-        {
-          "speaker": "narrator",
-          "text": "Be honest: who made Thursday a problem, Dev or Priya?"
+          "text": "So, be honest. Who made Thursday a problem: Dev, or Priya?"
         }
       ],
       "caption": "Dev or Priya?",
-      "sfx": ""
+      "sfx": "soft ding"
     }
   ],
   "signature_hook": {
