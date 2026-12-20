@@ -125,9 +125,10 @@ def voice_short(short_dir: Path) -> dict:
     speed = casting.get("speed", 1.0)
     v, durations, words = _voice_all(script, casting, short_dir, speed)
     timeline = build_timeline(script, durations)
-    if timeline["duration"] > MAX_SECONDS:
-        # Too long once voiced: speed the whole read up evenly and voice again.
-        speed = min(MAX_SPEED, speed * timeline["duration"] / (MAX_SECONDS - 1))
+    # Too long once voiced: speed the whole read up a little at a time (beats never shrink below
+    # their planned length, so the effect of speed is not linear).
+    while timeline["duration"] > MAX_SECONDS and speed < MAX_SPEED:
+        speed = min(MAX_SPEED, speed * max(1.04, min(1.12, timeline["duration"] / MAX_SECONDS)))
         print(f"Voiced at {timeline['duration']:.1f}s, over {MAX_SECONDS}s; re-voicing at speed {speed:.2f}")
         v, durations, words = _voice_all(script, casting, short_dir, speed)
         timeline = build_timeline(script, durations)
