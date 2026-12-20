@@ -16,8 +16,10 @@ import yaml
 
 from engine.bible import BIBLE_DIR
 
-LINE_GAP = 0.18      # seconds of air between lines inside a beat
-BEAT_PAD = 0.25      # seconds of air at the end of each beat
+LINE_GAP = 0.12      # seconds of air between lines inside a beat
+BEAT_PAD = 0.15      # seconds of air at the end of each beat
+MAX_SECONDS = 93.0   # bible max is 95 s; leave a little headroom
+MAX_SPEED = 1.3
 
 
 def _casting() -> dict:
@@ -47,8 +49,15 @@ class Voicer:
         for result in self._pipe(lang)(text, voice=voice, speed=self.speed):
             audio = result.audio.cpu().numpy() if hasattr(result.audio, "cpu") else np.asarray(result.audio)
             for tok in getattr(result, "tokens", None) or []:
-                if getattr(tok, "start_ts", None) is not None and tok.text.strip():
-                    words.append({"word": tok.text, "start": round(offset + tok.start_ts, 3), "end": round(offset + tok.end_ts, 3)})
+                text = (tok.text or "").strip()
+                if not text:
+                    continue
+                if not any(ch.isalnum() for ch in text):
+                    if words:  # punctuation sticks to the previous word
+                        words[-1]["word"] += text
+                    continue
+                if getattr(tok, "start_ts", None) is not None:
+                    words.append({"word": text, "start": round(offset + tok.start_ts, 3), "end": round(offset + tok.end_ts, 3)})
             chunks.append(audio)
             offset += len(audio) / self.rate
         audio = np.concatenate(chunks) if chunks else np.zeros(1, dtype="float32")
@@ -89,14 +98,12 @@ def build_timeline(script: dict, durations: dict) -> dict:
     return {"id": script["id"], "duration": round(t, 3), "beats": beats_out}
 
 
-def voice_short(short_dir: Path) -> dict:
-    import numpy as np
+def _voice_all(script: dict, casting: dict, short_dir: Path, speed: float):
     import soundfile as sf
 
-    casting = _casting()
-    script = json.loads((short_dir / "script.json").read_text(encoding="utf-8"))
     roles = {c["id"]: c["voice"] for c in script["cast"]}
     v = Voicer(casting)
+    v.speed = speed
     (short_dir / "audio").mkdir(exist_ok=True)
     durations, words = {}, {}
     for bi, beat in enumerate(script["beats"]):
@@ -106,7 +113,25 @@ def voice_short(short_dir: Path) -> dict:
             sf.write(short_dir / f"audio/b{bi:02d}_l{li}.wav", audio, v.rate)
             durations[(bi, li)] = len(audio) / v.rate
             words[(bi, li)] = w
+    return v, durations, words
+
+
+def voice_short(short_dir: Path) -> dict:
+    import numpy as np
+    import soundfile as sf
+
+    casting = _casting()
+    script = json.loads((short_dir / "script.json").read_text(encoding="utf-8"))
+    speed = casting.get("speed", 1.0)
+    v, durations, words = _voice_all(script, casting, short_dir, speed)
     timeline = build_timeline(script, durations)
+    if timeline["duration"] > MAX_SECONDS:
+        # Too long once voiced: speed the whole read up evenly and voice again.
+        speed = min(MAX_SPEED, speed * timeline["duration"] / (MAX_SECONDS - 1))
+        print(f"Voiced at {timeline['duration']:.1f}s, over {MAX_SECONDS}s; re-voicing at speed {speed:.2f}")
+        v, durations, words = _voice_all(script, casting, short_dir, speed)
+        timeline = build_timeline(script, durations)
+    timeline["speed"] = round(speed, 3)
     for beat in timeline["beats"]:
         for li, line in enumerate(beat["lines"]):
             line["words"] = [{**w, "start": round(line["start"] + w["start"], 3), "end": round(line["start"] + w["end"], 3)}
@@ -118,8 +143,12 @@ def voice_short(short_dir: Path) -> dict:
             data, _ = sf.read(short_dir / line["file"], dtype="float32")
             i = int(line["start"] * v.rate)
             track[i:i + len(data)] += data
-    sf.write(short_dir / "audio/voice.wav", np.clip(track, -1, 1), v.rate)
+    peak = float(np.max(np.abs(track))) or 1.0
+    track = track * (0.89 / peak)  # normalise to about -1 dBFS
+    sf.write(short_dir / "audio/voice.wav", track, v.rate)
     (short_dir / "timeline.json").write_text(json.dumps(timeline, indent=2) + "\n", encoding="utf-8")
+    if timeline["duration"] > 95:
+        raise SystemExit(f"Voiced Short runs {timeline['duration']:.1f}s even at speed {speed:.2f}; trim the script")
     return timeline
 
 

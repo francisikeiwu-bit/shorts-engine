@@ -28,7 +28,7 @@ const camera = (move: Shot['camera'], p: number, frame: number) => {
     case 'pull_out': return `scale(${interpolate(p, [0, 1], [1.14, 1])})`;
     case 'pan_left': return `scale(1.1) translateX(${interpolate(p, [0, 1], [40, -40])}px)`;
     case 'pan_right': return `scale(1.1) translateX(${interpolate(p, [0, 1], [-40, 40])}px)`;
-    case 'zoom_in_fast': return `scale(${interpolate(p, [0, 0.3, 1], [1, 1.35, 1.4], {extrapolateRight: 'clamp'})})`;
+    case 'zoom_in_fast': return `scale(${interpolate(p, [0, 0.3, 1], [1, 1.22, 1.26], {extrapolateRight: 'clamp'})})`;
     case 'shake': return `translate(${Math.sin(frame * 2.1) * 8}px, ${Math.cos(frame * 1.7) * 6}px) scale(1.04)`;
     default: return `scale(${interpolate(p, [0, 1], [1, 1.03])})`;
   }

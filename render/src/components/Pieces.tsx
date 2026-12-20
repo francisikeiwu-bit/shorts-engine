@@ -10,7 +10,7 @@ export const Phone: React.FC<{bubbles: Bubble[]; title?: string; beatFrames: num
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   return (
-    <div style={{position: 'absolute', left: 140, top: 230, width: 800, height: 1300, borderRadius: 80, background: '#111', padding: 26, boxShadow: '0 40px 90px rgba(0,0,0,0.45)'}}>
+    <div style={{position: 'absolute', left: 150, top: 200, width: 780, height: 1160, borderRadius: 80, background: '#111', padding: 26, boxShadow: '0 40px 90px rgba(0,0,0,0.45)'}}>
       <div style={{width: '100%', height: '100%', borderRadius: 60, background: '#f4f5f9', overflow: 'hidden', display: 'flex', flexDirection: 'column'}}>
         <div style={{height: 130, background: '#fff', borderBottom: '2px solid #e3e5ea', display: 'flex', alignItems: 'center', justifyContent: 'center', font: `700 40px ${FONT}`, color: '#222'}}>{title ?? ''}</div>
         <div style={{flex: 1, padding: 34, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 22}}>

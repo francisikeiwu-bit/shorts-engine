@@ -2,7 +2,7 @@
 # (Actions -> voice -> mode=samples). Kokoro voice ids: a*_ = American, b*_ = British.
 engine: kokoro
 sample_rate: 24000
-speed: 1.0
+speed: 1.05
 roles:
   narrator: {voice: bm_george, lang: b}
   female_1: {voice: bf_emma, lang: b}
