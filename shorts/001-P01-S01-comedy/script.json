@@ -8,17 +8,17 @@
     "hook_category": "fourth_wall"
   },
   "titles": [
-    "He Spent 25 Minutes Writing 'No' and Sent 'Sure!'",
-    "The 7:48 PM Slack Message That Ate Dinner",
-    "Why Your 'No' Keeps Turning Into an Essay"
+    "Everyone Said No in Two Words. Then Dev Started Typing.",
+    "The Group Chat Asked One Question. Dev Wrote an Essay.",
+    "Why a Long 'No' Makes People Worry About You"
   ],
-  "cover_text": "The 25-Minute No",
-  "description": "A 7:48 PM \"super quick favour\" and the 25-minute reply it caused.\n\nThis video explores everyday human behaviour through fictionalised scenarios and educational commentary. It is not medical or psychological advice, diagnosis, or therapy. If you are in distress, please reach out to a qualified professional or local support service.\n\nMade with AI voices and animation. All characters and scenarios are fictional.",
-  "comment_question": "Who made Thursday a problem: Dev or Priya?",
-  "field_note": "The next time you say no this week, send one sentence with no backstory, like \"Can't tonight, happy to look first thing tomorrow.\" Count the seconds until they reply and notice whether anything bad actually happens.",
+  "cover_text": "Dev Is Typing...",
+  "description": "Mia's birthday drinks. Two friends say no in two words. Dev says no in four paragraphs and a voice note.\n\nThis video explores everyday human behaviour through fictionalised scenarios and educational commentary. It is not medical or psychological advice, diagnosis, or therapy. If you are in distress, please reach out to a qualified professional or local support service.\n\nMade with AI voices and animation. All characters and scenarios are fictional.",
+  "comment_question": "Be honest: are you a \"can't, sorry\" or a Dev?",
+  "field_note": "The next time you turn something down this week, send two or three words, like \"Can't, sorry x\", with no backstory. Notice how the other person actually replies.",
   "worksheet": {
-    "pattern_recap": "The longer the no, the more it sounds like a maybe. The essay is an old habit trying to keep everyone calm.",
-    "reflection_question": "Which day's one-sentence no felt easiest, and what was different about it?"
+    "pattern_recap": "The longer the no, the more it sounds like something is wrong. The essay is an old habit trying to keep everyone happy.",
+    "reflection_question": "When you sent a short no this week, what did you expect to happen, and what actually happened?"
   },
   "cast": [
     {
@@ -32,93 +32,92 @@
       "look": "late-20s, hoodie, tired eyes, expressive eyebrows"
     },
     {
-      "id": "priya",
-      "name": "Priya",
+      "id": "mia",
+      "name": "Mia",
       "voice": "female_1",
-      "look": "30s manager, cardigan, relaxed, phone in hand on a sofa"
+      "look": "late-20s, birthday girl, big earrings, bun, relaxed"
+    },
+    {
+      "id": "jess",
+      "name": "Jess",
+      "voice": "female_2",
+      "look": "group chat friend, only seen as messages"
+    },
+    {
+      "id": "sam",
+      "name": "Sam",
+      "voice": "male_2",
+      "look": "group chat friend, only seen as messages"
     }
   ],
   "beats": [
     {
       "t": [
         0,
-        3
+        2.5
       ],
       "part": "hook",
       "beat_type": "message_bubbles",
-      "visual": "Phone fills the frame. A generic work-chat message (no real app logos) from Priya pops in at 7:48 PM.",
+      "visual": "Phone fills the frame. Group chat 'Mia's 30th 🎉' (generic app, no logos). Mia's message pops in.",
       "lines": [
         {
-          "speaker": "priya",
-          "text": "Hey! Super quick favour?"
+          "speaker": "mia",
+          "text": "Birthday drinks Saturday! Who's in?"
         }
       ],
-      "caption": "super quick favour",
-      "sfx": "knock knock"
+      "caption": "",
+      "sfx": "message pop"
     },
     {
       "t": [
-        3,
-        7
+        2.5,
+        5
       ],
       "part": "hook",
+      "beat_type": "message_bubbles",
+      "visual": "Two replies land instantly, one after the other.",
+      "lines": [
+        {
+          "speaker": "sam",
+          "text": "Can't, sorry."
+        },
+        {
+          "speaker": "jess",
+          "text": "Nope! Have fun."
+        }
+      ],
+      "caption": "",
+      "sfx": "pop, pop"
+    },
+    {
+      "t": [
+        5,
+        8.5
+      ],
+      "part": "scene",
       "beat_type": "character_action",
-      "visual": "Dev at his kitchen table, fork frozen mid-air, pasta steaming. A stopwatch notification starts counting at 00:00.",
+      "visual": "Dev on his sofa, phone in hand, eyes wide. Under the chat, 'Dev is typing...' appears.",
       "lines": [
         {
           "speaker": "narrator",
-          "text": "This man is about to spend twenty-five minutes saying no. Spoiler: he says yes."
+          "text": "Two people. Four words. Then Dev starts typing."
         }
       ],
-      "caption": "25 minutes. says yes.",
-      "sfx": "record scratch"
+      "caption": "",
+      "sfx": "typing dots"
     },
     {
       "t": [
-        7,
+        8.5,
         10.5
       ],
       "part": "scene",
-      "beat_type": "message_bubbles",
-      "visual": "Text Autopsy: Dev's reply types itself, cursor blinking, exclamation marks multiplying.",
+      "beat_type": "zoom",
+      "visual": "Two-second flash inside Dev's head: a tiny wigged judge bangs a gavel. Notification: 'Verdict: guilty of having plans'.",
       "lines": [
         {
           "speaker": "dev",
-          "text": "Hi!! Totally happy to help, it's just that tonight I sort of—"
-        }
-      ],
-      "caption": "",
-      "sfx": "keyboard clicks"
-    },
-    {
-      "t": [
-        10.5,
-        14
-      ],
-      "part": "scene",
-      "beat_type": "split_screen",
-      "visual": "Two phone screens side by side. Left, LITERAL TEXT: 'I'm busy.' Right, SUBTEXT HEARD: 'I am a terrible person.' glowing red.",
-      "lines": [
-        {
-          "speaker": "narrator",
-          "text": "What he typed: I'm busy. What he heard: I am a terrible person."
-        }
-      ],
-      "caption": "",
-      "sfx": "alarm ding"
-    },
-    {
-      "t": [
-        14,
-        17.5
-      ],
-      "part": "scene",
-      "beat_type": "zoom",
-      "visual": "Fast zoom into Dev's head: a tiny courtroom of wigged Devs. The judge Dev bangs a gavel.",
-      "lines": [
-        {
-          "speaker": "narrator",
-          "text": "Court is now in session. The charge? Wanting pasta."
+          "text": "Okay. Be normal."
         }
       ],
       "caption": "",
@@ -126,33 +125,33 @@
     },
     {
       "t": [
-        17.5,
-        21
+        10.5,
+        14
       ],
       "part": "scene",
-      "beat_type": "character_action",
-      "visual": "A wigged prosecutor Dev points dramatically at the defendant. The jury of Devs gasps.",
+      "beat_type": "message_bubbles",
+      "visual": "Dev's draft grows in the reply box: caps, exclamation marks, an apology for the apology.",
       "lines": [
         {
           "speaker": "dev",
-          "text": "Your honour, he had garlic bread. On a weeknight."
+          "text": "Hiii!! SO sorry, I'd genuinely LOVE to, it's just my cousin's flatmate's—"
         }
       ],
       "caption": "",
-      "sfx": "crowd gasp"
+      "sfx": "keyboard clicks"
     },
     {
       "t": [
-        21,
-        25
+        14,
+        17.5
       ],
       "part": "scene",
       "beat_type": "character_action",
-      "visual": "[SIGNATURE VISUAL HOOK] Back in the kitchen. Dev takes a long sip from his plain white mug, the front reading READ THE COMMENTS in big bold letters facing camera. He never looks at it.",
+      "visual": "[SIGNATURE VISUAL HOOK] Dev takes a long sip from his plain white mug, the front reading READ THE COMMENTS in big bold letters facing camera. He never looks at it. Still typing one-thumbed.",
       "lines": [
         {
-          "speaker": "narrator",
-          "text": "Draft four has footnotes. And a source."
+          "speaker": "dev",
+          "text": "...and a voice note. So she knows I mean it."
         }
       ],
       "caption": "",
@@ -160,37 +159,16 @@
     },
     {
       "t": [
-        25,
-        28.5
+        17.5,
+        21
       ],
       "part": "scene",
       "beat_type": "message_bubbles",
-      "visual": "The reply balloons into a scrolling wall of text; the scrollbar shrinks to a sliver.",
-      "lines": [
-        {
-          "speaker": "dev",
-          "text": "...my cousin's flatmate's birthday, which I committed to in March—"
-        }
-      ],
-      "caption": "",
-      "sfx": "paper rustle"
-    },
-    {
-      "t": [
-        28.5,
-        32.5
-      ],
-      "part": "scene",
-      "beat_type": "message_bubbles",
-      "visual": "Stopwatch hits 25:00. Dev selects all, deletes everything, and sends one tiny bubble.",
+      "visual": "Send. A giant wall-of-text bubble with 'Read more' at the bottom, followed by a 2:47 voice note.",
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Twenty-five minutes later, he deletes it all and sends:"
-        },
-        {
-          "speaker": "dev",
-          "text": "Sure!! What do you need?"
+          "text": "Four paragraphs. One voice note. Two minutes forty-seven."
         }
       ],
       "caption": "",
@@ -198,50 +176,88 @@
     },
     {
       "t": [
-        32.5,
-        35.5
+        21,
+        24
       ],
       "part": "scene",
       "beat_type": "message_bubbles",
-      "visual": "Priya's reply lands instantly.",
+      "visual": "The chat goes quiet. Then Jess, then Sam.",
       "lines": [
         {
-          "speaker": "priya",
-          "text": "Oh no worries! It can wait till Thursday."
+          "speaker": "jess",
+          "text": "...is that a voice note?"
+        },
+        {
+          "speaker": "sam",
+          "text": "Dev, mate."
         }
       ],
       "caption": "",
-      "sfx": "incoming pop"
+      "sfx": "pop"
     },
     {
       "t": [
-        35.5,
-        39.5
+        24,
+        28.5
       ],
       "part": "scene",
       "beat_type": "zoom",
-      "visual": "CLIMAX: crash zoom on Dev's face. The pasta slides off his fork in slow motion and lands with a splat. In his head, the whole courtroom faints at once. A notification: 'Screen time: 25 min on one text'.",
+      "visual": "CLIMAX: Mia replies. To Sam and Jess: 'No worries guys!! 💕'. To Dev: 'omg are you okay??'. Crash zoom on Dev's horrified face; his mug slips out of frame with a crash.",
       "lines": [
         {
-          "speaker": "narrator",
-          "text": "It could always. Wait. Till Thursday."
+          "speaker": "mia",
+          "text": "No worries, guys! ...Dev. Are you okay?"
         }
       ],
       "caption": "",
-      "sfx": "record scratch, splat, thud"
+      "sfx": "record scratch, crash"
     },
     {
       "t": [
-        39.5,
-        44
+        28.5,
+        31
+      ],
+      "part": "scene",
+      "beat_type": "message_bubbles",
+      "visual": "Jess replies in the chat, deadly serious.",
+      "lines": [
+        {
+          "speaker": "jess",
+          "text": "Should we... call someone?"
+        }
+      ],
+      "caption": "",
+      "sfx": "pop"
+    },
+    {
+      "t": [
+        31.0,
+        34.0
+      ],
+      "part": "scene",
+      "beat_type": "message_bubbles",
+      "visual": "Dev fires back instantly. Then, under it, 'Dev is typing...' appears again.",
+      "lines": [
+        {
+          "speaker": "dev",
+          "text": "Yes!! Totally fine!! Why?? Who said I wasn't fine??"
+        }
+      ],
+      "caption": "",
+      "sfx": "send pop, typing dots"
+    },
+    {
+      "t": [
+        34.0,
+        38.0
       ],
       "part": "turn",
       "beat_type": "message_bubbles",
-      "visual": "Phone Notes app: 'long excuse' types out, then '= maybe' pops underneath.",
+      "visual": "Phone Notes app: 'long no' types out, then '= something's wrong' pops underneath.",
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Fun fact: the longer the no, the more it sounds like a maybe."
+          "text": "Fun fact: the longer the no, the more it sounds like something's wrong."
         }
       ],
       "caption": "",
@@ -249,43 +265,43 @@
     },
     {
       "t": [
-        44,
-        48
+        38.0,
+        42.0
       ],
       "part": "takeaway",
       "beat_type": "message_bubbles",
-      "visual": "Phone screen: Dev sends one short bubble, 'Can't tonight, happy to look first thing tomorrow.' Then he finally eats.",
+      "visual": "Rewind effect. Dev deletes the essay and sends: 'Can't, sorry x'. Mia instantly hearts it.",
       "lines": [
         {
           "speaker": "narrator",
-          "text": "So next time? One sentence. No backstory. Nothing explodes."
+          "text": "Two words. Nobody calls an ambulance."
         }
       ],
       "caption": "",
-      "sfx": "send pop, fork clink"
+      "sfx": "rewind, pop"
     },
     {
       "t": [
-        48,
-        51.5
+        42.0,
+        45.5
       ],
       "part": "takeaway",
       "beat_type": "kinetic_text",
-      "visual": "Big bold question card fills the screen: WHO MADE THURSDAY A PROBLEM? with DEV and PRIYA either side.",
+      "visual": "Big bold question card fills the screen: ARE YOU A \"CAN'T, SORRY\" OR A DEV?",
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Be honest. Who made Thursday a problem: Dev, or Priya?"
+          "text": "Be honest. Are you a \"can't, sorry\"? Or a Dev?"
         }
       ],
-      "caption": "Dev or Priya?",
+      "caption": "",
       "sfx": "soft ding"
     }
   ],
   "signature_hook": {
     "prop": "mug",
     "stage_text": "READ THE COMMENTS",
-    "beat": 6,
-    "staging": "Mug in Dev's hand, lower-centre frame, text facing camera for the full 4 s beat, at least 1/6 of frame width."
+    "beat": 5,
+    "staging": "Mug in Dev's hand, lower-centre frame, text facing camera for the full 3.5 s beat, at least 1/6 of frame width."
   }
 }

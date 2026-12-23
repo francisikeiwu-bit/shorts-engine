@@ -30,7 +30,7 @@ export type ShotCharacter = {
   flip?: boolean;
 };
 export type ShotText = {text: string; style: 'title' | 'stamp' | 'label' | 'big' | 'small' | 'notify'; app?: string; pos?: 'top' | 'center' | 'bottom' | 'upper' | 'lower'; at?: number; color?: string};
-export type Bubble = {from: 'left' | 'right'; name?: string; text: string; at?: number};
+export type Bubble = {from: 'left' | 'right'; name?: string; text: string; at?: number; typing?: boolean; voice?: string; clip?: boolean; react?: string; reactAt?: number};
 export type Panel = {title: string; text: string; tone?: 'calm' | 'alarm' | 'warm' | 'cool'; character?: ShotCharacter};
 export type ShotProp = {id: string; text?: string; x: number; y: number; scale?: number; variant?: number};
 export type Shot = {

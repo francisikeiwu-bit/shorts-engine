@@ -6,89 +6,78 @@
       "hairStyle": "short",
       "top": "#4a5d7e"
     },
-    "priya": {
+    "mia": {
       "skin": "#a86b3c",
       "hair": "#2a1a12",
       "hairStyle": "bun",
-      "top": "#c98bb9",
+      "top": "#e07a5f",
       "earrings": true
     }
   },
   "beats": [
     {
       "layout": "phone",
-      "bg": "kitchen",
+      "bg": "living",
       "palette": "evening",
       "camera": "push_in",
-      "phoneTitle": "Priya (work)",
+      "phoneTitle": "Mia's 30th 🎉",
       "bubbles": [
         {
           "from": "left",
-          "name": "Priya",
-          "text": "Hey! Super quick favour?",
-          "at": 0.08
+          "name": "Mia",
+          "text": "Birthday drinks Saturday! Who's in?",
+          "at": 0.1
         }
       ]
     },
     {
-      "bg": "kitchen",
+      "layout": "phone",
+      "bg": "living",
+      "palette": "evening",
+      "phoneTitle": "Mia's 30th 🎉",
+      "bubbles": [
+        {
+          "from": "left",
+          "name": "Mia",
+          "text": "Birthday drinks Saturday! Who's in?",
+          "at": 0
+        },
+        {
+          "from": "left",
+          "name": "Sam",
+          "text": "Can't, sorry.",
+          "at": 0.1
+        },
+        {
+          "from": "left",
+          "name": "Jess",
+          "text": "Nope! Have fun 🥂",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "bg": "living",
       "palette": "evening",
       "camera": "push_in",
       "characters": [
         {
           "id": "dev",
           "x": 0.5,
-          "expression": "worried",
+          "expression": "shocked",
           "action": "freeze",
           "holding": "phone",
-          "scale": 1.1
+          "scale": 1.15
         }
       ],
       "texts": [
         {
-          "text": "Stopwatch: 00:00",
+          "text": "Dev is typing...",
           "style": "notify",
-          "app": "Clock",
-          "color": "#e63946",
+          "app": "Mia's 30th 🎉",
+          "color": "#e07a5f",
           "pos": "top",
-          "at": 0.3
-        }
-      ]
-    },
-    {
-      "layout": "phone",
-      "bg": "kitchen",
-      "palette": "evening",
-      "camera": "push_in",
-      "phoneTitle": "Priya (work)",
-      "bubbles": [
-        {
-          "from": "left",
-          "name": "Priya",
-          "text": "Hey! Super quick favour?",
-          "at": 0
-        },
-        {
-          "from": "right",
-          "text": "Hi!! Totally happy to help, it's just that tonight I sort of—",
-          "at": 0.1
-        }
-      ]
-    },
-    {
-      "layout": "split",
-      "bg": "plain",
-      "palette": "night",
-      "panels": [
-        {
-          "title": "LITERAL TEXT",
-          "text": "\"I'm busy.\"",
-          "tone": "calm"
-        },
-        {
-          "title": "SUBTEXT HEARD",
-          "text": "\"I am a terrible person.\"",
-          "tone": "alarm"
+          "at": 0.45
         }
       ]
     },
@@ -99,33 +88,43 @@
       "overlay": "courtroom",
       "texts": [
         {
-          "text": "Charge: wanting pasta",
+          "text": "Verdict: guilty of having plans",
           "style": "notify",
           "app": "Court",
           "color": "#6b3e26",
           "pos": "bottom",
-          "at": 0.45
+          "at": 0.2
         }
       ]
     },
     {
-      "bg": "mind",
-      "palette": "alarm",
+      "layout": "phone",
+      "bg": "living",
+      "palette": "evening",
       "camera": "push_in",
-      "overlay": "courtroom_point",
-      "texts": [
+      "phoneTitle": "Mia's 30th 🎉",
+      "bubbles": [
         {
-          "text": "Exhibit A: garlic bread",
-          "style": "notify",
-          "app": "Court",
-          "color": "#6b3e26",
-          "pos": "bottom",
-          "at": 0.4
+          "from": "left",
+          "name": "Sam",
+          "text": "Can't, sorry.",
+          "at": 0
+        },
+        {
+          "from": "left",
+          "name": "Jess",
+          "text": "Nope! Have fun 🥂",
+          "at": 0
+        },
+        {
+          "from": "right",
+          "text": "Hiii!! SO sorry, I'd genuinely LOVE to, it's just my cousin's flatmate's—",
+          "at": 0.08
         }
       ]
     },
     {
-      "bg": "kitchen",
+      "bg": "living",
       "palette": "evening",
       "camera": "push_in",
       "characters": [
@@ -140,155 +139,197 @@
       ],
       "texts": [
         {
-          "text": "Draft 4 (now with footnotes)",
+          "text": "Dev is still typing...",
           "style": "notify",
-          "app": "Drafts",
-          "color": "#2f80ed",
+          "app": "Mia's 30th 🎉",
+          "color": "#e07a5f",
           "pos": "top",
-          "at": 0.35
+          "at": 0.3
         }
       ]
     },
     {
       "layout": "phone",
-      "bg": "kitchen",
-      "palette": "night",
-      "camera": "push_in",
-      "phoneTitle": "Draft 4",
+      "bg": "living",
+      "palette": "evening",
+      "phoneTitle": "Mia's 30th 🎉",
       "bubbles": [
         {
           "from": "right",
-          "text": "...my cousin's flatmate's birthday, which I committed to in March, and I'd hate to let anyone down, but also I could maybe log on after 10 if—",
+          "text": "Hiii!! SO sorry, I'd genuinely LOVE to, it's just that my cousin's flatmate's birthday is also Saturday (I know!!) and I committed to it back in March, and honestly I've been SO tired this week, which isn't an excuse, and I hope you know it's nothing to do with you, I'd hate for you to think—",
+          "clip": true,
           "at": 0.05
-        }
-      ]
-    },
-    {
-      "layout": "phone",
-      "bg": "kitchen",
-      "palette": "night",
-      "overlay": "clock_spin",
-      "phoneTitle": "Priya (work)",
-      "bubbles": [
-        {
-          "from": "left",
-          "name": "Priya",
-          "text": "Hey! Super quick favour?",
-          "at": 0
         },
         {
           "from": "right",
-          "text": "Sure!! What do you need?",
+          "text": "",
+          "voice": "2:47",
+          "at": 0.45
+        }
+      ]
+    },
+    {
+      "layout": "phone",
+      "bg": "living",
+      "palette": "evening",
+      "phoneTitle": "Mia's 30th 🎉",
+      "bubbles": [
+        {
+          "from": "right",
+          "text": "",
+          "voice": "2:47",
+          "at": 0
+        },
+        {
+          "from": "left",
+          "name": "Jess",
+          "text": "...is that a voice note?",
+          "at": 0.12
+        },
+        {
+          "from": "left",
+          "name": "Sam",
+          "text": "Dev, mate.",
           "at": 0.6
         }
       ]
     },
     {
-      "layout": "phone",
-      "bg": "kitchen",
-      "palette": "night",
-      "phoneTitle": "Priya (work)",
-      "bubbles": [
-        {
-          "from": "right",
-          "text": "Sure!! What do you need?",
-          "at": 0
-        },
-        {
-          "from": "left",
-          "name": "Priya",
-          "text": "Oh no worries! It can wait till Thursday.",
-          "at": 0.15
-        }
-      ]
-    },
-    {
-      "bg": "kitchen",
+      "bg": "living",
       "palette": "night",
       "camera": "zoom_in_fast",
-      "overlay": "pasta_splat",
       "characters": [
         {
           "id": "dev",
           "x": 0.5,
           "expression": "shocked",
           "action": "freeze",
-          "scale": 1.3
+          "holding": "phone",
+          "scale": 1.2
         }
       ],
       "texts": [
         {
-          "text": "Screen time: 25 min on one text",
+          "text": "Mia: No worries guys!! 💕",
           "style": "notify",
-          "app": "Screen Time",
-          "color": "#7b2cbf",
-          "pos": "top",
-          "at": 0.55
+          "app": "Mia's 30th 🎉",
+          "color": "#e07a5f",
+          "pos": "lower",
+          "at": 0.05
+        },
+        {
+          "text": "Mia: Dev... are you okay??",
+          "style": "notify",
+          "app": "Mia's 30th 🎉",
+          "color": "#e07a5f",
+          "pos": "bottom",
+          "at": 0.45
         }
       ]
     },
     {
       "layout": "phone",
-      "bg": "kitchen",
+      "bg": "living",
+      "palette": "night",
+      "phoneTitle": "Mia's 30th 🎉",
+      "bubbles": [
+        {
+          "from": "left",
+          "name": "Mia",
+          "text": "Dev... are you okay??",
+          "at": 0
+        },
+        {
+          "from": "left",
+          "name": "Jess",
+          "text": "Should we... call someone?",
+          "at": 0.12
+        }
+      ]
+    },
+    {
+      "layout": "phone",
+      "bg": "living",
+      "palette": "night",
+      "phoneTitle": "Mia's 30th 🎉",
+      "bubbles": [
+        {
+          "from": "left",
+          "name": "Jess",
+          "text": "Should we... call someone?",
+          "at": 0
+        },
+        {
+          "from": "right",
+          "text": "Yes!! Totally fine!! Why?? Who said I wasn't fine??",
+          "at": 0.08
+        },
+        {
+          "from": "right",
+          "text": "",
+          "typing": true,
+          "at": 0.75
+        }
+      ]
+    },
+    {
+      "layout": "phone",
+      "bg": "living",
       "palette": "day",
       "camera": "push_in",
       "phoneTitle": "Notes",
       "bubbles": [
         {
           "from": "right",
-          "text": "long excuse",
+          "text": "long no",
           "at": 0.05
         },
         {
           "from": "right",
-          "text": "= maybe",
-          "at": 0.5
+          "text": "= something's wrong",
+          "at": 0.45
         }
       ]
     },
     {
       "layout": "phone",
-      "bg": "kitchen",
+      "bg": "living",
       "palette": "day",
-      "phoneTitle": "Priya (work)",
+      "overlay": "rewind",
+      "phoneTitle": "Mia's 30th 🎉",
       "bubbles": [
         {
           "from": "left",
-          "name": "Priya",
-          "text": "Hey! Super quick favour?",
+          "name": "Mia",
+          "text": "Birthday drinks Saturday! Who's in?",
           "at": 0
         },
         {
           "from": "right",
-          "text": "Can't tonight, happy to look first thing tomorrow.",
-          "at": 0.12
+          "text": "Can't, sorry x",
+          "at": 0.35,
+          "react": "❤️",
+          "reactAt": 0.6
         }
       ]
     },
     {
       "layout": "question",
-      "bg": "kitchen",
+      "bg": "living",
       "palette": "evening",
       "characters": [
         {
           "id": "dev",
-          "x": 0.25,
+          "x": 0.5,
           "expression": "worried",
           "action": "shrug",
-          "scale": 0.8
-        },
-        {
-          "id": "priya",
-          "x": 0.75,
-          "expression": "neutral",
-          "action": "shrug",
-          "scale": 0.8
+          "scale": 0.85
         }
       ],
       "question": {
-        "text": "Who made Thursday a problem?",
-        "left": "DEV",
-        "right": "PRIYA"
+        "text": "Are you a \"can't, sorry\" or a Dev?",
+        "left": "CAN'T, SORRY",
+        "right": "DEV"
       }
     }
   ]

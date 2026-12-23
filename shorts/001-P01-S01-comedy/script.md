@@ -4,36 +4,36 @@ Register **comedy** · preset **A** · pattern P01 · scene S01 · hook `mug` ("
 
 **Title options**
 
-1. He Spent 25 Minutes Writing 'No' and Sent 'Sure!'
-2. The 7:48 PM Slack Message That Ate Dinner
-3. Why Your 'No' Keeps Turning Into an Essay
+1. Everyone Said No in Two Words. Then Dev Started Typing.
+2. The Group Chat Asked One Question. Dev Wrote an Essay.
+3. Why a Long 'No' Makes People Worry About You
 
-**Cover text:** The 25-Minute No
+**Cover text:** Dev Is Typing...
 
 | Time / Visual beat | Audio / Voiceover + SFX |
 | --- | --- |
-| **0.0–3.0s · hook · message_bubbles**<br>Phone fills the frame. A generic work-chat message (no real app logos) from Priya pops in at 7:48 PM.<br>Caption: *super quick favour* | **PRIYA:** Hey! Super quick favour?<br>SFX: knock knock |
-| **3.0–7.0s · hook · character_action**<br>Dev at his kitchen table, fork frozen mid-air, pasta steaming. A stopwatch notification starts counting at 00:00.<br>Caption: *25 minutes. says yes.* | **NARRATOR:** This man is about to spend twenty-five minutes saying no. Spoiler: he says yes.<br>SFX: record scratch |
-| **7.0–10.5s · scene · message_bubbles**<br>Text Autopsy: Dev's reply types itself, cursor blinking, exclamation marks multiplying. | **DEV:** Hi!! Totally happy to help, it's just that tonight I sort of—<br>SFX: keyboard clicks |
-| **10.5–14.0s · scene · split_screen**<br>Two phone screens side by side. Left, LITERAL TEXT: 'I'm busy.' Right, SUBTEXT HEARD: 'I am a terrible person.' glowing red. | **NARRATOR:** What he typed: I'm busy. What he heard: I am a terrible person.<br>SFX: alarm ding |
-| **14.0–17.5s · scene · zoom**<br>Fast zoom into Dev's head: a tiny courtroom of wigged Devs. The judge Dev bangs a gavel. | **NARRATOR:** Court is now in session. The charge? Wanting pasta.<br>SFX: gavel |
-| **17.5–21.0s · scene · character_action**<br>A wigged prosecutor Dev points dramatically at the defendant. The jury of Devs gasps. | **DEV:** Your honour, he had garlic bread. On a weeknight.<br>SFX: crowd gasp |
-| **21.0–25.0s · scene · character_action**<br>[SIGNATURE VISUAL HOOK] Back in the kitchen. Dev takes a long sip from his plain white mug, the front reading READ THE COMMENTS in big bold letters facing camera. He never looks at it. | **NARRATOR:** Draft four has footnotes. And a source.<br>SFX: slurp |
-| **25.0–28.5s · scene · message_bubbles**<br>The reply balloons into a scrolling wall of text; the scrollbar shrinks to a sliver. | **DEV:** ...my cousin's flatmate's birthday, which I committed to in March—<br>SFX: paper rustle |
-| **28.5–32.5s · scene · message_bubbles**<br>Stopwatch hits 25:00. Dev selects all, deletes everything, and sends one tiny bubble. | **NARRATOR:** Twenty-five minutes later, he deletes it all and sends:<br>**DEV:** Sure!! What do you need?<br>SFX: whoosh, send pop |
-| **32.5–35.5s · scene · message_bubbles**<br>Priya's reply lands instantly. | **PRIYA:** Oh no worries! It can wait till Thursday.<br>SFX: incoming pop |
-| **35.5–39.5s · scene · zoom**<br>CLIMAX: crash zoom on Dev's face. The pasta slides off his fork in slow motion and lands with a splat. In his head, the whole courtroom faints at once. A notification: 'Screen time: 25 min on one text'. | **NARRATOR:** It could always. Wait. Till Thursday.<br>SFX: record scratch, splat, thud |
-| **39.5–44.0s · turn · message_bubbles**<br>Phone Notes app: 'long excuse' types out, then '= maybe' pops underneath. | **NARRATOR:** Fun fact: the longer the no, the more it sounds like a maybe.<br>SFX: pen click |
-| **44.0–48.0s · takeaway · message_bubbles**<br>Phone screen: Dev sends one short bubble, 'Can't tonight, happy to look first thing tomorrow.' Then he finally eats. | **NARRATOR:** So next time? One sentence. No backstory. Nothing explodes.<br>SFX: send pop, fork clink |
-| **48.0–51.5s · takeaway · kinetic_text**<br>Big bold question card fills the screen: WHO MADE THURSDAY A PROBLEM? with DEV and PRIYA either side.<br>Caption: *Dev or Priya?* | **NARRATOR:** Be honest. Who made Thursday a problem: Dev, or Priya?<br>SFX: soft ding |
+| **0.0–2.5s · hook · message_bubbles**<br>Phone fills the frame. Group chat 'Mia's 30th 🎉' (generic app, no logos). Mia's message pops in. | **MIA:** Birthday drinks Saturday! Who's in?<br>SFX: message pop |
+| **2.5–5.0s · hook · message_bubbles**<br>Two replies land instantly, one after the other. | **SAM:** Can't, sorry.<br>**JESS:** Nope! Have fun.<br>SFX: pop, pop |
+| **5.0–8.5s · scene · character_action**<br>Dev on his sofa, phone in hand, eyes wide. Under the chat, 'Dev is typing...' appears. | **NARRATOR:** Two people. Four words. Then Dev starts typing.<br>SFX: typing dots |
+| **8.5–10.5s · scene · zoom**<br>Two-second flash inside Dev's head: a tiny wigged judge bangs a gavel. Notification: 'Verdict: guilty of having plans'. | **DEV:** Okay. Be normal.<br>SFX: gavel |
+| **10.5–14.0s · scene · message_bubbles**<br>Dev's draft grows in the reply box: caps, exclamation marks, an apology for the apology. | **DEV:** Hiii!! SO sorry, I'd genuinely LOVE to, it's just my cousin's flatmate's—<br>SFX: keyboard clicks |
+| **14.0–17.5s · scene · character_action**<br>[SIGNATURE VISUAL HOOK] Dev takes a long sip from his plain white mug, the front reading READ THE COMMENTS in big bold letters facing camera. He never looks at it. Still typing one-thumbed. | **DEV:** ...and a voice note. So she knows I mean it.<br>SFX: slurp |
+| **17.5–21.0s · scene · message_bubbles**<br>Send. A giant wall-of-text bubble with 'Read more' at the bottom, followed by a 2:47 voice note. | **NARRATOR:** Four paragraphs. One voice note. Two minutes forty-seven.<br>SFX: whoosh, send pop |
+| **21.0–24.0s · scene · message_bubbles**<br>The chat goes quiet. Then Jess, then Sam. | **JESS:** ...is that a voice note?<br>**SAM:** Dev, mate.<br>SFX: pop |
+| **24.0–28.5s · scene · zoom**<br>CLIMAX: Mia replies. To Sam and Jess: 'No worries guys!! 💕'. To Dev: 'omg are you okay??'. Crash zoom on Dev's horrified face; his mug slips out of frame with a crash. | **MIA:** No worries, guys! ...Dev. Are you okay?<br>SFX: record scratch, crash |
+| **28.5–31.0s · scene · message_bubbles**<br>Jess replies in the chat, deadly serious. | **JESS:** Should we... call someone?<br>SFX: pop |
+| **31.0–34.0s · scene · message_bubbles**<br>Dev fires back instantly. Then, under it, 'Dev is typing...' appears again. | **DEV:** Yes!! Totally fine!! Why?? Who said I wasn't fine??<br>SFX: send pop, typing dots |
+| **34.0–38.0s · turn · message_bubbles**<br>Phone Notes app: 'long no' types out, then '= something's wrong' pops underneath. | **NARRATOR:** Fun fact: the longer the no, the more it sounds like something's wrong.<br>SFX: pen click |
+| **38.0–42.0s · takeaway · message_bubbles**<br>Rewind effect. Dev deletes the essay and sends: 'Can't, sorry x'. Mia instantly hearts it. | **NARRATOR:** Two words. Nobody calls an ambulance.<br>SFX: rewind, pop |
+| **42.0–45.5s · takeaway · kinetic_text**<br>Big bold question card fills the screen: ARE YOU A "CAN'T, SORRY" OR A DEV? | **NARRATOR:** Be honest. Are you a "can't, sorry"? Or a Dev?<br>SFX: soft ding |
 
-**7-day field note:** The next time you say no this week, send one sentence with no backstory, like "Can't tonight, happy to look first thing tomorrow." Count the seconds until they reply and notice whether anything bad actually happens.
+**7-day field note:** The next time you turn something down this week, send two or three words, like "Can't, sorry x", with no backstory. Notice how the other person actually replies.
 
-**Comment question:** Who made Thursday a problem: Dev or Priya?
+**Comment question:** Be honest: are you a "can't, sorry" or a Dev?
 
 **Description**
 
-A 7:48 PM "super quick favour" and the 25-minute reply it caused.
+Mia's birthday drinks. Two friends say no in two words. Dev says no in four paragraphs and a voice note.
 
 This video explores everyday human behaviour through fictionalised scenarios and educational commentary. It is not medical or psychological advice, diagnosis, or therapy. If you are in distress, please reach out to a qualified professional or local support service.
 

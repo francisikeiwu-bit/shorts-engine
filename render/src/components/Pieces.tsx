@@ -22,7 +22,22 @@ export const Phone: React.FC<{bubbles: Bubble[]; title?: string; beatFrames: num
             return (
               <div key={i} style={{alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '82%', transform: `scale(${s})`, transformOrigin: mine ? 'right bottom' : 'left bottom'}}>
                 {b.name && <div style={{font: `600 26px ${FONT}`, color: '#777', margin: mine ? '0 12px 6px 0' : '0 0 6px 12px', textAlign: mine ? 'right' : 'left'}}>{b.name}</div>}
-                <div style={{background: mine ? '#2f80ed' : '#fff', color: mine ? '#fff' : '#111', padding: '26px 32px', borderRadius: 38, font: `500 42px/1.25 ${FONT}`, boxShadow: '0 4px 10px rgba(0,0,0,0.08)'}}>{b.text}</div>
+                <div style={{position: 'relative', background: mine ? '#2f80ed' : '#fff', color: mine ? '#fff' : '#111', padding: '26px 32px', borderRadius: 38, font: `500 42px/1.25 ${FONT}`, boxShadow: '0 4px 10px rgba(0,0,0,0.08)'}}>
+                  {b.typing ? (
+                    <div style={{display: 'flex', gap: 12, padding: '6px 4px'}}>{[0, 1, 2].map((k) => <div key={k} style={{width: 20, height: 20, borderRadius: 10, background: mine ? '#fff' : '#999', opacity: 0.35 + 0.65 * Math.max(0, Math.sin(frame / 4 - k))}} />)}</div>
+                  ) : b.voice ? (
+                    <div style={{display: 'flex', alignItems: 'center', gap: 18}}>
+                      <div style={{width: 0, height: 0, borderLeft: `30px solid ${mine ? '#fff' : '#111'}`, borderTop: '18px solid transparent', borderBottom: '18px solid transparent'}} />
+                      <div style={{display: 'flex', alignItems: 'center', gap: 6}}>{[...Array(22)].map((_, k) => <div key={k} style={{width: 7, height: 12 + ((k * 37) % 40), borderRadius: 4, background: mine ? 'rgba(255,255,255,0.85)' : '#888'}} />)}</div>
+                      <div style={{font: `600 34px ${FONT}`}}>{b.voice}</div>
+                    </div>
+                  ) : b.clip ? (
+                    <div><div style={{maxHeight: 420, overflow: 'hidden', WebkitMaskImage: 'linear-gradient(#000 70%, transparent)'}}>{b.text}</div><div style={{font: `700 34px ${FONT}`, marginTop: 10, opacity: 0.9}}>Read more</div></div>
+                  ) : b.text}
+                  {b.react && frame >= Math.round((b.reactAt ?? 0.6) * beatFrames) && (
+                    <div style={{position: 'absolute', bottom: -26, [mine ? 'left' : 'right']: -10, background: '#fff', borderRadius: 30, padding: '4px 12px', font: `40px ${FONT}`, boxShadow: '0 3px 8px rgba(0,0,0,0.2)', transform: `scale(${pop(frame, fps, Math.round((b.reactAt ?? 0.6) * beatFrames))})`}}>{b.react}</div>
+                  )}
+                </div>
               </div>
             );
           })}
@@ -91,10 +106,10 @@ export const QuestionCard: React.FC<{text: string; left?: string; right?: string
         <div style={{font: `900 112px/1.02 ${FONT}`, color: '#111', textAlign: 'center', textTransform: 'uppercase'}}>{text}</div>
       </div>
       {left && right && (
-        <div style={{display: 'flex', gap: 40, marginTop: 60, transform: `translateY(${(1 - vs) * 120}px)`, opacity: vs}}>
-          <div style={{font: `900 84px ${FONT}`, background: '#ffd23f', color: '#111', padding: '18px 44px', borderRadius: 24, border: '8px solid #111'}}>{left}</div>
+        <div style={{display: 'flex', gap: 28, marginTop: 60, transform: `translateY(${(1 - vs) * 120}px)`, opacity: vs}}>
+          <div style={{font: `900 ${left.length > 6 ? 60 : 84}px ${FONT}`, whiteSpace: 'nowrap', background: '#ffd23f', color: '#111', padding: '18px 44px', borderRadius: 24, border: '8px solid #111'}}>{left}</div>
           <div style={{font: `900 60px ${FONT}`, color: '#fff', alignSelf: 'center'}}>or</div>
-          <div style={{font: `900 84px ${FONT}`, background: '#7bdff2', color: '#111', padding: '18px 44px', borderRadius: 24, border: '8px solid #111'}}>{right}</div>
+          <div style={{font: `900 ${right.length > 6 ? 60 : 84}px ${FONT}`, whiteSpace: 'nowrap', background: '#7bdff2', color: '#111', padding: '18px 44px', borderRadius: 24, border: '8px solid #111'}}>{right}</div>
         </div>
       )}
       <div style={{marginTop: 50, font: `800 44px ${FONT}`, color: '#fff', opacity: vs}}>💬 ↓</div>
