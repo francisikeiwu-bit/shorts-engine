@@ -135,6 +135,15 @@ def _check_timing(beats: list[dict], vis: dict, r: Report) -> None:
     if missing:
         r.fail(f"Missing parts: {', '.join(missing)}")
 
+    tn = vis.get("turn")
+    turn = [b for b in beats if b["part"] == "turn"]
+    if tn and turn:
+        secs = float(turn[-1]["t"][1]) - float(turn[0]["t"][0])
+        if secs > tn["max_seconds"]:
+            r.fail(f"Turn runs {secs:.1f}s; the lesson is a one-line tidbit (max {tn['max_seconds']}s)")
+        if len(turn) > tn["max_beats"]:
+            r.fail(f"Turn has {len(turn)} beats; max {tn['max_beats']}")
+
     tk = vis.get("takeaway")
     take = [b for b in beats if b["part"] == "takeaway"]
     if tk and take:
@@ -163,10 +172,11 @@ def _check_words(beats: list[dict], spoken_all: str, vis: dict, r: Report) -> No
     duration = r.stats.get("duration_s") or 1
     wpm = n / duration * 60
     r.stats["words_per_minute"] = round(wpm)
-    if wpm > 185:
-        r.fail(f"Speech pace {wpm:.0f} wpm is too fast to voice naturally (aim ~150)")
-    elif wpm < 115 or wpm > 170:
-        r.flag(f"Speech pace {wpm:.0f} wpm; aim for ~150")
+    aim = vis.get("words_per_minute", 150)
+    if wpm > aim + 35:
+        r.fail(f"Speech pace {wpm:.0f} wpm is too fast to voice naturally (aim ~{aim})")
+    elif wpm < aim - 35 or wpm > aim + 20:
+        r.flag(f"Speech pace {wpm:.0f} wpm; aim for ~{aim}")
     for i, b in enumerate(beats):
         length = float(b["t"][1]) - float(b["t"][0])
         bw = _words(_spoken(b))

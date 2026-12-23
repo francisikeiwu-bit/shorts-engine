@@ -182,17 +182,20 @@ export const Overlay: React.FC<{kind: string; beatFrames: number}> = ({kind, bea
     }
     case 'exit_sign':
       return <div style={{position: 'absolute', top: 260, left: 380, padding: '14px 40px', background: '#1db954', color: '#fff', font: `900 70px ${FONT}`, borderRadius: 12, opacity: Math.sin(frame / 3) > -0.3 ? 1 : 0.3}}>EXIT</div>;
-    case 'courtroom': {
+    case 'courtroom':
+    case 'courtroom_point': {
+      const pointing = kind === 'courtroom_point';
+      const gasp = pointing && p > 0.45;
       // A tiny courtroom inside Dev's head: wigged jurors, a judge with a gavel, wood panelling.
       const juror = (x: number, y: number, i: number) => (
-        <g key={i} transform={`translate(${x},${y + Math.sin(frame / 5 + i) * 5})`}>
+        <g key={i} transform={`translate(${x},${y + (gasp && i > 0 ? -18 * Math.abs(Math.sin(frame / 3 + i)) : Math.sin(frame / 5 + i) * 5)})`}>
           <path d="M-58 150 Q-60 40 0 34 Q60 40 58 150 Z" fill="#1d1d24" />
           <path d="M-14 36 L0 70 L14 36" fill="#fff" />
           <circle r={40} fill={['#f1d3b3', '#c68642', '#8d5524', '#e0ac69', '#a86b3c', '#f1c27d'][i % 6]} />
           {[...Array(7)].map((_, k) => <circle key={k} cx={-40 + k * 13.3} cy={-30 + Math.abs(k - 3) * 5} r={13} fill="#f4f4f0" stroke="#d6d6cf" strokeWidth={2} />)}
           <circle cx={-46} cy={0} r={11} fill="#f4f4f0" /><circle cx={46} cy={0} r={11} fill="#f4f4f0" />
           <circle cx={-13} cy={4} r={5} fill="#111" /><circle cx={13} cy={4} r={5} fill="#111" />
-          <path d={`M-12 22 Q0 ${18 + (i % 3) * 4} 12 22`} stroke="#5a1f1f" strokeWidth={4} fill="none" strokeLinecap="round" />
+          {gasp && i > 0 ? <ellipse cx={0} cy={24} rx={9} ry={12} fill="#5a1f1f" /> : <path d={`M-12 22 Q0 ${18 + (i % 3) * 4} 12 22`} stroke="#5a1f1f" strokeWidth={4} fill="none" strokeLinecap="round" />}
         </g>
       );
       const gavel = Math.max(0, Math.sin(frame / 4)) * -40;
@@ -210,6 +213,42 @@ export const Overlay: React.FC<{kind: string; beatFrames: number}> = ({kind, bea
           <rect x={0} y={1120} width={1080} height={70} fill="#4a2a19" />
           {[...Array(6)].map((_, i) => juror(110 + i * 172, 1020, i + 1))}
           <rect x={0} y={1180} width={1080} height={200} fill="#6b3e26" />
+          {pointing && (
+            <g transform={`translate(${interpolate(p, [0, 0.2], [1200, 820], {extrapolateRight: 'clamp'})},1480)`}>
+              <path d="M-90 300 Q-92 60 0 50 Q92 60 90 300 Z" fill="#1d1d24" />
+              <g transform={`rotate(${interpolate(p, [0.15, 0.3], [20, -55], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})},-60,90)`}>
+                <path d="M-60 90 L-260 40" stroke="#1d1d24" strokeWidth={42} strokeLinecap="round" />
+                <circle cx={-272} cy={38} r={22} fill="#c68642" /><path d="M-290 36 L-330 30" stroke="#c68642" strokeWidth={12} strokeLinecap="round" />
+              </g>
+              <circle r={62} fill="#c68642" />
+              {[...Array(8)].map((_, k) => <circle key={k} cx={-58 + k * 16.5} cy={-44 + Math.abs(k - 3.5) * 6} r={19} fill="#f4f4f0" stroke="#d6d6cf" strokeWidth={2} />)}
+              <circle cx={-66} cy={4} r={16} fill="#f4f4f0" /><circle cx={66} cy={4} r={16} fill="#f4f4f0" />
+              <path d="M-34 -6 L-8 2 M34 -6 L8 2" stroke="#2a1d14" strokeWidth={6} strokeLinecap="round" />
+              <circle cx={-20} cy={10} r={7} fill="#111" /><circle cx={20} cy={10} r={7} fill="#111" />
+              <ellipse cx={0} cy={36} rx={16} ry={10 + Math.abs(Math.sin(frame / 2.5)) * 8} fill="#4a1518" />
+            </g>
+          )}
+        </svg>
+      );
+    }
+    case 'pasta_splat': {
+      // Pasta slides off the fork in slow motion and splats at the bottom of the frame.
+      const fall = interpolate(p, [0.1, 0.55], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+      const landed = p > 0.55;
+      const y = 900 + fall * fall * 800;
+      const splat = interpolate(p, [0.55, 0.65], [0.2, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+      return (
+        <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
+          <ellipse cx={540} cy={1810} rx={330} ry={70} fill="#f6f1e7" stroke="#d9d0bd" strokeWidth={8} />
+          {!landed && <g transform={`translate(540,${y}) rotate(${fall * 40})`}>
+            {[...Array(6)].map((_, k) => <path key={k} d={`M${-60 + k * 22} -40 Q${-30 + k * 18} 10 ${-50 + k * 20} 60`} stroke="#f2c14e" strokeWidth={12} fill="none" strokeLinecap="round" />)}
+            <circle cx={0} cy={0} r={34} fill="#d1495b" opacity={0.8} />
+          </g>}
+          {landed && <g transform={`translate(540,1800) scale(${splat},${splat * 0.6})`}>
+            <path d="M-200 0 Q-160 -70 -60 -40 Q0 -110 80 -40 Q180 -80 210 0 Q170 60 60 40 Q0 90 -80 40 Q-180 70 -200 0 Z" fill="#d1495b" />
+            {[...Array(10)].map((_, k) => <path key={k} d={`M${-180 + k * 38} ${-10 + (k % 3) * 12} q30 -30 60 0 t60 0`} stroke="#f2c14e" strokeWidth={11} fill="none" strokeLinecap="round" />)}
+          </g>}
+          {/* no floating words: Francis wants on-screen text inside a phone */}
         </svg>
       );
     }

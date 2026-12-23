@@ -1,10 +1,13 @@
 # 04 Visual Grammar & Clip Duration Spec
-duration_seconds: {min: 65, max: 95, hard_floor: 60}
-# Target lowered from 185-230 (file 04) so free voices stay near natural pace (Francis: not too fast).
-words: {min: 165, target_min: 165, target_max: 200, max: 215}
-words_per_minute: 150
-beat_seconds: {min: 2, max: 6}   # a visual beat change every 4-6 s; never longer than 6
-parts: [hook, scene, turn, takeaway]   # Cold Hook -> Friction Scene -> Pattern Turn -> Takeaway Question
+# Francis (2026-12-23): draft was "way too long and over explained"; lean on comedy, keep only a tidbit of
+# education, faster paced, stronger hook, bigger climax. Back to the brief's 45-70 s (overrides file 04's 65-95).
+duration_seconds: {min: 45, max: 70, hard_floor: 40}
+words: {min: 105, target_min: 115, target_max: 160, max: 175}
+words_per_minute: 165
+beat_seconds: {min: 2, max: 5}   # quick cuts: a new picture at least every 5 s
+# The lesson is a tidbit: the whole `turn` part is one or two short beats, one idea, no backstory lecture.
+turn: {max_seconds: 8, max_beats: 2}
+parts: [hook, scene, turn, takeaway]   # Cold Hook -> Friction Scene (comedy, ends on the climax) -> one-line tidbit -> tip + question
 presets_order: [A, B, C]
 presets:
   A: {name: Text Autopsy, description: 'Opens on an animated message thread; pauses and rewinds key lines with side-by-side "Literal Text" vs "Subtext Heard".'}
@@ -15,6 +18,6 @@ beat_types: [kinetic_text, scene_cut, message_bubbles, zoom, split_screen, camer
 # Francis (2026-12-20): the 7-day experiment is a quiet, ~5 s aside, not a segment. The takeaway part is one
 # offhand tip (one beat) plus the bold comment question. No "experiment"/"field note"/"7 days" framing out loud.
 takeaway:
-  max_seconds: 12
-  max_beats: 3
+  max_seconds: 9
+  max_beats: 2
   banned_spoken: ['\bexperiment\b', '\bfield note\b', '\b(7|seven)[- ]days?\b', '\bthis week,? try\b', '\bchallenge\b']

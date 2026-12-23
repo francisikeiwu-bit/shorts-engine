@@ -42,109 +42,109 @@
     {
       "t": [
         0,
-        4
+        3
       ],
       "part": "hook",
       "beat_type": "message_bubbles",
-      "visual": "Phone fills the frame. A generic work-chat notification (no real app logos) slides in at 7:48 PM from Priya, bubble bounces once.",
+      "visual": "Phone fills the frame. A generic work-chat message (no real app logos) from Priya pops in at 7:48 PM.",
       "lines": [
         {
           "speaker": "priya",
-          "text": "Hey, super quick favour before tomorrow morning?"
+          "text": "Hey! Super quick favour?"
         }
       ],
       "caption": "super quick favour",
-      "sfx": "slack knock"
+      "sfx": "knock knock"
     },
     {
       "t": [
-        4,
-        8
+        3,
+        7
       ],
       "part": "hook",
       "beat_type": "character_action",
-      "visual": "Dev at his kitchen table, fork frozen mid-air, steam still rising off the pasta. He hasn't touched the phone.",
+      "visual": "Dev at his kitchen table, fork frozen mid-air, pasta steaming. A stopwatch notification starts counting at 00:00.",
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Dev hasn't even opened it. But dinner? Already cancelled."
+          "text": "This man is about to spend twenty-five minutes saying no. Spoiler: he says yes."
         }
       ],
-      "caption": "dinner: cancelled",
-      "sfx": "record scratch, soft"
+      "caption": "25 minutes. says yes.",
+      "sfx": "record scratch"
     },
     {
       "t": [
-        8,
-        12.5
+        7,
+        10.5
       ],
       "part": "scene",
       "beat_type": "message_bubbles",
-      "visual": "Text Autopsy begins: Dev's reply box types itself, cursor blinking, the draft growing line by line.",
+      "visual": "Text Autopsy: Dev's reply types itself, cursor blinking, exclamation marks multiplying.",
       "lines": [
         {
           "speaker": "dev",
-          "text": "Hi! Totally happy to help, it's just that tonight I sort of—"
+          "text": "Hi!! Totally happy to help, it's just that tonight I sort of—"
         }
       ],
-      "caption": "Totally happy to help",
+      "caption": "",
       "sfx": "keyboard clicks"
     },
     {
       "t": [
-        12.5,
-        17
+        10.5,
+        14
       ],
       "part": "scene",
       "beat_type": "split_screen",
-      "visual": "Split screen. Left panel labelled LITERAL TEXT: 'I'm busy.' Right panel labelled SUBTEXT HEARD: 'I am a bad person.' The right panel glows red.",
+      "visual": "Two phone screens side by side. Left, LITERAL TEXT: 'I'm busy.' Right, SUBTEXT HEARD: 'I am a terrible person.' glowing red.",
       "lines": [
         {
           "speaker": "narrator",
-          "text": "What it says: I'm busy. What Dev hears: I am a bad person."
+          "text": "What he typed: I'm busy. What he heard: I am a terrible person."
         }
       ],
-      "caption": "HEARD: bad person",
-      "sfx": ""
+      "caption": "",
+      "sfx": "alarm ding"
     },
     {
       "t": [
-        17,
-        21.5
-      ],
-      "part": "scene",
-      "beat_type": "kinetic_text",
-      "visual": "The draft balloons into a scrolling wall of text; the scrollbar shrinks to a sliver.",
-      "lines": [
-        {
-          "speaker": "dev",
-          "text": "...my cousin's flatmate's birthday, which I committed to in March, and I'd hate to—"
-        }
-      ],
-      "caption": "committed to in March",
-      "sfx": "paper rustle"
-    },
-    {
-      "t": [
-        21.5,
-        26
+        14,
+        17.5
       ],
       "part": "scene",
       "beat_type": "zoom",
-      "visual": "Zoom into Dev's head: a tiny courtroom of Devs in wigs, a judge Dev bangs a gavel.",
+      "visual": "Fast zoom into Dev's head: a tiny courtroom of wigged Devs. The judge Dev bangs a gavel.",
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Inside his head, a full court is now in session. The charge? Wanting pasta."
+          "text": "Court is now in session. The charge? Wanting pasta."
         }
       ],
-      "caption": "THE CHARGE: pasta",
+      "caption": "",
       "sfx": "gavel"
     },
     {
       "t": [
-        26,
-        30.5
+        17.5,
+        21
+      ],
+      "part": "scene",
+      "beat_type": "character_action",
+      "visual": "A wigged prosecutor Dev points dramatically at the defendant. The jury of Devs gasps.",
+      "lines": [
+        {
+          "speaker": "dev",
+          "text": "Your honour, he had garlic bread. On a weeknight."
+        }
+      ],
+      "caption": "",
+      "sfx": "crowd gasp"
+    },
+    {
+      "t": [
+        21,
+        25
       ],
       "part": "scene",
       "beat_type": "character_action",
@@ -152,181 +152,130 @@
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Draft four is three paragraphs, and it has a reference."
+          "text": "Draft four has footnotes. And a source."
         }
       ],
-      "caption": "draft four: has references",
+      "caption": "",
       "sfx": "slurp"
     },
     {
       "t": [
-        30.5,
-        35
+        25,
+        28.5
       ],
       "part": "scene",
       "beat_type": "message_bubbles",
-      "visual": "Clock spins forward 25 minutes. Dev selects all, deletes, and sends a tiny bubble.",
+      "visual": "The reply balloons into a scrolling wall of text; the scrollbar shrinks to a sliver.",
+      "lines": [
+        {
+          "speaker": "dev",
+          "text": "...my cousin's flatmate's birthday, which I committed to in March—"
+        }
+      ],
+      "caption": "",
+      "sfx": "paper rustle"
+    },
+    {
+      "t": [
+        28.5,
+        32.5
+      ],
+      "part": "scene",
+      "beat_type": "message_bubbles",
+      "visual": "Stopwatch hits 25:00. Dev selects all, deletes everything, and sends one tiny bubble.",
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Twenty-five minutes later, he deletes the lot and sends:"
+          "text": "Twenty-five minutes later, he deletes it all and sends:"
         },
         {
           "speaker": "dev",
-          "text": "Sure! What do you need?"
+          "text": "Sure!! What do you need?"
         }
       ],
-      "caption": "Sure! What do you need?",
+      "caption": "",
       "sfx": "whoosh, send pop"
     },
     {
       "t": [
-        35,
-        39.5
+        32.5,
+        35.5
       ],
       "part": "scene",
       "beat_type": "message_bubbles",
-      "visual": "Priya's typing dots, then her reply lands instantly.",
+      "visual": "Priya's reply lands instantly.",
       "lines": [
         {
           "speaker": "priya",
-          "text": "Oh, no worries if you're busy! It can wait till Thursday."
+          "text": "Oh no worries! It can wait till Thursday."
         }
       ],
-      "caption": "It can wait till Thursday",
+      "caption": "",
       "sfx": "incoming pop"
+    },
+    {
+      "t": [
+        35.5,
+        39.5
+      ],
+      "part": "scene",
+      "beat_type": "zoom",
+      "visual": "CLIMAX: crash zoom on Dev's face. The pasta slides off his fork in slow motion and lands with a splat. In his head, the whole courtroom faints at once. A notification: 'Screen time: 25 min on one text'.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "It could always. Wait. Till Thursday."
+        }
+      ],
+      "caption": "",
+      "sfx": "record scratch, splat, thud"
     },
     {
       "t": [
         39.5,
         44
       ],
-      "part": "scene",
-      "beat_type": "camera_move",
-      "visual": "Slow push in on Dev's face. The pasta in the foreground has visibly gone cold, steam gone.",
+      "part": "turn",
+      "beat_type": "message_bubbles",
+      "visual": "Phone Notes app: 'long excuse' types out, then '= maybe' pops underneath.",
       "lines": [
         {
           "speaker": "narrator",
-          "text": "It could always wait till Thursday."
+          "text": "Fun fact: the longer the no, the more it sounds like a maybe."
         }
       ],
       "caption": "",
-      "sfx": ""
+      "sfx": "pen click"
     },
     {
       "t": [
         44,
-        48.5
-      ],
-      "part": "turn",
-      "beat_type": "colour_shift",
-      "visual": "Palette shifts from cool evening blue to warm faded sepia. A childhood dinner table appears.",
-      "lines": [
-        {
-          "speaker": "narrator",
-          "text": "Look, I've done this too. Over-explaining a no isn't a personality flaw."
-        }
-      ],
-      "caption": "not a flaw",
-      "sfx": "soft chime"
-    },
-    {
-      "t": [
-        48.5,
-        53
-      ],
-      "part": "turn",
-      "beat_type": "camera_move",
-      "visual": "Small Dev at the table, eyes flicking between grown-ups' faces like a weather forecaster reading clouds.",
-      "lines": [
-        {
-          "speaker": "narrator",
-          "text": "For a lot of us, it started somewhere keeping everyone happy kept things calm."
-        }
-      ],
-      "caption": "keeping things calm",
-      "sfx": ""
-    },
-    {
-      "t": [
-        53,
-        57.5
-      ],
-      "part": "turn",
-      "beat_type": "split_screen",
-      "visual": "Back to the present, split screen: Priya on her sofa sending the message casually, then looking mildly surprised at 'Sure!'.",
-      "lines": [
-        {
-          "speaker": "narrator",
-          "text": "And Priya? One casual message, and she accidentally got a yes she didn't need."
-        }
-      ],
-      "caption": "a yes she didn't need",
-      "sfx": ""
-    },
-    {
-      "t": [
-        57.5,
-        62
-      ],
-      "part": "turn",
-      "beat_type": "kinetic_text",
-      "visual": "Text stacks up on screen: LONG EXCUSE = OPEN FOR NEGOTIATION, the last word wobbling.",
-      "lines": [
-        {
-          "speaker": "narrator",
-          "text": "Here's the catch: the longer the excuse, the more it sounds up for negotiation."
-        }
-      ],
-      "caption": "long excuse = negotiable",
-      "sfx": ""
-    },
-    {
-      "t": [
-        62,
-        66.5
-      ],
-      "part": "turn",
-      "beat_type": "zoom",
-      "visual": "Zoom into the sent 'Sure!' bubble until it fills the screen and cracks gently.",
-      "lines": [
-        {
-          "speaker": "narrator",
-          "text": "That essay wasn't protecting Dev's evening. It was protecting an old rule."
-        }
-      ],
-      "caption": "protecting an old rule",
-      "sfx": "glass tink"
-    },
-    {
-      "t": [
-        66.5,
-        72
+        48
       ],
       "part": "takeaway",
       "beat_type": "message_bubbles",
-      "visual": "Phone screen: Dev types one short bubble, 'Can't tonight, happy to look first thing tomorrow.', and sends it. Cut wide: phone face down, he finally eats the pasta. Nothing happens.",
+      "visual": "Phone screen: Dev sends one short bubble, 'Can't tonight, happy to look first thing tomorrow.' Then he finally eats.",
       "lines": [
         {
           "speaker": "narrator",
-          "text": "Next time, try one sentence. No backstory. Spoiler: nothing explodes."
+          "text": "So next time? One sentence. No backstory. Nothing explodes."
         }
       ],
-      "caption": "one sentence. no backstory.",
+      "caption": "",
       "sfx": "send pop, fork clink"
     },
     {
       "t": [
-        72,
-        76
+        48,
+        51.5
       ],
       "part": "takeaway",
       "beat_type": "kinetic_text",
-      "visual": "Big bold question card fills the screen: WHO MADE THURSDAY A PROBLEM? with DEV on the left and PRIYA on the right, both shrugging.",
+      "visual": "Big bold question card fills the screen: WHO MADE THURSDAY A PROBLEM? with DEV and PRIYA either side.",
       "lines": [
         {
           "speaker": "narrator",
-          "text": "So, be honest. Who made Thursday a problem: Dev, or Priya?"
+          "text": "Be honest. Who made Thursday a problem: Dev, or Priya?"
         }
       ],
       "caption": "Dev or Priya?",
@@ -337,6 +286,6 @@
     "prop": "mug",
     "stage_text": "READ THE COMMENTS",
     "beat": 6,
-    "staging": "Mug in Dev's hand, lower-centre frame, text facing camera for the full 4.5 s beat, at least 1/6 of frame width."
+    "staging": "Mug in Dev's hand, lower-centre frame, text facing camera for the full 4 s beat, at least 1/6 of frame width."
   }
 }

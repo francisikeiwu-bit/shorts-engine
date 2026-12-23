@@ -25,15 +25,15 @@
         {
           "from": "left",
           "name": "Priya",
-          "text": "Hey, super quick favour before tomorrow morning?",
-          "at": 0.05
+          "text": "Hey! Super quick favour?",
+          "at": 0.08
         }
       ]
     },
     {
       "bg": "kitchen",
       "palette": "evening",
-      "camera": "static",
+      "camera": "push_in",
       "characters": [
         {
           "id": "dev",
@@ -41,17 +41,17 @@
           "expression": "worried",
           "action": "freeze",
           "holding": "phone",
-          "scale": 1.05
+          "scale": 1.1
         }
       ],
       "texts": [
         {
-          "text": "Dinner: cancelled",
+          "text": "Stopwatch: 00:00",
           "style": "notify",
-          "app": "Calendar",
+          "app": "Clock",
           "color": "#e63946",
           "pos": "top",
-          "at": 0.45
+          "at": 0.3
         }
       ]
     },
@@ -65,13 +65,13 @@
         {
           "from": "left",
           "name": "Priya",
-          "text": "Hey, super quick favour before tomorrow morning?",
+          "text": "Hey! Super quick favour?",
           "at": 0
         },
         {
           "from": "right",
-          "text": "Hi! Totally happy to help, it's just that tonight I sort of—",
-          "at": 0.12
+          "text": "Hi!! Totally happy to help, it's just that tonight I sort of—",
+          "at": 0.1
         }
       ]
     },
@@ -87,22 +87,8 @@
         },
         {
           "title": "SUBTEXT HEARD",
-          "text": "\"I am a bad person.\"",
+          "text": "\"I am a terrible person.\"",
           "tone": "alarm"
-        }
-      ]
-    },
-    {
-      "layout": "phone",
-      "bg": "kitchen",
-      "palette": "evening",
-      "camera": "push_in",
-      "phoneTitle": "Draft 3",
-      "bubbles": [
-        {
-          "from": "right",
-          "text": "...my cousin's flatmate's birthday, which I committed to in March, and I'd hate to let anyone down, but also I could maybe log on after 10 if—",
-          "at": 0.05
         }
       ]
     },
@@ -117,7 +103,23 @@
           "style": "notify",
           "app": "Court",
           "color": "#6b3e26",
-          "pos": "top",
+          "pos": "bottom",
+          "at": 0.45
+        }
+      ]
+    },
+    {
+      "bg": "mind",
+      "palette": "alarm",
+      "camera": "push_in",
+      "overlay": "courtroom_point",
+      "texts": [
+        {
+          "text": "Exhibit A: garlic bread",
+          "style": "notify",
+          "app": "Court",
+          "color": "#6b3e26",
+          "pos": "bottom",
           "at": 0.4
         }
       ]
@@ -138,12 +140,26 @@
       ],
       "texts": [
         {
-          "text": "Draft 4 (has references)",
+          "text": "Draft 4 (now with footnotes)",
           "style": "notify",
           "app": "Drafts",
           "color": "#2f80ed",
           "pos": "top",
           "at": 0.35
+        }
+      ]
+    },
+    {
+      "layout": "phone",
+      "bg": "kitchen",
+      "palette": "night",
+      "camera": "push_in",
+      "phoneTitle": "Draft 4",
+      "bubbles": [
+        {
+          "from": "right",
+          "text": "...my cousin's flatmate's birthday, which I committed to in March, and I'd hate to let anyone down, but also I could maybe log on after 10 if—",
+          "at": 0.05
         }
       ]
     },
@@ -157,13 +173,13 @@
         {
           "from": "left",
           "name": "Priya",
-          "text": "Hey, super quick favour before tomorrow morning?",
+          "text": "Hey! Super quick favour?",
           "at": 0
         },
         {
           "from": "right",
-          "text": "Sure! What do you need?",
-          "at": 0.62
+          "text": "Sure!! What do you need?",
+          "at": 0.6
         }
       ]
     },
@@ -175,96 +191,39 @@
       "bubbles": [
         {
           "from": "right",
-          "text": "Sure! What do you need?",
+          "text": "Sure!! What do you need?",
           "at": 0
         },
         {
           "from": "left",
           "name": "Priya",
-          "text": "Oh, no worries if you're busy! It can wait till Thursday.",
-          "at": 0.18
+          "text": "Oh no worries! It can wait till Thursday.",
+          "at": 0.15
         }
       ]
     },
     {
       "bg": "kitchen",
       "palette": "night",
-      "camera": "push_in",
+      "camera": "zoom_in_fast",
+      "overlay": "pasta_splat",
       "characters": [
         {
           "id": "dev",
           "x": 0.5,
-          "expression": "deadpan",
+          "expression": "shocked",
           "action": "freeze",
-          "scale": 1.15
+          "scale": 1.3
         }
       ],
       "texts": [
         {
-          "text": "Pasta: now cold",
+          "text": "Screen time: 25 min on one text",
           "style": "notify",
-          "app": "Kitchen",
-          "color": "#f4a261",
+          "app": "Screen Time",
+          "color": "#7b2cbf",
           "pos": "top",
-          "at": 0.5
-        }
-      ]
-    },
-    {
-      "bg": "memory",
-      "palette": "sepia",
-      "camera": "pull_out",
-      "characters": [
-        {
-          "id": "dev",
-          "x": 0.5,
-          "young": true,
-          "expression": "neutral",
-          "action": "idle"
-        }
-      ]
-    },
-    {
-      "bg": "memory",
-      "palette": "sepia",
-      "camera": "pan_right",
-      "characters": [
-        {
-          "id": "dev",
-          "x": 0.5,
-          "young": true,
-          "expression": "worried",
-          "action": "nod"
-        }
-      ]
-    },
-    {
-      "layout": "split",
-      "bg": "plain",
-      "palette": "evening",
-      "panels": [
-        {
-          "title": "PRIYA",
-          "text": "one casual message",
-          "tone": "cool",
-          "character": {
-            "id": "priya",
-            "x": 0.5,
-            "expression": "happy",
-            "action": "idle",
-            "holding": "phone"
-          }
-        },
-        {
-          "title": "DEV",
-          "text": "a yes she didn't need",
-          "tone": "warm",
-          "character": {
-            "id": "dev",
-            "x": 0.5,
-            "expression": "worried",
-            "action": "freeze"
-          }
+          "at": 0.55
         }
       ]
     },
@@ -277,27 +236,13 @@
       "bubbles": [
         {
           "from": "right",
-          "text": "Long excuse",
+          "text": "long excuse",
           "at": 0.05
         },
         {
           "from": "right",
-          "text": "= open for negotiation",
-          "at": 0.45
-        }
-      ]
-    },
-    {
-      "layout": "phone",
-      "bg": "kitchen",
-      "palette": "night",
-      "camera": "zoom_in_fast",
-      "phoneTitle": "Priya (work)",
-      "bubbles": [
-        {
-          "from": "right",
-          "text": "Sure!",
-          "at": 0
+          "text": "= maybe",
+          "at": 0.5
         }
       ]
     },
@@ -310,7 +255,7 @@
         {
           "from": "left",
           "name": "Priya",
-          "text": "Hey, super quick favour before tomorrow morning?",
+          "text": "Hey! Super quick favour?",
           "at": 0
         },
         {

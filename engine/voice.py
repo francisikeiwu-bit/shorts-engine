@@ -19,7 +19,7 @@ from engine.bible import BIBLE_DIR
 
 LINE_GAP = 0.12      # seconds of air between lines inside a beat
 BEAT_PAD = 0.15      # seconds of air at the end of each beat
-MAX_SECONDS = 93.0   # bible max is 95 s; leave a little headroom
+MAX_SECONDS = 68.0   # bible max is 70 s; leave a little headroom
 MAX_SPEED = 1.3
 
 
@@ -162,7 +162,7 @@ def voice_short(short_dir: Path) -> dict:
     track = track * (0.89 / peak)  # normalise to about -1 dBFS
     sf.write(short_dir / "audio/voice.wav", track, v.rate)
     (short_dir / "timeline.json").write_text(json.dumps(timeline, indent=2) + "\n", encoding="utf-8")
-    if timeline["duration"] > 95:
+    if timeline["duration"] > 70:
         raise SystemExit(f"Voiced Short runs {timeline['duration']:.1f}s even at speed {speed:.2f}; trim the script")
     return timeline
 

@@ -36,11 +36,14 @@ Cadence:
 ## Structure (hard rules)
 
 1. Four parts in order: `hook` (cold hook, zero intro, mid-moment) -> `scene` (the friction plays out)
-   -> `turn` (the pattern turn: what was really going on, why it once made sense, without shame and
-   without excusing the cost) -> `takeaway` (one quiet, offhand tip, then the comment question; 12 s max).
-2. Total runtime 65-95 seconds. 165-200 spoken words (never over 215), so the voices can read at a relaxed pace.
+   -> `turn` (one line: what was really going on, said with a wink, without shame; no lecture) -> `takeaway` (one quiet, offhand tip, then the comment question; 9 s max).
+2. Total runtime 45-70 seconds. 115-160 spoken words (never over 175). Fast and punchy: comedy first.
+   Francis: never over-explain. The `scene` is the show (escalating jokes, ending on a big, visual,
+   attention-grabbing climax). The `turn` is ONE line of insight, a tidbit, max 2 beats / 8 s: no backstory
+   lecture, no childhood flashback unless it IS the joke. The hook lands in the first 2 seconds with a
+   promise or absurd stakes ("This man is about to spend 25 minutes saying no.").
 3. Beats are contiguous: each beat's start equals the previous beat's end, starting at 0.
-   Every beat is 2-6 seconds long, and each one changes the picture (beat types: {{beat_types}}).
+   Every beat is 2-5 seconds long, and each one changes the picture (beat types: {{beat_types}}).
 4. Implicit first: show the defence through dialogue and subtext. Do not name any concept
    (attachment, fawning, people-pleasing, defence mechanism...) before 0:30. Naming it later is optional.
 5. Two perspectives, neither a villain. Viewers should be able to argue about who was wrong.
@@ -48,7 +51,7 @@ Cadence:
    like a friend ("Next time, try one sentence. No backstory."). Build it on the field note seed.
    Never call it an experiment, challenge, field note or "7 days", and no title card for it.
    Never vague advice like "set boundaries" or "heal your inner child". Then the comment question,
-   which the video shows as a big bold card so viewers answer it. Whole takeaway: 12 s max, 3 beats max.
+   which the video shows as a big bold card so viewers answer it. Whole takeaway: 9 s max, 2 beats max.
    The fuller 7-day version lives only in `field_note` (description and worksheet), not on screen.
 7. Visual style: {{style}}
 
@@ -114,7 +117,7 @@ Description must end with, verbatim:
 
 ## Before you save, check yourself
 
-- [ ] 65-95 s, 165-200 words, every beat 2-6 s, contiguous
+- [ ] 45-70 s, 115-160 words, every beat 2-5 s, contiguous; comedy first; turn = one-line tidbit; big climax
 - [ ] hook -> scene -> turn -> takeaway, no concept named before 0:30
 - [ ] two sides, no villain; register and preset as slated
 - [ ] exactly one `[SIGNATURE VISUAL HOOK]`, never mentioned in words

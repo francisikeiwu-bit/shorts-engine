@@ -15,11 +15,12 @@ preset {{preset}} ({{v_name}}), signature hook prop `{{prop}}` at stage "{{prop_
 
 ## Criteria (each pass/fail with a one-line reason and a short quote)
 
-1. `concrete_entry`: opens mid-moment in an unglamorous, hyper-relatable modern situation. No intro.
+1. `concrete_entry`: opens mid-moment in an unglamorous, hyper-relatable modern situation, and the first 2 seconds give a reason to keep watching (absurd stakes or a promise). No intro.
 2. `implicit_first`: the defence is shown through dialogue and subtext before anything is named.
 3. `two_sides`: two perspectives, neither a cartoon villain; viewers could argue in the comments.
 4. `register_fit`: clearly delivers the {{register}} register ({{r_vibe}}).
 5. `preset_fit`: visually follows preset {{preset}} ({{v_desc}}).
+6a. `not_overexplained`: comedy carries it; the lesson is one short line (a tidbit), nothing explained twice, and the scene builds to a big, visual climax.
 6. `visual_scriptability`: every beat changes the picture and could be animated as written.
 7. `micro_shift`: ends with ONE concrete, observable tip, said quietly and offhand in about 5 s (not framed as an experiment, challenge or 7-day plan), not a platitude.
 8. `no_expert_persona`: no narrator or character framed as a therapist, doctor, psychologist or coach giving advice.

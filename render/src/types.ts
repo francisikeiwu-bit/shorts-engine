@@ -45,7 +45,7 @@ export type Shot = {
   panels?: Panel[];
   texts?: ShotText[];
   props?: ShotProp[];
-  overlay?: 'courtroom' | 'clock_spin' | 'rewind' | 'confetti' | 'walls_close' | 'ledger' | 'exit_sign' | null;
+  overlay?: 'courtroom' | 'courtroom_point' | 'pasta_splat' | 'clock_spin' | 'rewind' | 'confetti' | 'walls_close' | 'ledger' | 'exit_sign' | null;
 };
 export type Shots = {beats: Shot[]};
 
