@@ -225,13 +225,13 @@ export const CameraRig: React.FC<{move: CameraMove; p: number; frame: number; ta
     let pos: [number, number, number];
     let look: [number, number, number] = [tx, ty, tz];
     switch (move) {
-      case 'wide': pos = [tx + 3, 9 - e * 1, tz + 19 - e * 2]; look = [tx, 1.5, tz - 4]; break;
-      case 'push_in': pos = [tx + 1.2, ty + 2.6 - e * 1.2, tz + 13 - e * 5]; look = [tx, ty - 0.2, tz]; break;
+      case 'wide': pos = [tx + 2.4, 6 - e * 0.8, tz + 13 - e * 1.5]; look = [tx, 1.5, tz - 4]; break;
+      case 'push_in': pos = [tx + 1.0, ty + 1.4 - e * 0.8, tz + 8 - e * 3.4]; look = [tx, ty - 0.2, tz]; break;
       case 'pull_out': pos = [tx + 0.5, ty + 1.5 + e * 8, tz + 9.5 + e * 12]; look = [tx, ty - 0.4 - e * 0.6, tz - 2 * e]; break;
-      case 'orbit': { const a = -0.7 + e * 1.0; pos = [tx + Math.sin(a) * 10, ty + 3.2, tz + Math.cos(a) * 10]; look = [tx, ty - 0.3, tz]; break; }
-      case 'low': pos = [tx + 0.6, 0.8, tz + 9 - e * 2]; look = [tx, ty + 0.6, tz]; break;
+      case 'orbit': { const a = -0.7 + e * 1.0; pos = [tx + Math.sin(a) * 6.5, ty + 1.8, tz + Math.cos(a) * 6.5]; look = [tx, ty - 0.3, tz]; break; }
+      case 'low': pos = [tx + 0.6, 0.8, tz + 6 - e * 1.5]; look = [tx, ty + 0.6, tz]; break;
       case 'top_down': pos = [tx, 28 - e * 4, tz + 9 + e]; look = [tx, 0, tz - 2]; break;
-      case 'close': pos = [tx + 0.4, ty + 0.5, tz + 4.6 - e * 0.8]; look = [tx, ty + 0.35, tz]; break;
+      case 'close': pos = [tx + 0.35, ty + 0.5, tz + 3.6 - e * 0.6]; look = [tx, ty + 0.42, tz]; break;
       default: pos = [tx, ty + 2, tz + 11];
     }
     if (interior) {

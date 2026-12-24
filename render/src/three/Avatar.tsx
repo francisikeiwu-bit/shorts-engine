@@ -4,6 +4,7 @@ import {useLoader} from '@react-three/fiber';
 import {staticFile} from 'remotion';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {TextureLoader} from 'three';
 import {clone as cloneSkinned} from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type {Track} from '../types';
 import {rng} from './style';
@@ -11,22 +12,29 @@ import {rng} from './style';
 export type Action =
   | 'idle' | 'walk' | 'talk' | 'point' | 'cover_mouth' | 'shrug' | 'look_camera' | 'sit' | 'read'
   | 'phone' | 'wave' | 'cheer' | 'dance' | 'freeze' | 'arms_crossed' | 'facepalm';
-export type Expression = 'neutral' | 'smile' | 'worried' | 'shock';
+export type Expression = 'neutral' | 'smile' | 'happy' | 'shock' | 'worried' | 'smug' | 'angry' | 'crying';
+export const EXPRESSIONS: Expression[] = ['neutral', 'smile', 'happy', 'shock', 'worried', 'smug', 'angry', 'crying'];
+// Painted outfits from blender/textures.py (torso / sleeve / pants templates).
+export const OUTFITS = ['varsity_red', 'hoodie_orange', 'hoodie_grey', 'denim_white', 'tee_blue_star', 'tee_green_stripe', 'hoodie_purple', 'varsity_navy', 'tee_yellow_ring', 'shirt_white_tie', 'hoodie_teal', 'tee_pink_star'];
+const TEX_URLS = [
+  ...EXPRESSIONS.map((e) => `models/tex/faces/${e}.png`),
+  ...OUTFITS.flatMap((o) => ['torso', 'sleeve', 'pants'].map((p) => `models/tex/outfits/${o}-${p}.png`)),
+];
 
-const SKIN = ['#ffdbb5', '#f1c27d', '#e0ac69', '#c68642', '#a86b3c', '#8d5524', '#6b3e1f'];
+const SKIN = ['#f5d6b8', '#f1c9a0', '#e0ac69', '#c68642', '#a86b3c', '#8d5524', '#6b3e1f', '#f2d48a'];
 const SHIRTS = ['#e63946', '#1d7bf2', '#ffb703', '#2a9d8f', '#8e44ad', '#ff7b00', '#f4f1de', '#264653', '#ef476f', '#06d6a0', '#3d405b', '#90be6d'];
 const PANTS = ['#1d3557', '#2b2d42', '#3a5a40', '#6c584c', '#222222', '#495057', '#7f5539', '#1b4965'];
-const HAIR = ['#1b1b1b', '#3b2416', '#5a3a22', '#8c5a2b', '#c99a50', '#e8d5a3', '#a63c1c', '#6d6d6d'];
-const SHOES = ['#111111', '#f8f9fa', '#5c3d2e', '#283618', '#9d0208'];
+const HAIR = ['#1b1b1b', '#3b2416', '#5a3a22', '#7a4a24', '#9c5a2b', '#c99a50', '#e8d5a3', '#a63c1c', '#4a2c1a'];
+const SHOES = ['#202124', '#f1f3f4', '#f1f3f4', '#5c3d2e', '#9d0208', '#1d3557'];
 const HATS = ['#e63946', '#1d7bf2', '#ffb703', '#111111', '#f8f9fa', '#2a9d8f'];
-const HAIR_STYLES = ['hair_short', 'hair_long', 'hair_bun', 'hair_spiky', 'hat_cap', 'hair_short', 'hair_long'];
+const HAIR_STYLES = ['hair_messy', 'hair_messy', 'hair_spiky', 'hair_long', 'hair_bun', 'hair_curly', 'hair_spiky', 'hair_long'];
 
-export type Look = {skin: string; shirt: string; pants: string; hair: string; shoes: string; accent: string; style: string};
+export type Look = {skin: string; shirt: string; pants: string; hair: string; shoes: string; accent: string; style: string; outfit: number};
 
 export const lookFor = (seed: number): Look => {
   const r = rng(seed + 11);
   const pick = <T,>(a: T[]) => a[Math.floor(r() * a.length) % a.length];
-  return {skin: pick(SKIN), shirt: pick(SHIRTS), pants: pick(PANTS), hair: pick(HAIR), shoes: pick(SHOES), accent: pick(HATS), style: pick(HAIR_STYLES)};
+  return {skin: pick(SKIN), shirt: pick(SHIRTS), pants: pick(PANTS), hair: pick(HAIR), shoes: pick(SHOES), accent: pick(HATS), style: pick(HAIR_STYLES), outfit: Math.floor(r() * OUTFITS.length) % OUTFITS.length};
 };
 
 type Rig = {
@@ -35,14 +43,16 @@ type Rig = {
   rest: Record<string, THREE.Quaternion>; // rest local rotation
   frame: Record<string, THREE.Quaternion>; // rest orientation in character space
   faces: Record<string, THREE.Object3D>;
+  face?: THREE.MeshStandardMaterial;
 };
 
 const BONES = ['root', 'hips', 'torso', 'head', 'arm_L', 'forearm_L', 'arm_R', 'forearm_R', 'leg_L', 'shin_L', 'leg_R', 'shin_R'];
 
-const build = (src: THREE.Object3D, look: Look): Rig => {
+const build = (src: THREE.Object3D, look: Look, tex: Record<string, THREE.Texture>): Rig => {
   const root = cloneSkinned(src);
   const bones: Record<string, THREE.Bone> = {};
   const faces: Record<string, THREE.Object3D> = {};
+  let face: THREE.MeshStandardMaterial | undefined;
   root.traverse((o) => {
     if ((o as THREE.Bone).isBone && BONES.includes(o.name)) bones[o.name] = o as THREE.Bone;
     const mesh = o as THREE.Mesh;
@@ -56,9 +66,26 @@ const build = (src: THREE.Object3D, look: Look): Rig => {
       const recolour = (m: THREE.Material) => {
         const mm = (m as THREE.MeshStandardMaterial).clone();
         const n = m.name.replace(/\.\d+$/, '');
-        const c = ({skin: look.skin, shirt: look.shirt, pants: look.pants, hair: look.hair, shoes: look.shoes, accent: look.accent, brow: look.hair} as Record<string, string>)[n];
+        const o = OUTFITS[look.outfit];
+        const c = ({skin: look.skin, hair: look.hair, shoes: look.shoes, accent: look.accent, brow: look.hair} as Record<string, string>)[n];
         if (c) mm.color = new THREE.Color(c);
-        mm.roughness = n === 'eye' || n === 'eyewhite' ? 0.3 : 0.6;
+        if (n === 'torso' || n === 'sleeve' || n === 'pants') {
+          mm.map = tex[`models/tex/outfits/${o}-${n}.png`];
+          mm.color = new THREE.Color('#ffffff');
+        }
+        if (n === 'face') {
+          mm.map = tex['models/tex/faces/smile.png'];
+          mm.transparent = true;
+          mm.alphaTest = 0.35;
+          mm.depthWrite = false;
+          mm.polygonOffset = true;
+          mm.polygonOffsetFactor = -2;
+          mm.color = new THREE.Color('#ffffff');
+          face = mm;
+        }
+        mm.roughness = n === 'hair' ? 0.55 : n === 'face' ? 0.5 : 0.72;
+        if (n === 'skin') mm.roughness = 0.5;
+        mm.needsUpdate = true;
         return mm;
       };
       mesh.material = Array.isArray(mesh.material) ? mesh.material.map(recolour) : recolour(mesh.material);
@@ -73,7 +100,7 @@ const build = (src: THREE.Object3D, look: Look): Rig => {
     const m = new THREE.Matrix4().multiplyMatrices(rootInv, b.matrixWorld);
     frame[n] = new THREE.Quaternion().setFromRotationMatrix(m);
   }
-  return {root, bones, rest, frame, faces};
+  return {root, bones, rest, frame, faces, face};
 };
 
 // A rotation given in character space (x = the avatar's left, y = up, z = forward) applied at a bone.
@@ -190,17 +217,30 @@ const applyPose = (rig: Rig, p: Pose, sitHeight: number) => {
   if (hips) hips.position.y = (hips.userData.y0 ??= hips.position.y) + p.bob - (p.sit ? sitHeight : 0);
 };
 
-const URL: Record<Track, string> = {A: 'models/avatar-A.glb', B: 'models/avatar-B.glb', C: 'models/avatar-C.glb'};
+// One character model for every look (Francis, 2026-12-24: copy the block-game story-animation style).
+const URL: Record<Track, string> = {A: 'models/avatar-classic.glb', B: 'models/avatar-classic.glb', C: 'models/avatar-classic.glb'};
 
 export const Avatar: React.FC<{
   track: Track; seed: number; action: Action; t: number; talking?: number; expression?: Expression; scale?: number; sitDrop?: number;
 }> = ({track, seed, action, t, talking = 0, expression = 'smile', scale = 1, sitDrop = 0.3}) => {
   const gltf = useLoader(GLTFLoader, staticFile(URL[track]));
-  const rig = useMemo(() => build(gltf.scene, lookFor(seed)), [gltf, seed]);
+  const list = useLoader(TextureLoader, TEX_URLS.map((u) => staticFile(u)));
+  const tex = useMemo(() => {
+    const out: Record<string, THREE.Texture> = {};
+    list.forEach((t, i) => {
+      t.flipY = false; // glTF UV convention
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 4;
+      out[TEX_URLS[i]] = t;
+    });
+    return out;
+  }, [list]);
+  const rig = useMemo(() => build(gltf.scene, lookFor(seed), tex), [gltf, seed, tex]);
   useLayoutEffect(() => {
     applyPose(rig, poseFor(action, t, seed, talking), sitDrop);
     for (const [k, o] of Object.entries(rig.faces)) o.visible = k === expression;
+    if (rig.face) rig.face.map = tex[`models/tex/faces/${expression}.png`];
     rig.root.updateMatrixWorld(true);
-  }, [rig, action, t, seed, talking, expression, sitDrop]);
+  }, [rig, action, t, seed, talking, expression, sitDrop, tex]);
   return <primitive object={rig.root} scale={scale} />;
 };
