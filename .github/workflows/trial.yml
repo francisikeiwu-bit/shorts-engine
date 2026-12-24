@@ -1,6 +1,6 @@
 name: trial
 # Renders every combination of 3D look x soundtrack x ending for one pilot (Francis, 2026-12-24).
-# Output files land on the "previews" release: trial-<pilot>-<look>-<soundtrack>-<ending>.mp4
+# Output files land on the "previews" release: trial-<pilot>-<look>[-chatterbox]-<soundtrack>-<ending>.mp4
 on:
   workflow_dispatch:
     inputs:
@@ -12,22 +12,37 @@ on:
         description: "Looks to render (JSON list)"
         required: true
         default: '["A","B","C"]'
+      endings:
+        description: "Endings to render (JSON list of question, comment)"
+        required: true
+        default: '["question","comment"]'
+      narrator:
+        description: "Narrator engine: kokoro (fast, flat) or chatterbox (free, more expressive, slower)"
+        required: true
+        default: kokoro
 permissions:
   contents: write
 jobs:
   voice:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     strategy:
       matrix:
-        ending: [question, comment]
+        ending: ${{ fromJSON(inputs.endings) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.12", cache: pip}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng
-      - run: pip install "torch==2.5.1" --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -r requirements.txt -r requirements-voice.txt && python -m spacy download en_core_web_sm
+        with: {python-version: "${{ inputs.narrator == 'chatterbox' && '3.11' || '3.12' }}", cache: pip}
+      - if: inputs.narrator != 'chatterbox'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng
+          pip install "torch==2.5.1" --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt -r requirements-voice.txt && python -m spacy download en_core_web_sm
+      - if: inputs.narrator == 'chatterbox'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install chatterbox-tts soundfile scipy -r requirements.txt
+          echo "NARRATOR_ROLE=narrator_chatterbox" >> $GITHUB_ENV
       - name: Voice + both soundtracks
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
@@ -46,7 +61,7 @@ jobs:
       fail-fast: false
       matrix:
         track: ${{ fromJSON(inputs.tracks) }}
-        ending: [question, comment]
+        ending: ${{ fromJSON(inputs.endings) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -74,6 +89,7 @@ jobs:
         run: |
           sudo apt-get install -y -qq ffmpeg >/dev/null
           LOOK=$(echo "${{ matrix.track }}" | sed 's/A/A-blocky/;s/B/B-lowpoly/;s/C/C-highres/')
+          [ "${{ inputs.narrator }}" = chatterbox ] && LOOK="$LOOK-chatterbox"
           mkdir -p final
           for S in theme story; do
             ffmpeg -loglevel error -y -i render/out/pic.mp4 -i "videos/$ID/audio/mix-$S.wav" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest "final/trial-${{ inputs.pilot }}-$LOOK-$S-${{ matrix.ending }}.mp4"

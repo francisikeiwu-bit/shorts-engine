@@ -10,6 +10,7 @@ downloaded from Hugging Face at run time.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -43,7 +44,11 @@ class Voicer:
         return self._pipes[lang]
 
     def say_role(self, text: str, role: dict, previous_text: str | None = None, next_text: str | None = None):
-        """Voices a line with the role's engine: Kokoro (default) or ElevenLabs."""
+        """Voices a line with the role's engine: Kokoro (default), Chatterbox or ElevenLabs."""
+        if role.get("engine") == "chatterbox":
+            from engine import chatter
+
+            return chatter.tts(text, role, self.speed, self.rate)
         if role.get("engine") == "elevenlabs":
             from engine import eleven
 
@@ -123,6 +128,9 @@ def _voice_all(script: dict, casting: dict, short_dir: Path, speed: float):
     import soundfile as sf
 
     roles = {c["id"]: c["voice"] for c in script["cast"]}
+    override = os.environ.get("NARRATOR_ROLE")  # e.g. narrator_chatterbox, to trial another narrator engine
+    if override:
+        roles = {k: (override if r == "narrator" else r) for k, r in roles.items()}
     v = Voicer(casting)
     v.speed = speed
     (short_dir / "audio").mkdir(exist_ok=True)
