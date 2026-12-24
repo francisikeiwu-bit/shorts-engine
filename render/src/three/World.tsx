@@ -217,7 +217,7 @@ export const Environment: React.FC<{env: Env; time: TimeOfDay; track: Track; t: 
 };
 
 // ---------- camera ----------
-export const CameraRig: React.FC<{move: CameraMove; p: number; frame: number; target?: [number, number, number]; interior?: boolean}> = ({move, p, frame, target = [0, 1.7, 0], interior = false}) => {
+export const CameraRig: React.FC<{move: CameraMove; p: number; frame: number; target?: [number, number, number]; interior?: boolean; roomHalf?: number}> = ({move, p, frame, target = [0, 1.7, 0], interior = false, roomHalf = 3.2}) => {
   const {camera} = useThree();
   useLayoutEffect(() => {
     const e = p * p * (3 - 2 * p); // ease in-out
@@ -236,11 +236,11 @@ export const CameraRig: React.FC<{move: CameraMove; p: number; frame: number; ta
     }
     if (interior) {
       // stay inside the room's open front and under the wall tops
-      pos = [Math.max(-3.2, Math.min(3.2, pos[0])), Math.max(1.2, Math.min(2.3, pos[1])), Math.min(tz + 5.0, Math.max(tz + 3.2, pos[2]))];
+      pos = [Math.max(-roomHalf, Math.min(roomHalf, pos[0])), Math.max(1.2, Math.min(2.3, pos[1])), Math.min(tz + 5.0, Math.max(tz + 3.2, pos[2]))];
     }
     camera.position.set(pos[0], pos[1] + Math.sin(frame / 40) * 0.03, pos[2]);
     camera.lookAt(look[0], look[1], look[2]);
     camera.updateProjectionMatrix();
-  }, [camera, move, p, frame, target, interior]);
+  }, [camera, move, p, frame, target, interior, roomHalf]);
   return null;
 };

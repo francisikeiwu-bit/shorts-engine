@@ -229,7 +229,7 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
           </group>
         );
       })}
-      <CameraRig move={shot.camera ?? 'push_in'} p={p} frame={frame} target={target} interior={interior} />
+      <CameraRig move={shot.camera ?? 'push_in'} p={p} frame={frame} target={target} interior={interior} roomHalf={set?.name === 'dining' ? 1.7 : 3.2} />
     </>
   );
 };

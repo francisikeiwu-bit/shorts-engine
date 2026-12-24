@@ -6,6 +6,9 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type {Env} from '../types';
 
+// bump when a set GLB changes (the browser caches them)
+export const SET_VERSION = 6;
+
 export type SetName = 'street' | 'coast' | 'town' | 'stage' | 'office' | 'dining';
 
 export const setFor = (env: Env): {name: SetName; offset: [number, number, number]} | null => {
@@ -26,7 +29,7 @@ export const setFor = (env: Env): {name: SetName; offset: [number, number, numbe
 export const isInterior = (name: SetName | undefined) => name === 'office' || name === 'dining';
 
 export const SetModel: React.FC<{name: SetName; offset: [number, number, number]}> = ({name, offset}) => {
-  const gltf = useLoader(GLTFLoader, staticFile(`models/set-${name}.glb`));
+  const gltf = useLoader(GLTFLoader, `${staticFile(`models/set-${name}.glb`)}?v=${SET_VERSION}`);
   const scene = useMemo(() => {
     const s = gltf.scene.clone(true);
     s.traverse((o) => {
