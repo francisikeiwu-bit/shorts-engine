@@ -108,3 +108,28 @@ Used under their licences; credit these creators in each video's description.
     * license type:	SKETCHFAB Standard (https://sketchfab.com/licenses)
     * requirements:	Under basic restrictions, use worldwide, on all types of media, commercially or not, and in all types of derivative works
 
+
+## interior set acee1702ef954f0788943833fce961e4
+    Model Information:
+    * title:	Post-Soviet Retro Dining Asset Pack
+    * source:	https://sketchfab.com/3d-models/post-soviet-retro-dining-asset-pack-acee1702ef954f0788943833fce961e4
+    * author:	mariakrasinska (https://sketchfab.com/mariakrasinska)
+    
+    Model License:
+    * license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+    * requirements:	Author must be credited. Commercial use is allowed.
+    
+    If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+    This work is based on "Post-Soviet Retro Dining Asset Pack" (https://sketchfab.com/3d-models/post-soviet-retro-dining-asset-pack-acee1702ef954f0788943833fce961e4) by mariakrasinska (https://sketchfab.com/mariakrasinska) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+## interior set dadca97505214b9481d35e22c48e18df
+    Model Information:
+    * title:	90s Retro Office Pack
+    * source:	https://sketchfab.com/3d-models/90s-retro-office-pack-dadca97505214b9481d35e22c48e18df
+    * author:	MadeByYeshe (https://sketchfab.com/MadeByYeshe)
+    
+    Model License:
+    * license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+    * requirements:	Author must be credited. Commercial use is allowed.
+    
+    If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+    This work is based on "90s Retro Office Pack" (https://sketchfab.com/3d-models/90s-retro-office-pack-dadca97505214b9481d35e22c48e18df) by MadeByYeshe (https://sketchfab.com/MadeByYeshe) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
