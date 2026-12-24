@@ -29,17 +29,3 @@ export const allWords = (tl: Timeline, speaker?: string): Word[] =>
   tl.beats.flatMap((b) => b.lines.flatMap((l, li) =>
     speaker && l.speaker !== speaker ? [] : (l.words ?? []).map((w) => ({...w, lineId: `${b.index}-${li}`}))));
 
-// Mouth openness 0..1 for a speaker at absolute time `now`.
-export const talkAmount = (tl: Timeline, speaker: string, now: number): number => {
-  for (const b of tl.beats) {
-    if (now < b.start || now > b.end) continue;
-    for (const l of b.lines) {
-      if (l.speaker !== speaker || now < l.start || now > l.start + l.duration) continue;
-      const w = (l.words ?? []).find((x) => now >= x.start && now <= x.end);
-      if (!w) return 0.1;
-      const k = (now - w.start) / Math.max(0.05, w.end - w.start);
-      return 0.35 + 0.65 * Math.abs(Math.sin(k * Math.PI * Math.max(1, Math.round(w.word.length / 3))));
-    }
-  }
-  return 0;
-};

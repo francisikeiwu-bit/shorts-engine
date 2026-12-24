@@ -9,7 +9,7 @@ on:
         type: choice
         options: [samples, narrators, eleven_audition, short]
       short:
-        description: "Short id (folder under shorts/) when mode is short"
+        description: "Video id (folder under videos/) when mode is short"
         required: false
 permissions:
   contents: write
@@ -48,8 +48,8 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         if: inputs.mode == 'short'
         run: |
-          python -m engine.voice short "shorts/${{ inputs.short }}"
-          mkdir -p out && cp -r "shorts/${{ inputs.short }}/audio" "shorts/${{ inputs.short }}/timeline.json" out/
+          python -m engine.voice short "videos/${{ inputs.short }}"
+          mkdir -p out && cp -r "videos/${{ inputs.short }}/audio" "videos/${{ inputs.short }}/timeline.json" out/
       - uses: actions/upload-artifact@v4
         with:
           name: voice-${{ inputs.mode }}-${{ github.run_number }}

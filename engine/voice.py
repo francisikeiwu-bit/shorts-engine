@@ -5,7 +5,7 @@ downloaded from Hugging Face at run time.
 
   python -m engine.voice samples out/voices            one clip per candidate voice
   python -m engine.voice narrators out/narrators       every free male voice reads a narrator line
-  python -m engine.voice short shorts/<id>             voice every line, write timeline.json
+  python -m engine.voice short videos/<id>             voice every line, write timeline.json
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from engine.bible import BIBLE_DIR
 
 LINE_GAP = 0.12      # seconds of air between lines inside a beat
 BEAT_PAD = 0.15      # seconds of air at the end of each beat
-MAX_SECONDS = 68.0   # bible max is 70 s; leave a little headroom
+MAX_SECONDS = 73.0   # bible max is 75 s; leave a little headroom
 MAX_SPEED = 1.3
 
 
@@ -86,6 +86,16 @@ def _even_words(text: str, duration: float) -> list[dict]:
     return out
 
 
+def normalise(script: dict) -> dict:
+    """REALITY, REWRITTEN scripts carry one narrator line per beat in `vo`; the voicer works on `lines`."""
+    if not script.get("cast"):
+        script["cast"] = [{"id": "narrator", "voice": "narrator"}]
+    for b in script["beats"]:
+        if "lines" not in b:
+            b["lines"] = [{"speaker": "narrator", "text": b["vo"]}] if b.get("vo", "").strip() else []
+    return script
+
+
 def build_timeline(script: dict, durations: dict) -> dict:
     """Places voiced lines inside beats. A beat stretches if its audio runs long.
 
@@ -135,7 +145,7 @@ def voice_short(short_dir: Path) -> dict:
     import soundfile as sf
 
     casting = _casting()
-    script = json.loads((short_dir / "script.json").read_text(encoding="utf-8"))
+    script = normalise(json.loads((short_dir / "script.json").read_text(encoding="utf-8")))
     speed = casting.get("speed", 1.0)
     v, durations, words = _voice_all(script, casting, short_dir, speed)
     timeline = build_timeline(script, durations)
@@ -162,7 +172,7 @@ def voice_short(short_dir: Path) -> dict:
     track = track * (0.89 / peak)  # normalise to about -1 dBFS
     sf.write(short_dir / "audio/voice.wav", track, v.rate)
     (short_dir / "timeline.json").write_text(json.dumps(timeline, indent=2) + "\n", encoding="utf-8")
-    if timeline["duration"] > 70:
+    if timeline["duration"] > 75:
         raise SystemExit(f"Voiced Short runs {timeline['duration']:.1f}s even at speed {speed:.2f}; trim the script")
     return timeline
 

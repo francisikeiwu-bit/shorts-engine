@@ -1,0 +1,15 @@
+# Shorts format (Francis, 2026-12-24): 45-75 s, fast. Sections and their time windows.
+duration_seconds: {min: 45, max: 75, hard_floor: 40}
+words: {min: 110, target_min: 125, target_max: 185, max: 200}
+words_per_minute: 165
+beat_seconds: {min: 1.5, max: 4.5}   # a new picture at least every 4.5 s
+sections:
+  - {id: hook, ends_by: 3.5}          # 0-3 s: the what-if, as a shock line, plus the strongest image
+  - {id: premise, ends_by: 11}        # 3-10 s: the rule, stated plainly; what changes and what doesn't
+  - {id: timeline, ends_by: 40}       # 10-35 s: Day 1 -> Week 1 -> Month 1 -> Year 1 (-> Generations)
+  - {id: twist, ends_by: 60}          # 35-55 s: the revelation nobody expected
+  - {id: ending, ends_by: 75}         # unsettling paradox / contradiction / question; no moral
+timeline:
+  min_stamps: 4                        # e.g. DAY 1, WEEK 1, MONTH 1, YEAR 1
+  stamp_order: ['HOUR', 'DAY', 'WEEK', 'MONTH', 'YEAR', 'DECADE', 'GENERATION']
+tidy_ending_patterns: ['\bthe lesson\b', '\bso remember\b', '\bat the end of the day\b', '\bmoral of\b', '\bthat''s why\b', '\bin conclusion\b']

@@ -1,0 +1,12 @@
+# Visual direction (Francis, 2026-12-24): primarily 3D, crisp, vibrant, well animated. 9:16.
+reference_roles:
+  image1_editorial_2050: "Occasional typographic title card, timeline stamp or minimal diagram overlay only."
+  image2_blocky_crowd_coast: "Primary anchor for the blocky-avatar look: golden hour, crisp terrain, readable crowds."
+  image3_stylised_crowd_scale: "Vertical framing, bold type placement, crowd-vs-one scale contrast."
+  image4_stylised_bike_foliage: "Crisp 3D motion, clean props, vibrant foliage."
+tracks:
+  A: {name: Blocky avatar 3D, note: "Original blocky avatars in the style of the reference (no Roblox name, logo or assets)."}
+  B: {name: Low-poly 3D, note: "Flat-shaded faceted terrain, trees and characters; bright pastel palette."}
+  C: {name: Higher-res 3D, note: "Smooth shading, soft shadows, physical materials, denser foliage, haze."}
+avoid: [stock footage, repetitive loops, robotic TTS, cluttered captions, real brands or logos, real people]
+captions: narrator only, short kinetic phrases, lower third, never over faces

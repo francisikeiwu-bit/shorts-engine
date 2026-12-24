@@ -1,0 +1,460 @@
+{
+  "id": "pilot03-never-forget",
+  "concept": 6,
+  "series": "rewired",
+  "pillar": "consciousness",
+  "trial": false,
+  "titles": [
+    "What If You Could Never Forget Anything?",
+    "Perfect Memory for Everyone: Year One",
+    "The World Where Nobody Forgets"
+  ],
+  "cover_text": "NOBODY FORGETS",
+  "description": "From tonight, every human remembers everything, forever. Day 1 to generations later.\n\nMade with AI voices and animation.",
+  "ending_type": "lingering_question",
+  "beats": [
+    {
+      "t": [
+        0.0,
+        3.0
+      ],
+      "section": "hook",
+      "vo": "Starting tonight, you will never forget anything again.",
+      "shot": {
+        "env": "room",
+        "time": "night",
+        "camera": "push_in",
+        "hero": {
+          "action": "idle"
+        },
+        "fx": [
+          "memory_glow"
+        ]
+      }
+    },
+    {
+      "t": [
+        3.0,
+        6.5
+      ],
+      "section": "premise",
+      "vo": "Every face. Every conversation. Every embarrassing text. Perfect, forever.",
+      "shot": {
+        "env": "room",
+        "time": "night",
+        "camera": "orbit",
+        "hero": {
+          "action": "idle"
+        },
+        "fx": [
+          "memory_glow"
+        ]
+      }
+    },
+    {
+      "t": [
+        6.5,
+        9.5
+      ],
+      "section": "premise",
+      "vo": "For a few people, this is already real.",
+      "shot": {
+        "env": "town",
+        "time": "dusk",
+        "camera": "wide",
+        "crowd": {
+          "count": 6,
+          "behaviour": "apart"
+        }
+      }
+    },
+    {
+      "t": [
+        9.5,
+        12.25
+      ],
+      "section": "timeline",
+      "vo": "Day one. You find your keys instantly.",
+      "shot": {
+        "env": "promenade",
+        "time": "golden",
+        "camera": "push_in",
+        "crowd": {
+          "count": 20,
+          "behaviour": "idle"
+        },
+        "hero": {
+          "action": "walk"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "DAY 1"
+        }
+      },
+      "stamp": "DAY 1",
+      "tier": "micro"
+    },
+    {
+      "t": [
+        12.25,
+        15.0
+      ],
+      "section": "timeline",
+      "vo": "You remember every name at the party.",
+      "shot": {
+        "env": "promenade",
+        "time": "golden",
+        "camera": "orbit",
+        "crowd": {
+          "count": 20,
+          "behaviour": "idle"
+        },
+        "hero": {
+          "action": "walk"
+        }
+      },
+      "stamp": "DAY 1",
+      "tier": "micro"
+    },
+    {
+      "t": [
+        15.0,
+        19.5
+      ],
+      "section": "timeline",
+      "vo": "Then you remember what your best friend said about you, years ago.",
+      "shot": {
+        "env": "promenade",
+        "time": "golden",
+        "camera": "close",
+        "crowd": {
+          "count": 2,
+          "behaviour": "idle"
+        },
+        "hero": {
+          "action": "idle"
+        },
+        "fx": [
+          "memory_glow"
+        ]
+      },
+      "stamp": "DAY 1",
+      "tier": "micro"
+    },
+    {
+      "t": [
+        19.5,
+        21.0
+      ],
+      "section": "timeline",
+      "vo": "Word for word.",
+      "shot": {
+        "env": "promenade",
+        "time": "golden",
+        "camera": "wide",
+        "crowd": {
+          "count": 2,
+          "behaviour": "idle"
+        },
+        "hero": {
+          "action": "idle"
+        },
+        "fx": [
+          "memory_glow"
+        ]
+      },
+      "stamp": "DAY 1",
+      "tier": "micro"
+    },
+    {
+      "t": [
+        21.0,
+        23.0
+      ],
+      "section": "timeline",
+      "vo": "Week one. Exams become pointless.",
+      "shot": {
+        "env": "room",
+        "time": "day",
+        "camera": "wide",
+        "crowd": {
+          "count": 8,
+          "behaviour": "idle"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "WEEK 1"
+        }
+      },
+      "stamp": "WEEK 1",
+      "tier": "niche"
+    },
+    {
+      "t": [
+        23.0,
+        26.0
+      ],
+      "section": "timeline",
+      "vo": "Lawyers stop asking do you recall. Everyone recalls.",
+      "shot": {
+        "env": "room",
+        "time": "day",
+        "camera": "push_in",
+        "crowd": {
+          "count": 8,
+          "behaviour": "idle"
+        }
+      },
+      "stamp": "WEEK 1",
+      "tier": "niche"
+    },
+    {
+      "t": [
+        26.0,
+        28.0
+      ],
+      "section": "timeline",
+      "vo": "Month one. Arguments never end.",
+      "shot": {
+        "env": "room",
+        "time": "night",
+        "camera": "push_in",
+        "crowd": {
+          "count": 2,
+          "behaviour": "idle"
+        },
+        "hero": {
+          "action": "point"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "MONTH 1"
+        }
+      },
+      "stamp": "MONTH 1",
+      "tier": "niche"
+    },
+    {
+      "t": [
+        28.0,
+        30.75
+      ],
+      "section": "timeline",
+      "vo": "You said that on March the third.",
+      "shot": {
+        "env": "room",
+        "time": "night",
+        "camera": "orbit",
+        "crowd": {
+          "count": 2,
+          "behaviour": "idle"
+        },
+        "hero": {
+          "action": "point"
+        }
+      },
+      "stamp": "MONTH 1",
+      "tier": "niche"
+    },
+    {
+      "t": [
+        30.75,
+        32.75
+      ],
+      "section": "timeline",
+      "vo": "Year one. Forgiving is easy.",
+      "shot": {
+        "env": "coast",
+        "time": "golden",
+        "camera": "pull_out",
+        "crowd": {
+          "count": 30,
+          "behaviour": "apart"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "YEAR 1"
+        }
+      },
+      "stamp": "YEAR 1",
+      "tier": "societal"
+    },
+    {
+      "t": [
+        32.75,
+        35.75
+      ],
+      "section": "timeline",
+      "vo": "Turns out forgetting was doing the real work.",
+      "shot": {
+        "env": "coast",
+        "time": "golden",
+        "camera": "close",
+        "crowd": {
+          "count": 30,
+          "behaviour": "apart"
+        }
+      },
+      "stamp": "YEAR 1",
+      "tier": "societal"
+    },
+    {
+      "t": [
+        35.75,
+        37.5
+      ],
+      "section": "timeline",
+      "vo": "Grief doesn't fade. Ever.",
+      "shot": {
+        "env": "coast",
+        "time": "dusk",
+        "camera": "push_in",
+        "hero": {
+          "action": "idle"
+        }
+      },
+      "stamp": "YEAR 1",
+      "tier": "societal"
+    },
+    {
+      "t": [
+        37.5,
+        40.5
+      ],
+      "section": "twist",
+      "vo": "But the real cases hint at something stranger.",
+      "shot": {
+        "env": "town",
+        "time": "dusk",
+        "camera": "orbit",
+        "crowd": {
+          "count": 6,
+          "behaviour": "apart"
+        },
+        "fx": [
+          "memory_glow"
+        ]
+      }
+    },
+    {
+      "t": [
+        40.5,
+        42.5
+      ],
+      "section": "twist",
+      "vo": "Perfect memory isn't perfectly accurate.",
+      "shot": {
+        "env": "town",
+        "time": "dusk",
+        "camera": "close",
+        "crowd": {
+          "count": 6,
+          "behaviour": "apart"
+        },
+        "fx": [
+          "memory_glow"
+        ]
+      }
+    },
+    {
+      "t": [
+        42.5,
+        46.0
+      ],
+      "section": "twist",
+      "vo": "People with near-perfect memory still form false memories.",
+      "shot": {
+        "env": "town",
+        "time": "dusk",
+        "camera": "push_in",
+        "crowd": {
+          "count": 6,
+          "behaviour": "idle"
+        },
+        "fx": [
+          "memory_glow"
+        ]
+      }
+    },
+    {
+      "t": [
+        46.0,
+        49.5
+      ],
+      "section": "twist",
+      "vo": "Every time you remember something, your brain rebuilds it.",
+      "shot": {
+        "env": "room",
+        "time": "night",
+        "camera": "close",
+        "hero": {
+          "action": "idle"
+        },
+        "fx": [
+          "memory_glow"
+        ]
+      }
+    },
+    {
+      "t": [
+        49.5,
+        52.25
+      ],
+      "section": "twist",
+      "vo": "You'd never forget. You'd just keep rewriting.",
+      "shot": {
+        "env": "room",
+        "time": "night",
+        "camera": "wide",
+        "hero": {
+          "action": "idle"
+        },
+        "fx": [
+          "memory_glow"
+        ]
+      }
+    },
+    {
+      "t": [
+        52.25,
+        55.75
+      ],
+      "section": "ending",
+      "vo": "Billions of people. All certain. All remembering it differently.",
+      "shot": {
+        "env": "town",
+        "time": "golden",
+        "camera": "top_down",
+        "crowd": {
+          "count": 80,
+          "behaviour": "idle"
+        },
+        "fx": [
+          "memory_glow"
+        ],
+        "overlay": {
+          "kind": "stamp",
+          "text": "GENERATIONS"
+        }
+      },
+      "stamp": "GENERATIONS",
+      "tier": "societal"
+    },
+    {
+      "t": [
+        55.75,
+        60.25
+      ],
+      "section": "ending",
+      "vo": "So if nobody ever forgets, how would anyone know what really happened?",
+      "shot": {
+        "env": "coast",
+        "time": "golden",
+        "camera": "push_in",
+        "hero": {
+          "action": "look_camera"
+        }
+      }
+    }
+  ]
+}

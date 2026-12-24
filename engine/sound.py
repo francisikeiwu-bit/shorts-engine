@@ -1,6 +1,6 @@
 """Original background music and sound effects, synthesised in code (no licences needed).
 
-  python -m engine.sound shorts/<id>     reads timeline.json + audio/voice.wav -> audio/mix.wav
+  python -m engine.sound videos/<id>     reads timeline.json + audio/voice.wav -> audio/mix.wav
 
 Music is a soft lo-fi bed whose key and tempo follow the Short's emotional register. It ducks under
 speech. Beat `sfx` cues (pop, whoosh, ding, tick...) are matched by keyword and placed at the beat start.
@@ -22,6 +22,11 @@ MOODS = {
     "tension": (74, [["A2", "C3", "E3", "G3"], ["F2", "A2", "C3", "E3"], ["D3", "F3", "A3", "C4"], ["E2", "G#2", "B2", "D3"]], 0.35),
     "reveal": (84, [["D3", "F3", "A3", "E4"], ["G2", "B2", "F3", "A3"], ["C3", "E3", "G3", "D4"], ["A2", "C3", "E3", "G3"]], 0.6),
     "relief": (78, [["C3", "E3", "G3", "D4"], ["A2", "C3", "E3", "B3"], ["F2", "A2", "C3", "G3"], ["G2", "B2", "D3", "A3"]], 0.7),
+    # REALITY, REWRITTEN pillars: airy, curious, a little uneasy
+    "society": (88, [["A2", "E3", "B3", "C4"], ["F2", "C3", "G3", "A3"], ["C3", "G3", "D4", "E4"], ["G2", "D3", "A3", "B3"]], 0.5),
+    "being_human": (80, [["D3", "A3", "E4", "F4"], ["A#2", "F3", "C4", "D4"], ["F2", "C3", "G3", "A3"], ["C3", "G3", "D4", "E4"]], 0.55),
+    "consciousness": (70, [["E2", "B2", "F#3", "G3"], ["C3", "G3", "D4", "E4"], ["A2", "E3", "B3", "C4"], ["B2", "F#3", "C#4", "D4"]], 0.4),
+    "alternate_realities": (90, [["C3", "G3", "D4", "E4"], ["A2", "E3", "B3", "C4"], ["F2", "C3", "G3", "A3"], ["G2", "D3", "A3", "B3"]], 0.65),
 }
 
 
@@ -132,6 +137,9 @@ def sfx(kind: str, rng: np.random.Generator) -> np.ndarray:
     if kind == "rewind":
         t = _t(0.7)
         return np.sin(2 * np.pi * (300 + 1500 * t ** 2) * t) * 0.12 * np.sin(np.pi * t / 0.7)
+    if kind == "ping":  # the soft, clear lie ping
+        t = _t(0.9)
+        return (np.sin(2 * np.pi * 1760 * t) * 0.35 + np.sin(2 * np.pi * 3520 * t) * 0.08) * np.exp(-t * 6) * (1 - np.exp(-t * 400))
     if kind == "paper":
         t = _t(0.4)
         return lowpass(rng.normal(0, 1, len(t)), 4000) * np.exp(-t * 6) * 0.25
@@ -156,7 +164,8 @@ def cues(text: str) -> list[str]:
     return found[:2]
 
 
-def mix(short_dir: Path) -> Path:
+def mix(short_dir: Path, soundtrack: str | None = None) -> Path:
+    """soundtrack: None = old ambient bed; "theme" = channel theme; "story" = custom beat for this story."""
     import soundfile as sf
 
     timeline = json.loads((short_dir / "timeline.json").read_text(encoding="utf-8"))
@@ -164,8 +173,15 @@ def mix(short_dir: Path) -> Path:
     voice, sr = sf.read(short_dir / "audio" / "voice.wav", dtype="float32")
     assert sr == SR, f"expected {SR} Hz voice"
     n = len(voice)
-    register = script["brief"]["register"]
-    bed = music(n / SR, register)[:n]
+    if soundtrack in ("theme", "story"):
+        from engine import music as songs
+
+        bed = songs.track(soundtrack, n / SR, script, timeline)[:n]
+        level = 0.34
+    else:
+        register = script.get("pillar") or script.get("brief", {}).get("register", "reveal")
+        bed = music(n / SR, register)[:n]
+        level = 0.16
     bed = np.pad(bed, (0, n - len(bed)))
 
     # Duck the music under speech: -6 dB more while anyone talks, with smooth ramps.
@@ -175,11 +191,25 @@ def mix(short_dir: Path) -> Path:
             a, z = int(line["start"] * SR), int((line["start"] + line["duration"]) * SR)
             speech[a:z] = 1
     speech = lowpass(speech, 3.0)
-    gain = 0.16 * (1 - 0.55 * np.clip(speech * 1.4, 0, 1))
+    gain = level * (1 - 0.6 * np.clip(speech * 1.4, 0, 1))
     out = voice.astype(np.float64) + bed * gain
 
     rng = np.random.default_rng(3)
     for b, sb in zip(timeline["beats"], script["beats"]):
+        # A spoken "Ping." gets the ping right on the word; a beat with a ping effect gets one mid-beat.
+        spoken = [w for line in b["lines"] for w in line.get("words", []) if w["word"].lower().strip(".,!?").startswith("ping")]
+        fx = (sb.get("shot") or {}).get("fx", [])
+        times = [w["start"] for w in spoken] or ([b["start"] + (b["end"] - b["start"]) * 0.55] if any(f.startswith("ping") for f in fx) else [])
+        if "ping_many" in fx and not spoken:
+            times += [b["start"] + (b["end"] - b["start"]) * k for k in (0.25, 0.7, 0.85)]
+        for tt in times:
+            s = sfx("ping", rng) * 0.7
+            a = int(tt * SR)
+            out[a:a + len(s)] += s[: max(0, n - a)]
+        if (sb.get("shot") or {}).get("overlay", {}).get("kind") == "stamp":
+            s = sfx("thud", rng) * 0.25
+            a = int((b["start"] + 0.05) * SR)
+            out[a:a + len(s)] += s[: max(0, n - a)]
         for j, kind in enumerate(cues(sb.get("sfx", ""))):
             s = sfx(kind, rng) * 0.6
             a = int((b["start"] + 0.05 + j * 0.25) * SR)
@@ -190,10 +220,13 @@ def mix(short_dir: Path) -> Path:
 
     peak = float(np.max(np.abs(out))) or 1.0
     out = out * min(1.0, 0.95 / peak)
-    path = short_dir / "audio" / "mix.wav"
+    path = short_dir / "audio" / (f"mix-{soundtrack}.wav" if soundtrack else "mix.wav")
     sf.write(path, out.astype(np.float32), SR)
     return path
 
 
 if __name__ == "__main__":
-    print(mix(Path(sys.argv[1])))
+    # python -m engine.sound videos/<id> [theme|story|all]
+    which = sys.argv[2] if len(sys.argv) > 2 else None
+    for k in (["theme", "story"] if which == "all" else [which]):
+        print(mix(Path(sys.argv[1]), k))

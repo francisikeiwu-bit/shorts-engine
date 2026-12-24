@@ -3,8 +3,12 @@ on:
   workflow_dispatch:
     inputs:
       short:
-        description: "Short id (folder under shorts/)"
+        description: "Video id (folder under videos/)"
         required: true
+      track:
+        description: "3D look: A blocky, B low-poly, C high-res"
+        required: true
+        default: A
       voice:
         description: "Voice it with Kokoro first (otherwise silent with estimated timing)"
         type: boolean
@@ -31,23 +35,23 @@ jobs:
         if: inputs.voice
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-        run: python -m engine.voice short "shorts/${{ inputs.short }}"
+        run: python -m engine.voice short "videos/${{ inputs.short }}"
       - name: Music bed and sound effects
         if: inputs.voice
-        run: python -m engine.sound "shorts/${{ inputs.short }}"
+        run: python -m engine.sound "videos/${{ inputs.short }}" theme && cp "videos/${{ inputs.short }}/audio/mix-theme.wav" "videos/${{ inputs.short }}/audio/mix.wav"
       - run: pip install -r requirements.txt
-      - run: python -m engine.renderprops "shorts/${{ inputs.short }}"
+      - run: python -m engine.renderprops "videos/${{ inputs.short }}" "${{ inputs.track }}"
       - working-directory: render
         run: |
           npm ci
           npx remotion browser ensure
-          npx remotion render src/index.ts Short "out/${{ inputs.short }}.mp4" --props="props/${{ inputs.short }}.json" --concurrency=2
+          npx remotion render src/index.ts Reality "out/${{ inputs.short }}-${{ inputs.track }}.mp4" --props="props/${{ inputs.short }}-${{ inputs.track }}.json" --gl=swangle --concurrency=100%
       - uses: actions/upload-artifact@v4
         with:
           name: render-${{ inputs.short }}-${{ github.run_number }}
           path: |
             render/out/*.mp4
-            shorts/${{ inputs.short }}/timeline.json
+            videos/${{ inputs.short }}/timeline.json
           retention-days: 30
       - name: Publish to the "previews" release (easy to open from GitHub)
         env:

@@ -4,111 +4,74 @@ from pathlib import Path
 
 import pytest
 
-from engine import gate
-from engine.bible import Bible, load_props
+from engine import gate, retime
+from engine.bible import Bible
 
-FIX = Path(__file__).parent / "fixtures"
 BIBLE = Bible.load()
-PROPS = load_props()
-PROPS["mug"]["stage"] = 0
+FIX = Path(__file__).parent / "fixtures" / "pilot.json"
 
 
 @pytest.fixture
-def good():
-    return json.loads((FIX / "good_script.json").read_text()), json.loads((FIX / "good_brief.json").read_text())
+def s():
+    return json.loads(FIX.read_text())
 
 
-def run(script, brief, history=None):
-    return gate.check(script, brief, history or [], BIBLE, PROPS)
+def run(s):
+    return gate.check(s, BIBLE)
 
 
-def test_good_script_passes(good):
-    r = run(*good)
+def test_pilot_passes(s):
+    r = run(s)
     assert r.passed, r.failures
 
 
-def test_banned_structure_fails(good):
-    s, b = good
-    s["beats"][0]["lines"][0]["text"] = "Here are 5 signs you over-explain."
-    assert not run(s, b).passed
+def test_needs_four_escalating_stamps(s):
+    for b in s["beats"]:
+        if b.get("stamp") in ("WEEK 1", "MONTH 1"):
+            b.pop("stamp")
+    assert any("timeline stamps" in f for f in run(s).failures)
 
 
-def test_expert_persona_fails(good):
-    s, b = good
-    s["beats"][10]["lines"][0]["text"] = "As a therapist, I see this every day."
-    assert any("Clinical" in f for f in run(s, b).failures)
+def test_stamps_must_escalate(s):
+    for b in s["beats"]:
+        if b.get("stamp") == "DAY 1":
+            b["stamp"] = "YEAR 0"
+    assert any("escalate" in f for f in run(s).failures)
 
 
-def test_diagnosis_fails(good):
-    s, b = good
-    s["beats"][11]["lines"][0]["text"] = "Dev, you probably have anxiety."
-    assert not run(s, b).passed
+def test_all_three_tiers_required(s):
+    for b in s["beats"]:
+        if b.get("tier") == "niche":
+            b.pop("tier")
+    assert any("'niche' tier" in f for f in run(s).failures)
 
 
-def test_research_claim_fails(good):
-    s, b = good
-    s["beats"][12]["lines"][0]["text"] = "Studies show most people do this."
-    assert not run(s, b).passed
+def test_evidence_language_is_flagged_for_a_human(s):
+    s["beats"][1]["vo"] = "Studies show the ping is louder at night."
+    r = run(s)
+    assert any("evidence language" in f for f in r.flags)
 
 
-def test_satire_buzzword_flags_not_fails(good):
-    s, b = good
-    s["beats"][5]["lines"][0]["text"] = "The internet would call his pasta toxic. Court is in session."
-    r = run(s, b)
-    assert r.passed
-    assert any("Satire-only" in f for f in r.flags)
+def test_clinical_framing_fails(s):
+    s["beats"][2]["vo"] = "Liars could get a diagnosis."
+    assert any("Clinical" in f for f in run(s).failures)
 
 
-def test_label_buzzword_fails(good):
-    s, b = good
-    s["beats"][12]["lines"][0]["text"] = "Priya, you're a narcissist."
-    assert not run(s, b).passed
+def test_tidy_moral_ending_fails(s):
+    s["beats"][-1]["vo"] = "So remember: honesty is the best policy."
+    assert any("Tidy" in f for f in run(s).failures)
 
 
-def test_concept_named_too_early_fails(good):
-    s, b = good
-    s["beats"][1]["lines"][0]["text"] = "Classic people-pleasing. Dinner is cancelled."
-    assert any("before 0:30" in f for f in run(s, b).failures)
+def test_hook_must_land_fast(s):
+    s["beats"][0]["t"] = [0, 5]
+    assert not run(s).passed
 
 
-def test_missing_disclaimer_fails(good):
-    s, b = good
-    s["description"] = "Just a video."
-    assert any("disclaimer" in f for f in run(s, b).failures)
-
-
-def test_hook_mentioned_fails(good):
-    s, b = good
-    s["beats"][7]["caption"] = "read the comments"
-    assert any("must stay silent" in f for f in run(s, b).failures)
-
-
-def test_hook_missing_tag_fails(good):
-    s, b = good
-    s["beats"][6]["visual"] = s["beats"][6]["visual"].replace("[SIGNATURE VISUAL HOOK]", "")
-    assert not run(s, b).passed
-
-
-def test_long_beat_fails(good):
-    s, b = good
-    s["beats"][0]["t"] = [0, 7]
-    s["beats"][1]["t"] = [7, 8]
-    assert any("at least every" in f for f in run(s, b).failures)
-
-
-def test_too_short_fails(good):
-    s, b = good
-    s["beats"] = s["beats"][:8] + s["beats"][-3:]
-    assert not run(s, b).passed
-
-
-def test_platitude_field_note_fails(good):
-    s, b = good
-    s["field_note"] = "Remember to set boundaries and practise self-care this week."
-    assert any("platitude" in f for f in run(s, b).failures)
-
-
-def test_same_register_as_previous_fails(good):
-    s, b = good
-    history = [{"pattern": "P05", "scene": "S03", "register": "comedy", "preset": "C"}]
-    assert any("register" in f for f in run(s, b, history).failures)
+def test_retime_keeps_beats_contiguous_and_in_range(s):
+    s2 = copy.deepcopy(s)
+    retime.retime(s2, BIBLE)
+    prev = 0
+    for b in s2["beats"]:
+        assert b["t"][0] == prev
+        assert 1.5 <= b["t"][1] - b["t"][0] <= 4.5
+        prev = b["t"][1]

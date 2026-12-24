@@ -1,0 +1,558 @@
+{
+  "id": "pilot01-lies-make-a-sound-comment",
+  "concept": 13,
+  "series": "society_test",
+  "pillar": "society",
+  "trial": true,
+  "titles": [
+    "What If Every Lie Made a Sound?",
+    "Every Lie Now Goes 'Ping'. Here's Year One.",
+    "The World Where You Can Hear Lies"
+  ],
+  "cover_text": "EVERY LIE PINGS",
+  "description": "Tomorrow, every lie you tell makes a soft, clear ping. Day 1 to generations later.\n\nMade with AI voices and animation.",
+  "ending_type": "comment_prompt",
+  "beats": [
+    {
+      "t": [
+        0.0,
+        1.5
+      ],
+      "section": "hook",
+      "vo": "Rewrite one rule.",
+      "shot": {
+        "env": "coast",
+        "time": "golden",
+        "camera": "push_in",
+        "crowd": {
+          "count": 40,
+          "behaviour": "walk"
+        },
+        "hero": {
+          "action": "talk",
+          "ping": true
+        },
+        "fx": [
+          "ping"
+        ],
+        "notes": "Golden-hour seaside town; one ping ring pops over the hero mid-sentence; crowd slows.",
+        "overlay": {
+          "kind": "title",
+          "text": "WHAT IF EVERY LIE MADE A SOUND?"
+        }
+      }
+    },
+    {
+      "t": [
+        1.5,
+        4.5
+      ],
+      "section": "hook",
+      "vo": "Every lie you tell now makes a sound.",
+      "shot": {
+        "env": "coast",
+        "time": "golden",
+        "camera": "orbit",
+        "crowd": {
+          "count": 40,
+          "behaviour": "walk"
+        },
+        "hero": {
+          "action": "talk",
+          "ping": true
+        },
+        "fx": [
+          "ping"
+        ],
+        "notes": "Golden-hour seaside town; one ping ring pops over the hero mid-sentence; crowd slows."
+      }
+    },
+    {
+      "t": [
+        4.5,
+        8.25
+      ],
+      "section": "premise",
+      "vo": "Not loud. A soft, clear ping. No off switch. Naturally.",
+      "shot": {
+        "env": "coast",
+        "time": "golden",
+        "camera": "orbit",
+        "crowd": {
+          "count": 40,
+          "behaviour": "turn"
+        },
+        "hero": {
+          "action": "cover_mouth"
+        },
+        "notes": "Every head turns toward the hero."
+      }
+    },
+    {
+      "t": [
+        8.25,
+        11.75
+      ],
+      "section": "premise",
+      "vo": "Truth sounds like nothing. A lie sounds like... this.",
+      "shot": {
+        "env": "promenade",
+        "time": "golden",
+        "camera": "close",
+        "crowd": {
+          "count": 6,
+          "behaviour": "idle"
+        },
+        "hero": {
+          "action": "talk",
+          "ping": true
+        },
+        "fx": [
+          "ping"
+        ],
+        "notes": "Two people face to face; silence, then a ping."
+      }
+    },
+    {
+      "t": [
+        11.75,
+        14.25
+      ],
+      "section": "timeline",
+      "vo": "Day one. I love the haircut.",
+      "shot": {
+        "env": "promenade",
+        "time": "golden",
+        "camera": "push_in",
+        "crowd": {
+          "count": 12,
+          "behaviour": "freeze"
+        },
+        "hero": {
+          "action": "talk",
+          "ping": true
+        },
+        "fx": [
+          "ping"
+        ],
+        "overlay": {
+          "kind": "stamp",
+          "text": "DAY 1"
+        }
+      },
+      "stamp": "DAY 1",
+      "tier": "micro"
+    },
+    {
+      "t": [
+        14.25,
+        16.75
+      ],
+      "section": "timeline",
+      "vo": "Ping. I'm five minutes away. Ping.",
+      "shot": {
+        "env": "promenade",
+        "time": "golden",
+        "camera": "orbit",
+        "crowd": {
+          "count": 12,
+          "behaviour": "freeze"
+        },
+        "hero": {
+          "action": "talk",
+          "ping": true
+        },
+        "fx": [
+          "ping"
+        ]
+      },
+      "stamp": "DAY 1",
+      "tier": "micro"
+    },
+    {
+      "t": [
+        16.75,
+        19.5
+      ],
+      "section": "timeline",
+      "vo": "By lunch, people pause before every sentence.",
+      "shot": {
+        "env": "promenade",
+        "time": "golden",
+        "camera": "push_in",
+        "crowd": {
+          "count": 20,
+          "behaviour": "freeze"
+        },
+        "hero": {
+          "action": "cover_mouth"
+        }
+      },
+      "stamp": "DAY 1",
+      "tier": "micro"
+    },
+    {
+      "t": [
+        19.5,
+        23.25
+      ],
+      "section": "timeline",
+      "vo": "Week one. Job interviews last ninety seconds. Poker is over.",
+      "shot": {
+        "env": "room",
+        "time": "day",
+        "camera": "push_in",
+        "crowd": {
+          "count": 3,
+          "behaviour": "idle"
+        },
+        "hero": {
+          "action": "sit",
+          "ping": true
+        },
+        "fx": [
+          "ping"
+        ],
+        "overlay": {
+          "kind": "stamp",
+          "text": "WEEK 1"
+        },
+        "notes": "Interview table; candidate pings, interviewer closes folder."
+      },
+      "stamp": "WEEK 1",
+      "tier": "niche"
+    },
+    {
+      "t": [
+        23.25,
+        25.75
+      ],
+      "section": "timeline",
+      "vo": "Month one. Politicians stop taking questions.",
+      "shot": {
+        "env": "stage",
+        "time": "golden",
+        "camera": "low",
+        "crowd": {
+          "count": 50,
+          "behaviour": "idle"
+        },
+        "hero": {
+          "action": "idle"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "MONTH 1"
+        },
+        "notes": "Podium, crowd waiting, speaker says nothing."
+      },
+      "stamp": "MONTH 1",
+      "tier": "niche"
+    },
+    {
+      "t": [
+        25.75,
+        28.75
+      ],
+      "section": "timeline",
+      "vo": "Silence becomes the most suspicious sound on Earth.",
+      "shot": {
+        "env": "stage",
+        "time": "golden",
+        "camera": "push_in",
+        "crowd": {
+          "count": 50,
+          "behaviour": "idle"
+        },
+        "hero": {
+          "action": "idle"
+        },
+        "notes": "Podium, crowd waiting, speaker says nothing."
+      },
+      "stamp": "MONTH 1",
+      "tier": "niche"
+    },
+    {
+      "t": [
+        28.75,
+        31.75
+      ],
+      "section": "timeline",
+      "vo": "Year one. Strange twist: most people barely ping.",
+      "shot": {
+        "env": "town",
+        "time": "golden",
+        "camera": "orbit",
+        "crowd": {
+          "count": 80,
+          "behaviour": "walk"
+        },
+        "fx": [
+          "ping_few"
+        ],
+        "notes": "Top-down crowd; only a handful of pings.",
+        "overlay": {
+          "kind": "stamp",
+          "text": "YEAR 1"
+        }
+      },
+      "stamp": "YEAR 1",
+      "tier": "societal"
+    },
+    {
+      "t": [
+        31.75,
+        36.0
+      ],
+      "section": "timeline",
+      "vo": "Researchers always suspected a few people tell most of the lies.",
+      "shot": {
+        "env": "town",
+        "time": "golden",
+        "camera": "pull_out",
+        "crowd": {
+          "count": 40,
+          "behaviour": "apart"
+        },
+        "hero": {
+          "action": "talk",
+          "ping": true
+        },
+        "fx": [
+          "ping_many"
+        ],
+        "notes": "One figure pings nonstop; the crowd edges away, leaving a ring of space."
+      },
+      "stamp": "YEAR 1",
+      "tier": "societal"
+    },
+    {
+      "t": [
+        36.0,
+        39.0
+      ],
+      "section": "timeline",
+      "vo": "Now the whole street can hear exactly who.",
+      "shot": {
+        "env": "town",
+        "time": "golden",
+        "camera": "close",
+        "crowd": {
+          "count": 40,
+          "behaviour": "apart"
+        },
+        "hero": {
+          "action": "talk",
+          "ping": true
+        },
+        "fx": [
+          "ping_many"
+        ],
+        "notes": "One figure pings nonstop; the crowd edges away, leaving a ring of space."
+      },
+      "stamp": "YEAR 1",
+      "tier": "societal"
+    },
+    {
+      "t": [
+        39.0,
+        42.5
+      ],
+      "section": "twist",
+      "vo": "But the pings that hurt aren't the big lies.",
+      "shot": {
+        "env": "room",
+        "time": "night",
+        "camera": "push_in",
+        "crowd": {
+          "count": 5,
+          "behaviour": "idle"
+        },
+        "notes": "Family dinner table, warm lamp light."
+      }
+    },
+    {
+      "t": [
+        42.5,
+        44.25
+      ],
+      "section": "twist",
+      "vo": "They're the tiny ones.",
+      "shot": {
+        "env": "room",
+        "time": "night",
+        "camera": "orbit",
+        "crowd": {
+          "count": 5,
+          "behaviour": "idle"
+        },
+        "notes": "Family dinner table, warm lamp light."
+      }
+    },
+    {
+      "t": [
+        44.25,
+        48.0
+      ],
+      "section": "twist",
+      "vo": "You look great. I'm fine. Of course I remember you.",
+      "shot": {
+        "env": "room",
+        "time": "night",
+        "camera": "close",
+        "crowd": {
+          "count": 5,
+          "behaviour": "freeze"
+        },
+        "hero": {
+          "action": "talk",
+          "ping": true
+        },
+        "fx": [
+          "ping_many"
+        ],
+        "notes": "Three quick pings around the table; smiles drop."
+      }
+    },
+    {
+      "t": [
+        48.0,
+        50.5
+      ],
+      "section": "twist",
+      "vo": "Kindness was running on little lies.",
+      "shot": {
+        "env": "coast",
+        "time": "golden",
+        "camera": "wide",
+        "crowd": {
+          "count": 30,
+          "behaviour": "apart"
+        },
+        "notes": "Party on the beach; people drift into separate islands of space."
+      }
+    },
+    {
+      "t": [
+        50.5,
+        53.5
+      ],
+      "section": "twist",
+      "vo": "Now every compliment sounds like a threat. Lovely.",
+      "shot": {
+        "env": "coast",
+        "time": "golden",
+        "camera": "push_in",
+        "crowd": {
+          "count": 30,
+          "behaviour": "apart"
+        },
+        "notes": "Party on the beach; people drift into separate islands of space."
+      }
+    },
+    {
+      "t": [
+        53.5,
+        57.25
+      ],
+      "section": "twist",
+      "vo": "Generations later, kids learn one skill before they can read.",
+      "shot": {
+        "env": "town",
+        "time": "day",
+        "camera": "push_in",
+        "crowd": {
+          "count": 14,
+          "behaviour": "silent"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "GENERATIONS"
+        },
+        "notes": "Kids in an outdoor class, all silent, mouths closed."
+      },
+      "stamp": "GENERATIONS",
+      "tier": "societal"
+    },
+    {
+      "t": [
+        57.25,
+        58.75
+      ],
+      "section": "twist",
+      "vo": "Saying nothing.",
+      "shot": {
+        "env": "town",
+        "time": "day",
+        "camera": "orbit",
+        "crowd": {
+          "count": 14,
+          "behaviour": "silent"
+        },
+        "notes": "Kids in an outdoor class, all silent, mouths closed."
+      },
+      "stamp": "GENERATIONS",
+      "tier": "societal"
+    },
+    {
+      "t": [
+        58.75,
+        63.0
+      ],
+      "section": "ending",
+      "vo": "The world finally runs on the truth. And nobody trusts anybody.",
+      "shot": {
+        "env": "coast",
+        "time": "golden",
+        "camera": "pull_out",
+        "crowd": {
+          "count": 60,
+          "behaviour": "silent"
+        },
+        "notes": "Wide golden-hour coast; everyone silent, spaced apart."
+      }
+    },
+    {
+      "t": [
+        63.0,
+        66.75
+      ],
+      "section": "ending",
+      "vo": "So. Day one. What's the first thing you'd stop saying?",
+      "shot": {
+        "env": "coast",
+        "time": "golden",
+        "camera": "push_in",
+        "hero": {
+          "action": "look_camera"
+        },
+        "notes": "Hero turns to camera. No ping. Hold.",
+        "overlay": {
+          "kind": "question",
+          "text": "WHAT WOULD YOU STOP SAYING?"
+        }
+      }
+    },
+    {
+      "t": [
+        66.75,
+        68.75
+      ],
+      "section": "ending",
+      "vo": "Tell me below. Reality... rewritten.",
+      "shot": {
+        "env": "coast",
+        "time": "golden",
+        "camera": "pull_out",
+        "crowd": {
+          "count": 60,
+          "behaviour": "silent"
+        },
+        "overlay": {
+          "kind": "logo",
+          "text": "REALITY, REWRITTEN"
+        }
+      }
+    }
+  ]
+}

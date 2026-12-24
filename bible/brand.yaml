@@ -1,0 +1,32 @@
+# REALITY, REWRITTEN — brand bible (Francis, 2026-12-24). Source of truth for content rules.
+name: REALITY, REWRITTEN
+tagline: What if everything were different?
+promise: >-
+  One change to the human mind or human nature, traced from Day 1 to Year 1 (and generations later),
+  fast, honest about what science knows, ending on something you can't stop thinking about.
+focus: >-
+  Hypothetical "what ifs" about the human psyche and condition: identity, memory, perception,
+  attachment, shame, grief, agency, consciousness. Psychology is a lens on human nature and society,
+  never a clinical or mental-health lecture.
+pillars:
+  alternate_realities: {name: Alternate Realities, what: "One rule of reality changes; we follow the fallout."}
+  being_human: {name: The Science of Being Human, what: "Remove, double or swap a core human capacity."}
+  society: {name: Experiments on Society, what: "A rule imposed on everyone; institutions and norms bend."}
+  consciousness: {name: The Strange Realities of Consciousness, what: "Perception, memory, time and self behave differently."}
+narrator:
+  # Francis (2026-12-24): distinct, memorable tone and personality.
+  name: The Archivist
+  persona: >-
+    Narrates from the other timeline, as if he has already watched it all happen and found it mildly
+    amusing. Dry, deadpan, quietly ominous British understatement. Short punchy lines, present tense,
+    concrete images. Talks to "you". Never a doctor, therapist, teacher or expert. Never preachy.
+  signatures:
+    opener: 'Every video opens with "Rewrite one rule:" followed by the what-if.'
+    asides: 'One or two deadpan one-word asides after a wild consequence ("Naturally." "Bold." "Lovely.")'
+    sign_off: 'Ends on "Reality... rewritten." (with the theme''s sting).'
+  avoid: [lecturing, moralising, teachable moments, '"studies show" padding', tidy morals, 'invented studies, quotes or statistics']
+tiers:
+  micro: Individual body and feelings (somatic, emotional, relationships)
+  niche: Weird edge cases and institutions (courts, dating apps, schools, insurers, religions, sport)
+  societal: Systemic, extreme shifts (laws, economies, culture, generations)
+endings: [paradox, contradiction, lingering_question, comment_prompt]

@@ -1,4 +1,4 @@
-# Which Kokoro voice plays each role in scripts. Francis picks from the samples
+# REALITY, REWRITTEN: one narrator voice (calm, curious storyteller). Which voice plays each role. Francis picks from the samples
 # (Actions -> voice -> mode=samples). Kokoro voice ids: a*_ = American, b*_ = British.
 engine: kokoro
 sample_rate: 24000
@@ -46,7 +46,6 @@ narrator_candidates:
   - bm_daniel
   - bm_fable
 narrator_text: >-
-  Okay, so here's the thing. You know that moment when someone texts "can we talk?"
-  and your whole body just... quietly packs a suitcase? Yeah. Me too.
-  It's not that you're dramatic. Somewhere along the way, you learned that being ready
-  for bad news felt safer than being surprised by it. And honestly? That made sense, once.
+  Tomorrow morning, every lie you tell makes a sound. Not loud. A soft, clear ping.
+  Everyone hears it. Nobody can switch it off. Day one. I love the haircut. Ping.
+  And somehow, by year one, nobody trusts anybody.

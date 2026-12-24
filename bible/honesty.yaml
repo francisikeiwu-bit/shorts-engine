@@ -1,0 +1,7 @@
+# Grounding (Francis, 2026-12-24): no claim tagging or source logs; Francis adds a disclaimer to each description.
+# Be creative in interpreting real evidence, but never make things up from thin air: no invented studies,
+# quotes, statistics or "scientists say" lines. Speculation should sound like speculation.
+clinical_fail: ['\bdiagnos', '\bdisorder\b', '\btherapy\b', '\btherapist\b', '\bmedication\b', '\bsymptoms?\b', '\bmental illness\b', '\bas a (doctor|psychologist|therapist)\b']
+# Flagged (not failed) so a human checks the line rests on something real.
+evidence_words: ['\bstud(y|ies)\b', '\bresearch(ers)?\b', '\bscientists?\b', '\bpercent\b', '%', '\bproven\b']
+ai_note: Made with AI voices and animation.

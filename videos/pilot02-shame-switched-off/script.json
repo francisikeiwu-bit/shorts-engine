@@ -1,0 +1,426 @@
+{
+  "id": "pilot02-shame-switched-off",
+  "concept": 1,
+  "series": "missing_feeling",
+  "pillar": "being_human",
+  "trial": false,
+  "titles": [
+    "What If Humans Stopped Feeling Shame Overnight?",
+    "The Day Shame Disappeared",
+    "Nobody Blushes Anymore. Here's Year One."
+  ],
+  "cover_text": "NO MORE SHAME",
+  "description": "At 3 a.m., every human stops feeling shame. Day 1 to generations later.\n\nMade with AI voices and animation.",
+  "ending_type": "lingering_question",
+  "beats": [
+    {
+      "t": [
+        0.0,
+        3.0
+      ],
+      "section": "hook",
+      "vo": "Tonight at three, every human stops feeling shame.",
+      "shot": {
+        "env": "coast",
+        "time": "dawn",
+        "camera": "pull_out",
+        "crowd": {
+          "count": 40,
+          "behaviour": "idle"
+        },
+        "fx": [
+          "sun_rise"
+        ]
+      }
+    },
+    {
+      "t": [
+        3.0,
+        6.5
+      ],
+      "section": "premise",
+      "vo": "Not guilt. You still know when you've done wrong.",
+      "shot": {
+        "env": "room",
+        "time": "dawn",
+        "camera": "push_in",
+        "hero": {
+          "action": "idle"
+        }
+      }
+    },
+    {
+      "t": [
+        6.5,
+        9.0
+      ],
+      "section": "premise",
+      "vo": "You just stop caring who saw.",
+      "shot": {
+        "env": "room",
+        "time": "dawn",
+        "camera": "orbit",
+        "hero": {
+          "action": "idle"
+        }
+      }
+    },
+    {
+      "t": [
+        9.0,
+        10.75
+      ],
+      "section": "premise",
+      "vo": "No blushing. No cringe.",
+      "shot": {
+        "env": "room",
+        "time": "day",
+        "camera": "close",
+        "hero": {
+          "action": "shrug"
+        }
+      }
+    },
+    {
+      "t": [
+        10.75,
+        13.75
+      ],
+      "section": "premise",
+      "vo": "No replaying that thing you said years ago.",
+      "shot": {
+        "env": "room",
+        "time": "day",
+        "camera": "wide",
+        "hero": {
+          "action": "shrug"
+        }
+      }
+    },
+    {
+      "t": [
+        13.75,
+        17.25
+      ],
+      "section": "timeline",
+      "vo": "Day one. People sing on trains. Dance in queues.",
+      "shot": {
+        "env": "promenade",
+        "time": "day",
+        "camera": "push_in",
+        "crowd": {
+          "count": 40,
+          "behaviour": "dance"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "DAY 1"
+        }
+      },
+      "stamp": "DAY 1",
+      "tier": "micro"
+    },
+    {
+      "t": [
+        17.25,
+        19.25
+      ],
+      "section": "timeline",
+      "vo": "Worrying how you look? Gone.",
+      "shot": {
+        "env": "promenade",
+        "time": "day",
+        "camera": "low",
+        "crowd": {
+          "count": 20,
+          "behaviour": "walk"
+        },
+        "hero": {
+          "action": "walk"
+        }
+      },
+      "stamp": "DAY 1",
+      "tier": "micro"
+    },
+    {
+      "t": [
+        19.25,
+        22.75
+      ],
+      "section": "timeline",
+      "vo": "For some, it's the best day of their lives.",
+      "shot": {
+        "env": "promenade",
+        "time": "day",
+        "camera": "push_in",
+        "crowd": {
+          "count": 20,
+          "behaviour": "walk"
+        },
+        "hero": {
+          "action": "walk"
+        }
+      },
+      "stamp": "DAY 1",
+      "tier": "micro"
+    },
+    {
+      "t": [
+        22.75,
+        24.5
+      ],
+      "section": "timeline",
+      "vo": "Week one. Fashion stalls.",
+      "shot": {
+        "env": "town",
+        "time": "day",
+        "camera": "wide",
+        "crowd": {
+          "count": 4,
+          "behaviour": "idle"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "WEEK 1"
+        }
+      },
+      "stamp": "WEEK 1",
+      "tier": "niche"
+    },
+    {
+      "t": [
+        24.5,
+        26.0
+      ],
+      "section": "timeline",
+      "vo": "Gyms empty out.",
+      "shot": {
+        "env": "town",
+        "time": "day",
+        "camera": "push_in",
+        "crowd": {
+          "count": 4,
+          "behaviour": "idle"
+        }
+      },
+      "stamp": "WEEK 1",
+      "tier": "niche"
+    },
+    {
+      "t": [
+        26.0,
+        30.25
+      ],
+      "section": "timeline",
+      "vo": "Month one. Apologies stop working. Nobody resigns. Scandals just keep going.",
+      "shot": {
+        "env": "stage",
+        "time": "golden",
+        "camera": "low",
+        "crowd": {
+          "count": 50,
+          "behaviour": "idle"
+        },
+        "hero": {
+          "action": "shrug"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "MONTH 1"
+        }
+      },
+      "stamp": "MONTH 1",
+      "tier": "niche"
+    },
+    {
+      "t": [
+        30.25,
+        33.0
+      ],
+      "section": "timeline",
+      "vo": "Year one. Litter piles up. Queues collapse.",
+      "shot": {
+        "env": "town",
+        "time": "golden",
+        "camera": "top_down",
+        "crowd": {
+          "count": 60,
+          "behaviour": "scatter"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "YEAR 1"
+        }
+      },
+      "stamp": "YEAR 1",
+      "tier": "societal"
+    },
+    {
+      "t": [
+        33.0,
+        35.5
+      ],
+      "section": "timeline",
+      "vo": "Rules only hold where someone's watching.",
+      "shot": {
+        "env": "town",
+        "time": "golden",
+        "camera": "orbit",
+        "crowd": {
+          "count": 60,
+          "behaviour": "scatter"
+        }
+      },
+      "stamp": "YEAR 1",
+      "tier": "societal"
+    },
+    {
+      "t": [
+        35.5,
+        38.0
+      ],
+      "section": "twist",
+      "vo": "Shame was never just a feeling.",
+      "shot": {
+        "env": "town",
+        "time": "golden",
+        "camera": "orbit",
+        "crowd": {
+          "count": 30,
+          "behaviour": "turn"
+        },
+        "hero": {
+          "action": "idle"
+        }
+      }
+    },
+    {
+      "t": [
+        38.0,
+        41.5
+      ],
+      "section": "twist",
+      "vo": "It was a warning: they'll think less of you.",
+      "shot": {
+        "env": "town",
+        "time": "golden",
+        "camera": "close",
+        "crowd": {
+          "count": 30,
+          "behaviour": "turn"
+        },
+        "hero": {
+          "action": "idle"
+        }
+      }
+    },
+    {
+      "t": [
+        41.5,
+        45.75
+      ],
+      "section": "twist",
+      "vo": "Researchers found shame closely tracks what others would think of us.",
+      "shot": {
+        "env": "town",
+        "time": "golden",
+        "camera": "wide",
+        "crowd": {
+          "count": 45,
+          "behaviour": "idle"
+        }
+      }
+    },
+    {
+      "t": [
+        45.75,
+        50.25
+      ],
+      "section": "twist",
+      "vo": "Even across cultures. So without it, people don't get freer. They drift apart.",
+      "shot": {
+        "env": "coast",
+        "time": "golden",
+        "camera": "pull_out",
+        "crowd": {
+          "count": 30,
+          "behaviour": "apart"
+        }
+      }
+    },
+    {
+      "t": [
+        50.25,
+        54.0
+      ],
+      "section": "twist",
+      "vo": "Shame was how you knew other people mattered to you.",
+      "shot": {
+        "env": "coast",
+        "time": "golden",
+        "camera": "push_in",
+        "crowd": {
+          "count": 10,
+          "behaviour": "apart"
+        },
+        "hero": {
+          "action": "idle"
+        }
+      }
+    },
+    {
+      "t": [
+        54.0,
+        58.5
+      ],
+      "section": "ending",
+      "vo": "Generations later, a child finds the word blush and asks what it meant.",
+      "shot": {
+        "env": "town",
+        "time": "day",
+        "camera": "push_in",
+        "hero": {
+          "action": "read"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "GENERATIONS"
+        }
+      },
+      "stamp": "GENERATIONS",
+      "tier": "societal"
+    },
+    {
+      "t": [
+        58.5,
+        62.0
+      ],
+      "section": "ending",
+      "vo": "Darwin called blushing the most human of all expressions.",
+      "shot": {
+        "env": "coast",
+        "time": "golden",
+        "camera": "push_in",
+        "hero": {
+          "action": "look_camera"
+        }
+      }
+    },
+    {
+      "t": [
+        62.0,
+        64.5
+      ],
+      "section": "ending",
+      "vo": "So without it, who's still human?",
+      "shot": {
+        "env": "coast",
+        "time": "golden",
+        "camera": "orbit",
+        "hero": {
+          "action": "look_camera"
+        }
+      }
+    }
+  ]
+}

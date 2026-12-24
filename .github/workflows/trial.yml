@@ -1,0 +1,82 @@
+name: trial
+# Renders every combination of 3D look x soundtrack x ending for one pilot (Francis, 2026-12-24).
+# Output files land on the "previews" release: trial-<pilot>-<look>-<soundtrack>-<ending>.mp4
+on:
+  workflow_dispatch:
+    inputs:
+      pilot:
+        description: "Video id under videos/ (the comment-ending variant is <id>-comment)"
+        required: true
+        default: pilot01-lies-make-a-sound
+      tracks:
+        description: "Looks to render (JSON list)"
+        required: true
+        default: '["A","B","C"]'
+permissions:
+  contents: write
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        ending: [question, comment]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng
+      - run: pip install "torch==2.5.1" --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt -r requirements-voice.txt && python -m spacy download en_core_web_sm
+      - name: Voice + both soundtracks
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          ID="${{ inputs.pilot }}"; [ "${{ matrix.ending }}" = comment ] && ID="$ID-comment"
+          python -m engine.voice short "videos/$ID"
+          python -m engine.sound "videos/$ID" all
+          mkdir -p out && cp -r "videos/$ID/timeline.json" "videos/$ID/audio" out/
+      - uses: actions/upload-artifact@v4
+        with: {name: "voice-${{ matrix.ending }}", path: out/, retention-days: 3}
+  render:
+    needs: voice
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        track: ${{ fromJSON(inputs.tracks) }}
+        ending: [question, comment]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22", cache: npm, cache-dependency-path: render/package-lock.json}
+      - uses: actions/download-artifact@v4
+        with: {name: "voice-${{ matrix.ending }}", path: voiced}
+      - name: Props
+        run: |
+          pip install -r requirements.txt
+          ID="${{ inputs.pilot }}"; [ "${{ matrix.ending }}" = comment ] && ID="$ID-comment"
+          echo "ID=$ID" >> $GITHUB_ENV
+          cp voiced/timeline.json "videos/$ID/" && cp -r voiced/audio "videos/$ID/"
+          python -m engine.renderprops "videos/$ID" "${{ matrix.track }}"
+      - name: Render picture
+        working-directory: render
+        run: |
+          npm ci
+          npx remotion browser ensure
+          npx remotion render src/index.ts Reality "out/pic.mp4" --props="props/$ID-${{ matrix.track }}.json" --gl=swangle --concurrency=100% --muted --crf=18
+      - name: Add each soundtrack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          LOOK=$(echo "${{ matrix.track }}" | sed 's/A/A-blocky/;s/B/B-lowpoly/;s/C/C-highres/')
+          mkdir -p final
+          for S in theme story; do
+            ffmpeg -loglevel error -y -i render/out/pic.mp4 -i "videos/$ID/audio/mix-$S.wav" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest "final/trial-${{ inputs.pilot }}-$LOOK-$S-${{ matrix.ending }}.mp4"
+          done
+          gh release view previews >/dev/null 2>&1 || gh release create previews --title "Previews" --notes "Latest previews." --prerelease
+          gh release upload previews final/*.mp4 --clobber
