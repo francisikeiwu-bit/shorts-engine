@@ -6,12 +6,11 @@ from engine.voice import build_timeline, normalise
 FIX = Path(__file__).parent / "fixtures"
 
 
-def test_timeline_keeps_planned_length_when_audio_fits():
+def test_timeline_beats_follow_the_voice():
     s = normalise(json.loads((FIX / "pilot.json").read_text()))
     durs = {(bi, li): 1.0 for bi, b in enumerate(s["beats"]) for li, _ in enumerate(b["lines"])}
     tl = build_timeline(s, durs)
-    assert tl["duration"] == s["beats"][-1]["t"][1]
-    assert all(b["stretched"] == 0 for b in tl["beats"])
+    assert all(abs((b["end"] - b["start"]) - max(1.5, 0.15 + 1.0 + 0.15)) < 1e-6 for b in tl["beats"])
 
 
 def test_timeline_stretches_beat_when_audio_runs_long():

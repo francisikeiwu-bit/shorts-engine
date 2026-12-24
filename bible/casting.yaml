@@ -2,12 +2,12 @@
 # (Actions -> voice -> mode=samples). Kokoro voice ids: a*_ = American, b*_ = British.
 engine: kokoro
 sample_rate: 24000
-speed: 1.0
+speed: 1.1   # Kokoro reads slower than our 165 wpm pacing
 # A role can use ElevenLabs instead of Kokoro (Francis chose Starter, 2026-12-20):
 #   narrator: {engine: elevenlabs, voice_id: <id>, model: eleven_multilingual_v2}
 roles:
   # Francis (2026-12-20): narrator male, British or American, soulful, not too fast but not laboured.
-  narrator: {voice: am_michael, lang: a}
+  narrator: {voice: bm_george, lang: b}   # The Archivist: dry British (best free male voice for the persona)
   female_1: {voice: af_heart, lang: a}
   male_1: {voice: am_puck, lang: a}
   female_2: {voice: bf_emma, lang: b}

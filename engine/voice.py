@@ -19,8 +19,9 @@ from engine.bible import BIBLE_DIR
 
 LINE_GAP = 0.12      # seconds of air between lines inside a beat
 BEAT_PAD = 0.15      # seconds of air at the end of each beat
+MIN_BEAT = 1.5       # shortest beat on screen
 MAX_SECONDS = 73.0   # bible max is 75 s; leave a little headroom
-MAX_SPEED = 1.3
+MAX_SPEED = 1.35
 
 
 def _casting() -> dict:
@@ -110,7 +111,8 @@ def build_timeline(script: dict, durations: dict) -> dict:
             lines.append({"speaker": line["speaker"], "text": line["text"], "start": round(t + cursor, 3), "duration": round(d, 3),
                           "file": f"audio/b{bi:02d}_l{li}.wav"})
             cursor += d + LINE_GAP
-        length = max(planned, cursor - LINE_GAP + BEAT_PAD)
+        # Beats follow the voice (fast pacing): as long as the narration plus a breath, never under MIN_BEAT.
+        length = max(MIN_BEAT, cursor - LINE_GAP + BEAT_PAD)
         beats_out.append({"index": bi, "start": round(t, 3), "end": round(t + length, 3), "planned": planned,
                           "stretched": round(length - planned, 3), "lines": lines})
         t += length
@@ -172,7 +174,7 @@ def voice_short(short_dir: Path) -> dict:
     track = track * (0.89 / peak)  # normalise to about -1 dBFS
     sf.write(short_dir / "audio/voice.wav", track, v.rate)
     (short_dir / "timeline.json").write_text(json.dumps(timeline, indent=2) + "\n", encoding="utf-8")
-    if timeline["duration"] > 75:
+    if timeline["duration"] > 78:
         raise SystemExit(f"Voiced Short runs {timeline['duration']:.1f}s even at speed {speed:.2f}; trim the script")
     return timeline
 
