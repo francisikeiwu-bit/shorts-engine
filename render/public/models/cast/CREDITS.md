@@ -133,3 +133,99 @@ Used under their licences; credit these creators in each video's description.
     
     If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
     This work is based on "90s Retro Office Pack" (https://sketchfab.com/3d-models/90s-retro-office-pack-dadca97505214b9481d35e22c48e18df) by MadeByYeshe (https://sketchfab.com/MadeByYeshe) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+## character 294f7681b75449e5886758879cb5a184
+    Model Information:
+    * title:	Roblox Avatar
+    * source:	https://sketchfab.com/3d-models/roblox-avatar-294f7681b75449e5886758879cb5a184
+    * author:	jeromyhkel (https://sketchfab.com/jeromyhkel)
+    
+    Model License:
+    * license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+    * requirements:	Author must be credited. Commercial use is allowed.
+    
+    If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+    This work is based on "Roblox Avatar" (https://sketchfab.com/3d-models/roblox-avatar-294f7681b75449e5886758879cb5a184) by jeromyhkel (https://sketchfab.com/jeromyhkel) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+## character 2fd3ff8d8709434286fa13652333de0f
+    Model Information:
+    * title:	Roblox R6 Girl with Layered clothes
+    * source:	https://sketchfab.com/3d-models/roblox-r6-girl-with-layered-clothes-2fd3ff8d8709434286fa13652333de0f
+    * author:	BlueCheese (https://sketchfab.com/BlueCheeze)
+    
+    Model License:
+    * license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+    * requirements:	Author must be credited. Commercial use is allowed.
+    
+    If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+    This work is based on "Roblox R6 Girl with Layered clothes" (https://sketchfab.com/3d-models/roblox-r6-girl-with-layered-clothes-2fd3ff8d8709434286fa13652333de0f) by BlueCheese (https://sketchfab.com/BlueCheeze) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+## character 5de2f0197d2742ef8e78e67f121d77e8
+    Model Information:
+    * title:	My Roblox Avatar (Different Outfit)
+    * source:	https://sketchfab.com/3d-models/my-roblox-avatar-different-outfit-5de2f0197d2742ef8e78e67f121d77e8
+    * author:	Lenny (https://sketchfab.com/LennyCormick)
+    
+    Model License:
+    * license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+    * requirements:	Author must be credited. Commercial use is allowed.
+    
+    If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+    This work is based on "My Roblox Avatar (Different Outfit)" (https://sketchfab.com/3d-models/my-roblox-avatar-different-outfit-5de2f0197d2742ef8e78e67f121d77e8) by Lenny (https://sketchfab.com/LennyCormick) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+## character 844f38ec620942af88d58b8ae302d3a1
+    Model Information:
+    * title:	Roblox avatar
+    * source:	https://sketchfab.com/3d-models/roblox-avatar-844f38ec620942af88d58b8ae302d3a1
+    * author:	mdisa75 (https://sketchfab.com/juTYou727dtf)
+    
+    Model License:
+    * license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+    * requirements:	Author must be credited. Commercial use is allowed.
+    
+    If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+    This work is based on "Roblox avatar" (https://sketchfab.com/3d-models/roblox-avatar-844f38ec620942af88d58b8ae302d3a1) by mdisa75 (https://sketchfab.com/juTYou727dtf) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+## character 9e383c16d8224b2ba03d1e1ab865e9ea
+    Model Information:
+    * title:	ROBLOX BOY (ZXC_665)
+    * source:	https://sketchfab.com/3d-models/roblox-boy-zxc-665-9e383c16d8224b2ba03d1e1ab865e9ea
+    * author:	WHITEMELLO (https://sketchfab.com/WHITEMELLO)
+    
+    Model License:
+    * license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+    * requirements:	Author must be credited. Commercial use is allowed.
+    
+    If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+    This work is based on "ROBLOX BOY (ZXC_665)" (https://sketchfab.com/3d-models/roblox-boy-zxc-665-9e383c16d8224b2ba03d1e1ab865e9ea) by WHITEMELLO (https://sketchfab.com/WHITEMELLO) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+## character d0b1e3d042044806abdebe028b007377
+    Model Information:
+    * title:	Roblox Avatar
+    * source:	https://sketchfab.com/3d-models/roblox-avatar-d0b1e3d042044806abdebe028b007377
+    * author:	Roblox Avatar (https://sketchfab.com/abiyoi2204)
+    
+    Model License:
+    * license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+    * requirements:	Author must be credited. Commercial use is allowed.
+    
+    If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+    This work is based on "Roblox Avatar" (https://sketchfab.com/3d-models/roblox-avatar-d0b1e3d042044806abdebe028b007377) by Roblox Avatar (https://sketchfab.com/abiyoi2204) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+## character d6657779b57e410b9ad3e382cdbc3370
+    Model Information:
+    * title:	roblox bacon hair girl
+    * source:	https://sketchfab.com/3d-models/roblox-bacon-hair-girl-d6657779b57e410b9ad3e382cdbc3370
+    * author:	Lewix (https://sketchfab.com/Lewix)
+    
+    Model License:
+    * license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+    * requirements:	Author must be credited. Commercial use is allowed.
+    
+    If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+    This work is based on "roblox bacon hair girl" (https://sketchfab.com/3d-models/roblox-bacon-hair-girl-d6657779b57e410b9ad3e382cdbc3370) by Lewix (https://sketchfab.com/Lewix) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+## character dc34524953874f26af19a48f45ef44b6
+    Model Information:
+    * title:	Yunniethememe's Roblox Model
+    * source:	https://sketchfab.com/3d-models/yunniethememes-roblox-model-dc34524953874f26af19a48f45ef44b6
+    * author:	yunniethememe (https://sketchfab.com/yunniethememe)
+    
+    Model License:
+    * license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+    * requirements:	Author must be credited. Commercial use is allowed.
+    
+    If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+    This work is based on "Yunniethememe's Roblox Model" (https://sketchfab.com/3d-models/yunniethememes-roblox-model-dc34524953874f26af19a48f45ef44b6) by yunniethememe (https://sketchfab.com/yunniethememe) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

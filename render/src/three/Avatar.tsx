@@ -221,8 +221,8 @@ const applyPose = (rig: Rig, p: Pose, sitHeight: number) => {
 const URL: Record<Track, string> = {A: 'models/avatar-classic.glb', B: 'models/avatar-classic.glb', C: 'models/avatar-classic.glb'};
 // Detailed downloaded characters (Sketchfab, CC BY; credits in models/cast/CREDITS.md), rigged by
 // blender/rig_sketchfab.py. Each person in a video gets one by seed; they keep their own clothes and faces.
-export const CAST_VERSION = 9; // bump when the models change (the browser caches them)
-export const CAST = ['models/cast/c1.glb', 'models/cast/c2.glb', 'models/cast/c3.glb', 'models/cast/c4.glb', 'models/cast/c5.glb', 'models/cast/c6.glb'];
+export const CAST_VERSION = 11; // bump when the models change (the browser caches them)
+export const CAST = Array.from({length: 14}, (_, i) => `models/cast/c${i + 1}.glb`);
 
 export const Avatar: React.FC<{
   track: Track; seed: number; action: Action; t: number; talking?: number; expression?: Expression; scale?: number; sitDrop?: number;

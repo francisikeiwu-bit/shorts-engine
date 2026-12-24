@@ -24,7 +24,7 @@ const Cam: React.FC<{yaw: number; portrait?: boolean}> = ({yaw, portrait}) => {
 };
 
 // portrait: one row of heads-and-shoulders, every expression, for checking faces and hair.
-export const PoseSheet: React.FC<{track: Track; yaw: number; only?: Action; portrait?: boolean}> = ({track, yaw, only, portrait}) => {
+export const PoseSheet: React.FC<{track: Track; yaw: number; only?: Action; portrait?: boolean; offset?: number}> = ({track, yaw, only, portrait, offset = 0}) => {
   const t = useCurrentFrame() / 30;
   return (
     <AbsoluteFill style={{background: '#9fc3e8'}}>
@@ -34,7 +34,7 @@ export const PoseSheet: React.FC<{track: Track; yaw: number; only?: Action; port
         {portrait
           ? EXPR.map((e, i) => (
               <group key={e} position={[(i - 3.5) * 1.45, 0, 0]}>
-                <Avatar track={track} seed={i} action="idle" t={0} expression={e} sitDrop={0.16} />
+                <Avatar track={track} seed={i + offset} action="idle" t={0} expression={e} sitDrop={0.16} />
               </group>
             ))
           : (only ? [only] : ACTIONS).map((a, i) => (
