@@ -16,14 +16,37 @@
     {
       "t": [
         0.0,
-        3.0
+        1.5
       ],
       "section": "hook",
-      "vo": "Starting tonight, you will never forget anything again.",
+      "vo": "Rewrite one rule.",
       "shot": {
         "env": "room",
         "time": "night",
         "camera": "push_in",
+        "hero": {
+          "action": "idle"
+        },
+        "fx": [
+          "memory_glow"
+        ],
+        "overlay": {
+          "kind": "title",
+          "text": "WHAT IF YOU COULD NEVER FORGET ANYTHING?"
+        }
+      }
+    },
+    {
+      "t": [
+        1.5,
+        4.25
+      ],
+      "section": "hook",
+      "vo": "From tonight, you never forget anything again.",
+      "shot": {
+        "env": "room",
+        "time": "night",
+        "camera": "orbit",
         "hero": {
           "action": "idle"
         },
@@ -34,8 +57,8 @@
     },
     {
       "t": [
-        3.0,
-        6.5
+        4.25,
+        7.75
       ],
       "section": "premise",
       "vo": "Every face. Every conversation. Every embarrassing text. Perfect, forever.",
@@ -53,8 +76,8 @@
     },
     {
       "t": [
-        6.5,
-        9.5
+        7.75,
+        10.75
       ],
       "section": "premise",
       "vo": "For a few people, this is already real.",
@@ -70,8 +93,8 @@
     },
     {
       "t": [
-        9.5,
-        12.25
+        10.75,
+        13.5
       ],
       "section": "timeline",
       "vo": "Day one. You find your keys instantly.",
@@ -96,8 +119,8 @@
     },
     {
       "t": [
-        12.25,
-        15.0
+        13.5,
+        16.25
       ],
       "section": "timeline",
       "vo": "You remember every name at the party.",
@@ -118,8 +141,8 @@
     },
     {
       "t": [
-        15.0,
-        19.5
+        16.25,
+        20.75
       ],
       "section": "timeline",
       "vo": "Then you remember what your best friend said about you, years ago.",
@@ -143,11 +166,11 @@
     },
     {
       "t": [
-        19.5,
-        21.0
+        20.75,
+        22.5
       ],
       "section": "timeline",
-      "vo": "Word for word.",
+      "vo": "Word for word. Lovely.",
       "shot": {
         "env": "promenade",
         "time": "golden",
@@ -168,8 +191,8 @@
     },
     {
       "t": [
-        21.0,
-        23.0
+        22.5,
+        24.5
       ],
       "section": "timeline",
       "vo": "Week one. Exams become pointless.",
@@ -191,8 +214,8 @@
     },
     {
       "t": [
-        23.0,
-        26.0
+        24.5,
+        27.5
       ],
       "section": "timeline",
       "vo": "Lawyers stop asking do you recall. Everyone recalls.",
@@ -210,8 +233,8 @@
     },
     {
       "t": [
-        26.0,
-        28.0
+        27.5,
+        29.5
       ],
       "section": "timeline",
       "vo": "Month one. Arguments never end.",
@@ -236,8 +259,8 @@
     },
     {
       "t": [
-        28.0,
-        30.75
+        29.5,
+        32.25
       ],
       "section": "timeline",
       "vo": "You said that on March the third.",
@@ -258,8 +281,8 @@
     },
     {
       "t": [
-        30.75,
-        32.75
+        32.25,
+        34.25
       ],
       "section": "timeline",
       "vo": "Year one. Forgiving is easy.",
@@ -281,8 +304,8 @@
     },
     {
       "t": [
-        32.75,
-        35.75
+        34.25,
+        37.25
       ],
       "section": "timeline",
       "vo": "Turns out forgetting was doing the real work.",
@@ -300,8 +323,8 @@
     },
     {
       "t": [
-        35.75,
-        37.5
+        37.25,
+        39.0
       ],
       "section": "timeline",
       "vo": "Grief doesn't fade. Ever.",
@@ -318,8 +341,8 @@
     },
     {
       "t": [
-        37.5,
-        40.5
+        39.0,
+        42.0
       ],
       "section": "twist",
       "vo": "But the real cases hint at something stranger.",
@@ -338,8 +361,8 @@
     },
     {
       "t": [
-        40.5,
-        42.5
+        42.0,
+        44.0
       ],
       "section": "twist",
       "vo": "Perfect memory isn't perfectly accurate.",
@@ -358,8 +381,8 @@
     },
     {
       "t": [
-        42.5,
-        46.0
+        44.0,
+        47.5
       ],
       "section": "twist",
       "vo": "People with near-perfect memory still form false memories.",
@@ -378,8 +401,8 @@
     },
     {
       "t": [
-        46.0,
-        49.5
+        47.5,
+        51.0
       ],
       "section": "twist",
       "vo": "Every time you remember something, your brain rebuilds it.",
@@ -397,8 +420,8 @@
     },
     {
       "t": [
-        49.5,
-        52.25
+        51.0,
+        53.75
       ],
       "section": "twist",
       "vo": "You'd never forget. You'd just keep rewriting.",
@@ -416,8 +439,8 @@
     },
     {
       "t": [
-        52.25,
-        55.75
+        53.75,
+        57.25
       ],
       "section": "ending",
       "vo": "Billions of people. All certain. All remembering it differently.",
@@ -442,8 +465,8 @@
     },
     {
       "t": [
-        55.75,
-        60.25
+        57.25,
+        61.75
       ],
       "section": "ending",
       "vo": "So if nobody ever forgets, how would anyone know what really happened?",
@@ -453,6 +476,27 @@
         "camera": "push_in",
         "hero": {
           "action": "look_camera"
+        }
+      }
+    },
+    {
+      "t": [
+        61.75,
+        63.25
+      ],
+      "section": "ending",
+      "vo": "Reality... rewritten.",
+      "shot": {
+        "env": "coast",
+        "time": "golden",
+        "camera": "pull_out",
+        "crowd": {
+          "count": 50,
+          "behaviour": "idle"
+        },
+        "overlay": {
+          "kind": "logo",
+          "text": "REALITY, REWRITTEN"
         }
       }
     }

@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "failures": [],
+  "flags": [
+    "Section 'hook' ends at 4.25s; aim to finish by 3.5s"
+  ],
+  "stats": {
+    "duration_s": 63.2,
+    "stamps": [
+      "DAY 1",
+      "WEEK 1",
+      "MONTH 1",
+      "YEAR 1",
+      "GENERATIONS"
+    ],
+    "words": 160,
+    "wpm": 152
+  }
+}

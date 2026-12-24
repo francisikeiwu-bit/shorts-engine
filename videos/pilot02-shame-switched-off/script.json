@@ -16,14 +16,38 @@
     {
       "t": [
         0.0,
-        3.0
+        1.5
       ],
       "section": "hook",
-      "vo": "Tonight at three, every human stops feeling shame.",
+      "vo": "Rewrite one rule.",
       "shot": {
         "env": "coast",
         "time": "dawn",
         "camera": "pull_out",
+        "crowd": {
+          "count": 40,
+          "behaviour": "idle"
+        },
+        "fx": [
+          "sun_rise"
+        ],
+        "overlay": {
+          "kind": "title",
+          "text": "WHAT IF HUMANS STOPPED FEELING SHAME OVERNIGHT?"
+        }
+      }
+    },
+    {
+      "t": [
+        1.5,
+        5.0
+      ],
+      "section": "hook",
+      "vo": "Tonight at three, nobody on Earth feels shame anymore.",
+      "shot": {
+        "env": "coast",
+        "time": "dawn",
+        "camera": "orbit",
         "crowd": {
           "count": 40,
           "behaviour": "idle"
@@ -35,8 +59,8 @@
     },
     {
       "t": [
-        3.0,
-        6.5
+        5.0,
+        8.5
       ],
       "section": "premise",
       "vo": "Not guilt. You still know when you've done wrong.",
@@ -51,8 +75,8 @@
     },
     {
       "t": [
-        6.5,
-        9.0
+        8.5,
+        11.0
       ],
       "section": "premise",
       "vo": "You just stop caring who saw.",
@@ -67,8 +91,8 @@
     },
     {
       "t": [
-        9.0,
-        10.75
+        11.0,
+        12.75
       ],
       "section": "premise",
       "vo": "No blushing. No cringe.",
@@ -83,8 +107,8 @@
     },
     {
       "t": [
-        10.75,
-        13.75
+        12.75,
+        15.75
       ],
       "section": "premise",
       "vo": "No replaying that thing you said years ago.",
@@ -99,8 +123,8 @@
     },
     {
       "t": [
-        13.75,
-        17.25
+        15.75,
+        19.25
       ],
       "section": "timeline",
       "vo": "Day one. People sing on trains. Dance in queues.",
@@ -122,11 +146,11 @@
     },
     {
       "t": [
-        17.25,
-        19.25
+        19.25,
+        21.75
       ],
       "section": "timeline",
-      "vo": "Worrying how you look? Gone.",
+      "vo": "Worrying how you look? Gone. Lovely.",
       "shot": {
         "env": "promenade",
         "time": "day",
@@ -144,8 +168,8 @@
     },
     {
       "t": [
-        19.25,
-        22.75
+        21.75,
+        25.25
       ],
       "section": "timeline",
       "vo": "For some, it's the best day of their lives.",
@@ -166,8 +190,8 @@
     },
     {
       "t": [
-        22.75,
-        24.5
+        25.25,
+        27.0
       ],
       "section": "timeline",
       "vo": "Week one. Fashion stalls.",
@@ -189,8 +213,8 @@
     },
     {
       "t": [
-        24.5,
-        26.0
+        27.0,
+        28.5
       ],
       "section": "timeline",
       "vo": "Gyms empty out.",
@@ -208,11 +232,11 @@
     },
     {
       "t": [
-        26.0,
-        30.25
+        28.5,
+        31.5
       ],
       "section": "timeline",
-      "vo": "Month one. Apologies stop working. Nobody resigns. Scandals just keep going.",
+      "vo": "Month one. Apologies stop working. Nobody resigns. Naturally.",
       "shot": {
         "env": "stage",
         "time": "golden",
@@ -234,8 +258,8 @@
     },
     {
       "t": [
-        30.25,
-        33.0
+        31.5,
+        34.25
       ],
       "section": "timeline",
       "vo": "Year one. Litter piles up. Queues collapse.",
@@ -257,8 +281,8 @@
     },
     {
       "t": [
-        33.0,
-        35.5
+        34.25,
+        36.75
       ],
       "section": "timeline",
       "vo": "Rules only hold where someone's watching.",
@@ -276,8 +300,8 @@
     },
     {
       "t": [
-        35.5,
-        38.0
+        36.75,
+        39.25
       ],
       "section": "twist",
       "vo": "Shame was never just a feeling.",
@@ -296,8 +320,8 @@
     },
     {
       "t": [
-        38.0,
-        41.5
+        39.25,
+        42.75
       ],
       "section": "twist",
       "vo": "It was a warning: they'll think less of you.",
@@ -316,8 +340,8 @@
     },
     {
       "t": [
-        41.5,
-        45.75
+        42.75,
+        47.0
       ],
       "section": "twist",
       "vo": "Researchers found shame closely tracks what others would think of us.",
@@ -333,8 +357,8 @@
     },
     {
       "t": [
-        45.75,
-        50.25
+        47.0,
+        51.5
       ],
       "section": "twist",
       "vo": "Even across cultures. So without it, people don't get freer. They drift apart.",
@@ -350,8 +374,8 @@
     },
     {
       "t": [
-        50.25,
-        54.0
+        51.5,
+        55.25
       ],
       "section": "twist",
       "vo": "Shame was how you knew other people mattered to you.",
@@ -370,8 +394,8 @@
     },
     {
       "t": [
-        54.0,
-        58.5
+        55.25,
+        59.75
       ],
       "section": "ending",
       "vo": "Generations later, a child finds the word blush and asks what it meant.",
@@ -392,8 +416,8 @@
     },
     {
       "t": [
-        58.5,
-        62.0
+        59.75,
+        63.25
       ],
       "section": "ending",
       "vo": "Darwin called blushing the most human of all expressions.",
@@ -408,8 +432,8 @@
     },
     {
       "t": [
-        62.0,
-        64.5
+        63.25,
+        65.75
       ],
       "section": "ending",
       "vo": "So without it, who's still human?",
@@ -419,6 +443,27 @@
         "camera": "orbit",
         "hero": {
           "action": "look_camera"
+        }
+      }
+    },
+    {
+      "t": [
+        65.75,
+        67.25
+      ],
+      "section": "ending",
+      "vo": "Reality... rewritten.",
+      "shot": {
+        "env": "coast",
+        "time": "golden",
+        "camera": "pull_out",
+        "crowd": {
+          "count": 50,
+          "behaviour": "idle"
+        },
+        "overlay": {
+          "kind": "logo",
+          "text": "REALITY, REWRITTEN"
         }
       }
     }

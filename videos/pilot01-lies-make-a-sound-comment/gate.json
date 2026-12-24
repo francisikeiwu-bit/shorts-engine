@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "failures": [],
+  "flags": [
+    "Section 'hook' ends at 4.5s; aim to finish by 3.5s",
+    "Section 'premise' ends at 11.75s; aim to finish by 11s",
+    "Beat 11: evidence language (/\\bresearch(ers)?\\b/): make sure it rests on a real finding"
+  ],
+  "stats": {
+    "duration_s": 68.8,
+    "stamps": [
+      "DAY 1",
+      "WEEK 1",
+      "MONTH 1",
+      "YEAR 1",
+      "GENERATIONS"
+    ],
+    "words": 175,
+    "wpm": 153
+  }
+}

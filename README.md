@@ -1,38 +1,10 @@
-# shorts-engine
+# shorts-engine: REALITY, REWRITTEN
 
-The production pipeline for a faceless, fully animated YouTube Shorts channel that turns everyday
-adult friction into "wait, that's me" recognition. Each Short runs 65-95 seconds.
+*What if everything were different?* Automated pipeline for 45-75 s vertical "what if" videos about the
+human psyche: script engine and quality gate (Python), narration (ElevenLabs or Kokoro), original synthesised
+soundtracks and sound effects, and a 3D renderer (Remotion + three.js) with three looks: A blocky avatars,
+B low-poly, C higher-res.
 
-## How a Short is made
-
-1. **Slate** (`python -m engine slate`) picks the pattern, scene, emotional register, Visual Grammar
-   preset and signature visual hook from the rotation rules, and writes a writer prompt.
-2. **Script.** Claude follows `shorts/<id>/writer_prompt.md` and saves `script.json`.
-3. **Gate, layer 1** (`python -m engine gate shorts/<id>`) runs deterministic checks: timing, word
-   count, beat pacing, banned words, clinical framing, disclaimer, hook silence, rotation.
-4. **Gate, layer 2** (`python -m engine review-prompt shorts/<id>`) builds an independent reviewer
-   prompt. A separate Claude pass saves `review.json`.
-5. **Finalize** (`python -m engine finalize shorts/<id>`) marks the Short ready for approval, or for a
-   rewrite (up to 2), or parks it for Francis.
-6. **Approve** (`python -m engine approve shorts/<id>`) logs it in `state/history.yaml` and escalates
-   the signature prop.
-
-Voice, animation, render and upload arrive in phases 2-4 (see `docs/ROADMAP.md`).
-
-## Layout
-
-| Path | What it holds |
-| --- | --- |
-| `bible/` | The series bible as rules: patterns, scenes, registers, voice, visuals, guardrails, hooks |
-| `state/history.yaml` | Every approved Short; drives rotation |
-| `state/props.yaml` | Signature prop library and each prop's escalation stage |
-| `engine/` | Slate, gate, prompts, CLI |
-| `shorts/<id>/` | One folder per Short: brief, prompts, script, gate and review reports, status, sign-off |
-| `docs/RUNBOOK.md` | Exactly what a scheduled Claude session does each run |
-
-## Develop
-
-```
-pip install -r requirements.txt
-python -m pytest -q
-```
+- Brand, series and concept bank: `docs/BRAND.md`; rules: `bible/`
+- How to make a video: `docs/RUNBOOK.md`; publishing and analytics: `docs/PUBLISHING.md`
+- Videos: `videos/<id>/script.json`; the retired concept lives in `archive/old_concept/`
