@@ -13,7 +13,9 @@ const crowdLayout = (env: Env, count: number, behaviour: string, seed: number, p
   for (let i = 0; i < count; i++) {
     let x: number, z: number, rot: number;
     if (env === 'stage') {
-      x = (r() - 0.5) * 16; z = 3 + r() * 9; rot = Math.PI + (r() - 0.5) * 0.3;
+      // audience keeps a centre aisle clear: the low and push_in cameras travel down it
+      do { x = (r() - 0.5) * 16; } while (Math.abs(x) < 2.4);
+      z = 3 + r() * 9; rot = Math.PI + (r() - 0.5) * 0.3;
     } else if (env === 'room' || env === 'classroom') {
       const seats: [number, number, number][] = [[-1.2, -0.3, 0], [1.2, -0.3, 0], [-2.1, -1.4, Math.PI / 2], [2.1, -1.4, -Math.PI / 2], [0, -2.6, 0], [-2.8, 0.6, 0.4], [2.8, 0.6, -0.4], [0, 1.2, Math.PI]];
       const s = seats[i % seats.length];
