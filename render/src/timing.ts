@@ -17,7 +17,7 @@ export const estimateTimeline = (script: Script): Timeline => ({
         const duration = (usable * tokens.length) / total;
         const per = duration / tokens.length;
         const words: Word[] = tokens.map((w, i) => ({word: w, start: cursor + i * per, end: cursor + (i + 1) * per - 0.03}));
-        const line = {speaker: l.speaker, text: l.text, start: cursor, duration, words};
+        const line = {speaker: l.speaker, text: l.text, start: cursor, duration, words, lie: l.lie};
         cursor += duration + 0.1;
         return line;
       }),

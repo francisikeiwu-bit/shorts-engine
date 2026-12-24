@@ -5,26 +5,23 @@ import {Captions} from './components/Captions';
 import {Logo, Question, Stamp, Title} from './components/Overlays';
 import {BeatScene, type PingEvent} from './three/Scene';
 import {allWords, estimateTimeline} from './timing';
-import type {Beat, RealityProps, TimedBeat, Track} from './types';
+import type {Beat, BeatEvents, RealityProps, TimedBeat, Track} from './types';
 
-// When lies "ping": on each spoken "Ping", else from the beat's fx (matches engine/sound.py timing).
-const pingsFor = (beat: Beat, tb: TimedBeat): PingEvent[] => {
+// Fallback when the props carry no events: same rule as engine/pings.py (a lie pings just after it's said).
+const eventsFor = (beat: Beat, tb: TimedBeat): BeatEvents => {
+  const talk = tb.lines.filter((l) => l.speaker !== 'narrator').map((l) => ({who: l.speaker, start: l.start - tb.start, end: l.start + l.duration - tb.start, text: l.text, lie: l.lie}));
+  const lies = talk.filter((l) => l.lie).map((l) => ({at: l.end + 0.08, who: l.who}));
+  if (lies.length) return {pings: lies, talk};
   const fx = beat.shot.fx ?? [];
-  const words = tb.lines.flatMap((l) => l.words ?? []);
   const dur = tb.end - tb.start;
-  const spoken = words.filter((w) => /^ping/i.test(w.word)).map((w) => ({who: 'hero' as const, at: w.start - tb.start}));
-  if (spoken.length) return spoken;
-  const out: PingEvent[] = [];
-  if (fx.includes('ping')) out.push({who: 'hero', at: dur * 0.55});
-  if (fx.includes('ping_many')) {
-    const ends = words.filter((w) => /[.?!]$/.test(w.word)).map((w) => w.end - tb.start);
-    (ends.length >= 2 ? ends : [0.25, 0.55, 0.7, 0.85].map((k) => k * dur)).forEach((at) => out.push({who: 'hero', at}));
-  }
-  if (fx.includes('ping_few')) [0.3, 0.5, 0.72].forEach((k, i) => out.push({who: i * 7 + 2, at: k * dur}));
-  return out;
+  const pings: BeatEvents['pings'] = [];
+  if (fx.includes('ping')) pings.push({at: dur * 0.55, who: 'hero'});
+  if (fx.includes('ping_many')) [0.25, 0.45, 0.7, 0.85].forEach((k) => pings.push({at: dur * k, who: 'hero'}));
+  if (fx.includes('ping_few')) [0.3, 0.5, 0.72].forEach((k, i) => pings.push({at: dur * k, who: `crowd${i * 7 + 2}`}));
+  return {pings, talk};
 };
 
-const BeatView: React.FC<{beat: Beat; tb: TimedBeat; track: Track; index: number; frames: number; firstStamp: boolean}> = ({beat, tb, track, index, frames, firstStamp}) => {
+const BeatView: React.FC<{beat: Beat; tb: TimedBeat; track: Track; index: number; frames: number; firstStamp: boolean; events: BeatEvents; castSeed: number}> = ({beat, tb, track, index, frames, firstStamp, events, castSeed}) => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const t = frame / fps;
@@ -34,7 +31,7 @@ const BeatView: React.FC<{beat: Beat; tb: TimedBeat; track: Track; index: number
   return (
     <AbsoluteFill style={{opacity: fade}}>
       <ThreeCanvas width={width} height={height} shadows camera={{fov: 50, near: 0.1, far: 600, position: [0, 3, 10]}} gl={{antialias: true}}>
-        <BeatScene shot={beat.shot} track={track} t={t + index * 0.37} p={p} frame={frame} seed={index * 13 + 5} pings={pingsFor(beat, tb).map((e) => ({...e, at: e.at + index * 0.37}))} />
+        <BeatScene shot={beat.shot} track={track} t={t + index * 0.37} local={t} p={p} frame={frame} seed={index * 13 + 5} events={events} castSeed={castSeed} />
       </ThreeCanvas>
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.3) 100%)'}} />
       {ov?.kind === 'title' && <Title text={ov.text} />}
@@ -45,7 +42,7 @@ const BeatView: React.FC<{beat: Beat; tb: TimedBeat; track: Track; index: number
   );
 };
 
-export const Reality: React.FC<RealityProps> = ({script, timeline, audioSrc, track}) => {
+export const Reality: React.FC<RealityProps> = ({script, timeline, audioSrc, track, events}) => {
   const {fps} = useVideoConfig();
   const tl = timeline ?? estimateTimeline(script as never);
   const words = allWords(tl, 'narrator');
@@ -60,7 +57,7 @@ export const Reality: React.FC<RealityProps> = ({script, timeline, audioSrc, tra
         const firstStamp = !!beat.stamp && script.beats[i - 1]?.stamp !== beat.stamp;
         return (
           <Sequence key={i} from={from} durationInFrames={frames}>
-            <BeatView beat={beat} tb={b} track={track} index={i} frames={frames} firstStamp={firstStamp} />
+            <BeatView beat={beat} tb={b} track={track} index={i} frames={frames} firstStamp={firstStamp} events={events?.[i] ?? eventsFor(beat, b)} castSeed={[...script.id].reduce((a, c) => a + c.charCodeAt(0), 0)} />
           </Sequence>
         );
       })}

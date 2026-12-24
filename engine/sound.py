@@ -13,6 +13,8 @@ from pathlib import Path
 
 import numpy as np
 
+from engine.pings import ping_times
+
 SR = 24000
 NOTE = {n: i for i, n in enumerate(["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"])}
 
@@ -196,15 +198,9 @@ def mix(short_dir: Path, soundtrack: str | None = None) -> Path:
 
     rng = np.random.default_rng(3)
     for b, sb in zip(timeline["beats"], script["beats"]):
-        # A spoken "Ping." gets the ping right on the word; a beat with a ping effect gets one mid-beat.
-        spoken = [w for line in b["lines"] for w in line.get("words", []) if w["word"].lower().strip(".,!?").startswith("ping")]
-        fx = (sb.get("shot") or {}).get("fx", [])
-        times = [w["start"] for w in spoken] or ([b["start"] + (b["end"] - b["start"]) * 0.55] if any(f.startswith("ping") for f in fx) else [])
-        if "ping_many" in fx and not spoken:
-            times += [b["start"] + (b["end"] - b["start"]) * k for k in (0.25, 0.7, 0.85)]
-        for tt in times:
+        for ev in ping_times(sb, b):  # same rule as the picture (engine/pings.py)
             s = sfx("ping", rng) * 0.7
-            a = int(tt * SR)
+            a = int(ev["at"] * SR)
             out[a:a + len(s)] += s[: max(0, n - a)]
         if (sb.get("shot") or {}).get("overlay", {}).get("kind") == "stamp":
             s = sfx("thud", rng) * 0.25

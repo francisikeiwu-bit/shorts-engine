@@ -22,10 +22,22 @@ export const Sky: React.FC<{time: TimeOfDay}> = ({time}) => {
   return <mesh material={mat}><sphereGeometry args={[300, 32, 16]} /></mesh>;
 };
 
-export const Lights: React.FC<{time: TimeOfDay; track: Track; sunLift?: number}> = ({time, track, sunLift = 0}) => {
+export const Lights: React.FC<{time: TimeOfDay; track: Track; sunLift?: number; interior?: boolean}> = ({time, track, sunLift = 0, interior = false}) => {
   const L = LIGHT[time];
   const st = TRACKS[track];
   const [x, y, z] = L.sunPos;
+  if (interior) {
+    // indoors: warm room light from above and a soft fill from the window; no sun shadows through the ceiling
+    return (
+      <>
+        <hemisphereLight args={['#fff4e0', '#8a6a4a', 1.5]} />
+        <ambientLight intensity={0.55} />
+        <pointLight position={[0, 2.7, 0.2]} intensity={14} distance={12} decay={1.6} color="#ffd8a0" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-bias={-0.002} />
+        <directionalLight position={[2, 4, -6]} intensity={1.4} color={L.sun} />
+        <directionalLight position={[-3, 3, 6]} intensity={0.9} color="#ffffff" />
+      </>
+    );
+  }
   return (
     <>
       <hemisphereLight args={[L.skyTop, L.hemiGround, L.ambient * (st.physical ? 1.2 : 1)]} />
@@ -205,7 +217,7 @@ export const Environment: React.FC<{env: Env; time: TimeOfDay; track: Track; t: 
 };
 
 // ---------- camera ----------
-export const CameraRig: React.FC<{move: CameraMove; p: number; frame: number; target?: [number, number, number]}> = ({move, p, frame, target = [0, 1.7, 0]}) => {
+export const CameraRig: React.FC<{move: CameraMove; p: number; frame: number; target?: [number, number, number]; interior?: boolean}> = ({move, p, frame, target = [0, 1.7, 0], interior = false}) => {
   const {camera} = useThree();
   useLayoutEffect(() => {
     const e = p * p * (3 - 2 * p); // ease in-out
@@ -222,9 +234,13 @@ export const CameraRig: React.FC<{move: CameraMove; p: number; frame: number; ta
       case 'close': pos = [tx + 0.4, ty + 0.5, tz + 4.6 - e * 0.8]; look = [tx, ty + 0.35, tz]; break;
       default: pos = [tx, ty + 2, tz + 11];
     }
+    if (interior) {
+      // stay inside the room's open front and under the wall tops
+      pos = [Math.max(-3.2, Math.min(3.2, pos[0])), Math.max(1.2, Math.min(2.3, pos[1])), Math.min(tz + 5.0, Math.max(tz + 3.2, pos[2]))];
+    }
     camera.position.set(pos[0], pos[1] + Math.sin(frame / 40) * 0.03, pos[2]);
     camera.lookAt(look[0], look[1], look[2]);
     camera.updateProjectionMatrix();
-  }, [camera, move, p, frame, target]);
+  }, [camera, move, p, frame, target, interior]);
   return null;
 };

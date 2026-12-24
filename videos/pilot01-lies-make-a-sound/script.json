@@ -29,7 +29,7 @@
           "behaviour": "walk"
         },
         "hero": {
-          "action": "talk",
+          "action": "idle",
           "ping": true
         },
         "fx": [
@@ -58,7 +58,7 @@
           "behaviour": "walk"
         },
         "hero": {
-          "action": "talk",
+          "action": "idle",
           "ping": true
         },
         "fx": [
@@ -91,10 +91,10 @@
     {
       "t": [
         8.25,
-        11.75
+        12.75
       ],
       "section": "premise",
-      "vo": "Truth sounds like nothing. A lie sounds like... this.",
+      "vo": "Truth sounds like nothing. A lie sounds like...",
       "shot": {
         "env": "promenade",
         "time": "golden",
@@ -104,22 +104,29 @@
           "behaviour": "idle"
         },
         "hero": {
-          "action": "talk",
+          "action": "idle",
           "ping": true
         },
         "fx": [
           "ping"
         ],
         "notes": "Two people face to face; silence, then a ping."
-      }
+      },
+      "say": [
+        {
+          "who": "friend",
+          "text": "Love the shirt.",
+          "lie": true
+        }
+      ]
     },
     {
       "t": [
-        11.75,
-        14.25
+        12.75,
+        15.5
       ],
       "section": "timeline",
-      "vo": "Day one. I love the haircut.",
+      "vo": "Day one.",
       "shot": {
         "env": "promenade",
         "time": "golden",
@@ -129,7 +136,7 @@
           "behaviour": "freeze"
         },
         "hero": {
-          "action": "talk",
+          "action": "idle",
           "ping": true
         },
         "fx": [
@@ -138,18 +145,29 @@
         "overlay": {
           "kind": "stamp",
           "text": "DAY 1"
-        }
+        },
+        "cast": [
+          "friend"
+        ],
+        "notes": "Hero compliments a friend's new haircut; ping."
       },
       "stamp": "DAY 1",
-      "tier": "micro"
+      "tier": "micro",
+      "say": [
+        {
+          "who": "hero",
+          "text": "I love the haircut.",
+          "lie": true
+        }
+      ]
     },
     {
       "t": [
-        14.25,
-        16.75
+        15.5,
+        17.5
       ],
       "section": "timeline",
-      "vo": "Ping. I'm five minutes away. Ping.",
+      "vo": "",
       "shot": {
         "env": "promenade",
         "time": "golden",
@@ -159,20 +177,28 @@
           "behaviour": "freeze"
         },
         "hero": {
-          "action": "talk",
+          "action": "phone",
           "ping": true
         },
         "fx": [
           "ping"
-        ]
+        ],
+        "notes": "Hero on the phone, still in bed-hair, clearly not five minutes away."
       },
       "stamp": "DAY 1",
-      "tier": "micro"
+      "tier": "micro",
+      "say": [
+        {
+          "who": "hero",
+          "text": "I'm five minutes away!",
+          "lie": true
+        }
+      ]
     },
     {
       "t": [
-        16.75,
-        19.5
+        17.5,
+        20.25
       ],
       "section": "timeline",
       "vo": "By lunch, people pause before every sentence.",
@@ -193,13 +219,13 @@
     },
     {
       "t": [
-        19.5,
-        23.25
+        20.25,
+        24.75
       ],
       "section": "timeline",
-      "vo": "Week one. Job interviews last ninety seconds. Poker is over.",
+      "vo": "Week one. Job interviews last ninety seconds.",
       "shot": {
-        "env": "room",
+        "env": "office",
         "time": "day",
         "camera": "push_in",
         "crowd": {
@@ -220,12 +246,19 @@
         "notes": "Interview table; candidate pings, interviewer closes folder."
       },
       "stamp": "WEEK 1",
-      "tier": "niche"
+      "tier": "niche",
+      "say": [
+        {
+          "who": "candidate",
+          "text": "My weakness? I'm a perfectionist.",
+          "lie": true
+        }
+      ]
     },
     {
       "t": [
-        23.25,
-        25.75
+        24.75,
+        27.25
       ],
       "section": "timeline",
       "vo": "Month one. Politicians stop taking questions.",
@@ -251,8 +284,8 @@
     },
     {
       "t": [
-        25.75,
-        28.75
+        27.25,
+        30.25
       ],
       "section": "timeline",
       "vo": "Silence becomes the most suspicious sound on Earth.",
@@ -274,8 +307,8 @@
     },
     {
       "t": [
-        28.75,
-        31.75
+        30.25,
+        33.25
       ],
       "section": "timeline",
       "vo": "Year one. Strange twist: most people barely ping.",
@@ -301,8 +334,8 @@
     },
     {
       "t": [
-        31.75,
-        36.0
+        33.25,
+        37.5
       ],
       "section": "timeline",
       "vo": "Researchers always suspected a few people tell most of the lies.",
@@ -315,7 +348,7 @@
           "behaviour": "apart"
         },
         "hero": {
-          "action": "talk",
+          "action": "idle",
           "ping": true
         },
         "fx": [
@@ -328,8 +361,8 @@
     },
     {
       "t": [
-        36.0,
-        39.0
+        37.5,
+        40.5
       ],
       "section": "timeline",
       "vo": "Now the whole street can hear exactly who.",
@@ -342,7 +375,7 @@
           "behaviour": "apart"
         },
         "hero": {
-          "action": "talk",
+          "action": "idle",
           "ping": true
         },
         "fx": [
@@ -355,13 +388,13 @@
     },
     {
       "t": [
-        39.0,
-        42.5
+        40.5,
+        44.0
       ],
       "section": "twist",
       "vo": "But the pings that hurt aren't the big lies.",
       "shot": {
-        "env": "room",
+        "env": "dining",
         "time": "night",
         "camera": "push_in",
         "crowd": {
@@ -373,13 +406,13 @@
     },
     {
       "t": [
-        42.5,
-        44.25
+        44.0,
+        45.75
       ],
       "section": "twist",
       "vo": "They're the tiny ones.",
       "shot": {
-        "env": "room",
+        "env": "dining",
         "time": "night",
         "camera": "orbit",
         "crowd": {
@@ -391,13 +424,13 @@
     },
     {
       "t": [
-        44.25,
-        48.0
+        45.75,
+        50.25
       ],
       "section": "twist",
-      "vo": "You look great. I'm fine. Of course I remember you.",
+      "vo": "",
       "shot": {
-        "env": "room",
+        "env": "dining",
         "time": "night",
         "camera": "close",
         "crowd": {
@@ -405,19 +438,36 @@
           "behaviour": "freeze"
         },
         "hero": {
-          "action": "talk",
+          "action": "idle",
           "ping": true
         },
         "fx": [
           "ping_many"
         ],
         "notes": "Three quick pings around the table; smiles drop."
-      }
+      },
+      "say": [
+        {
+          "who": "aunt",
+          "text": "You look great!",
+          "lie": true
+        },
+        {
+          "who": "dad",
+          "text": "I'm fine.",
+          "lie": true
+        },
+        {
+          "who": "cousin",
+          "text": "Of course I remember you.",
+          "lie": true
+        }
+      ]
     },
     {
       "t": [
-        48.0,
-        50.5
+        50.25,
+        52.75
       ],
       "section": "twist",
       "vo": "Kindness was running on little lies.",
@@ -434,8 +484,8 @@
     },
     {
       "t": [
-        50.5,
-        53.5
+        52.75,
+        55.75
       ],
       "section": "twist",
       "vo": "Now every compliment sounds like a threat. Lovely.",
@@ -452,8 +502,8 @@
     },
     {
       "t": [
-        53.5,
-        57.25
+        55.75,
+        59.5
       ],
       "section": "twist",
       "vo": "Generations later, kids learn one skill before they can read.",
@@ -476,8 +526,8 @@
     },
     {
       "t": [
-        57.25,
-        58.75
+        59.5,
+        61.0
       ],
       "section": "twist",
       "vo": "Saying nothing.",
@@ -496,8 +546,8 @@
     },
     {
       "t": [
-        58.75,
-        63.0
+        61.0,
+        65.25
       ],
       "section": "ending",
       "vo": "The world finally runs on the truth. And nobody trusts anybody.",
@@ -514,8 +564,8 @@
     },
     {
       "t": [
-        63.0,
-        67.5
+        65.25,
+        69.75
       ],
       "section": "ending",
       "vo": "The safest thing to say now is nothing. And silence never pings.",
@@ -531,8 +581,8 @@
     },
     {
       "t": [
-        67.5,
-        69.0
+        69.75,
+        71.25
       ],
       "section": "ending",
       "vo": "Reality... rewritten.",
@@ -549,6 +599,36 @@
           "text": "REALITY, REWRITTEN"
         }
       }
+    }
+  ],
+  "cast": [
+    {
+      "id": "narrator",
+      "voice": "narrator"
+    },
+    {
+      "id": "hero",
+      "voice": "female_1"
+    },
+    {
+      "id": "friend",
+      "voice": "male_1"
+    },
+    {
+      "id": "candidate",
+      "voice": "male_2"
+    },
+    {
+      "id": "aunt",
+      "voice": "older_f"
+    },
+    {
+      "id": "dad",
+      "voice": "male_2"
+    },
+    {
+      "id": "cousin",
+      "voice": "female_2"
     }
   ]
 }

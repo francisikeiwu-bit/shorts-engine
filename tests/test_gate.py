@@ -75,3 +75,15 @@ def test_retime_keeps_beats_contiguous_and_in_range(s):
         assert b["t"][0] == prev
         assert 1.5 <= b["t"][1] - b["t"][0] <= 4.5
         prev = b["t"][1]
+
+
+
+def test_character_cannot_share_the_narrators_voice(s):
+    s["cast"] = [{"id": "narrator", "voice": "narrator"}, {"id": "hero", "voice": "narrator"}]
+    s["beats"][4]["say"] = [{"who": "hero", "text": "I love the haircut.", "lie": True}]
+    assert any("narrator's voice" in f for f in run(s).failures)
+
+
+def test_character_line_needs_a_cast_entry(s):
+    s["beats"][4]["say"] = [{"who": "stranger", "text": "Hi."}]
+    assert any("no cast entry" in f for f in run(s).failures)

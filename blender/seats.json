@@ -1,0 +1,48 @@
+{
+  "_doc": "Chair positions shared by blender/world.py and render/src/three/Scene.tsx. [x, y, rot] in Blender space (three.js: x, z = -y, rotation.y = rot). rot 0 = the sitter faces the camera; the sitter faces (sin rot, cos rot) in three.js x/z.",
+  "seat_height": 0.36,
+  "office": {
+    "interviewer": [
+      0.0,
+      1.9,
+      0.0
+    ],
+    "candidate": [
+      -1.7,
+      1.2,
+      1.5708
+    ]
+  },
+  "dining": [
+    [
+      -0.8,
+      1.5,
+      0.0
+    ],
+    [
+      0.8,
+      1.5,
+      0.0
+    ],
+    [
+      -1.75,
+      0.6,
+      1.5708
+    ],
+    [
+      1.75,
+      0.6,
+      -1.5708
+    ],
+    [
+      -0.75,
+      -0.35,
+      3.1416
+    ],
+    [
+      0.75,
+      -0.35,
+      3.1416
+    ]
+  ]
+}

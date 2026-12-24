@@ -3,3 +3,4 @@ out/
 public/*/
 !public/bg/
 props/
+!public/models/

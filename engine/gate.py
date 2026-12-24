@@ -8,7 +8,9 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from engine.bible import Bible
+import yaml
+
+from engine.bible import BIBLE_DIR, Bible
 
 
 @dataclass
@@ -159,4 +161,20 @@ def check(script: dict, bible: Bible) -> Report:
     for pat in fmt["tidy_ending_patterns"]:
         if re.search(pat, ending, re.I):
             r.fail(f"Tidy/moralising ending (/{pat}/); end on a paradox, contradiction or question")
+
+    # The narrator is an off-screen voice, never a character: no on-screen character may share its voice,
+    # and every character line needs a cast entry.
+    casting = yaml.safe_load((BIBLE_DIR / "casting.yaml").read_text(encoding="utf-8"))
+    roles = casting.get("roles", {})
+    narrator_voice = roles.get("narrator", {}).get("voice")
+    cast = {c["id"]: c["voice"] for c in script.get("cast", [])}
+    for c_id, role in cast.items():
+        if c_id != "narrator" and role in roles and roles[role].get("voice") == narrator_voice:
+            r.fail(f"Character '{c_id}' uses the narrator's voice; the narrator must stay distinct from every character")
+    for i, b in enumerate(beats):
+        for line in b.get("say", []):
+            if line.get("who") not in cast:
+                r.fail(f"Beat {i}: '{line.get('who')}' speaks but has no cast entry")
+            if line.get("who") == "narrator":
+                r.fail(f"Beat {i}: the narrator is not an on-screen character; put narration in vo")
     return r

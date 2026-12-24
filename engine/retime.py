@@ -23,7 +23,9 @@ def retime(script: dict, bible: Bible) -> list[str]:
     lo, hi = fmt["beat_seconds"]["min"], fmt["beat_seconds"]["max"]
     t, problems = 0.0, []
     for i, b in enumerate(script["beats"]):
-        need = _words(b["vo"]) / wps + BREATH
+        said = " ".join(x["text"] for x in b.get("say", []))
+        lies = sum(1 for x in b.get("say", []) if x.get("lie"))
+        need = (_words(b["vo"]) + _words(said)) / wps + BREATH + 0.35 * lies
         if need > hi + 0.01:
             problems.append(f"Beat {i} needs {need:.1f}s for its words (max {hi}s): trim or split")
         d = round(min(hi, max(lo, need)) * 4) / 4  # quarter-second grid

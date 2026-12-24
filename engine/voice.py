@@ -93,12 +93,22 @@ def _even_words(text: str, duration: float) -> list[dict]:
 
 
 def normalise(script: dict) -> dict:
-    """REALITY, REWRITTEN scripts carry one narrator line per beat in `vo`; the voicer works on `lines`."""
-    if not script.get("cast"):
-        script["cast"] = [{"id": "narrator", "voice": "narrator"}]
+    """Turns a REALITY, REWRITTEN script into voicer `lines`.
+
+    `vo` is the narrator: an off-screen voice, never a character. `say` holds on-screen characters' lines
+    ({"who": cast id, "text", "lie": bool, "before": bool}); each character has its own voice, distinct from
+    the narrator. Character lines follow the narrator in a beat unless `before` is set.
+    """
+    cast = script.setdefault("cast", [])
+    if not any(c["id"] == "narrator" for c in cast):
+        cast.insert(0, {"id": "narrator", "voice": "narrator"})
     for b in script["beats"]:
-        if "lines" not in b:
-            b["lines"] = [{"speaker": "narrator", "text": b["vo"]}] if b.get("vo", "").strip() else []
+        if "lines" in b:
+            continue
+        narr = [{"speaker": "narrator", "text": b["vo"]}] if b.get("vo", "").strip() else []
+        before = [{"speaker": s["who"], "text": s["text"], "lie": bool(s.get("lie"))} for s in b.get("say", []) if s.get("before")]
+        after = [{"speaker": s["who"], "text": s["text"], "lie": bool(s.get("lie"))} for s in b.get("say", []) if not s.get("before")]
+        b["lines"] = before + narr + after
     return script
 
 
@@ -113,9 +123,13 @@ def build_timeline(script: dict, durations: dict) -> dict:
         cursor, lines = 0.15, []
         for li, line in enumerate(beat["lines"]):
             d = durations[(bi, li)]
-            lines.append({"speaker": line["speaker"], "text": line["text"], "start": round(t + cursor, 3), "duration": round(d, 3),
-                          "file": f"audio/b{bi:02d}_l{li}.wav"})
-            cursor += d + LINE_GAP
+            entry = {"speaker": line["speaker"], "text": line["text"], "start": round(t + cursor, 3), "duration": round(d, 3),
+                     "file": f"audio/b{bi:02d}_l{li}.wav"}
+            if line.get("lie"):
+                entry["lie"] = True
+            lines.append(entry)
+            # a lie gets room for its ping before the next line
+            cursor += d + LINE_GAP + (0.35 if line.get("lie") else 0)
         # Beats follow the voice (fast pacing): as long as the narration plus a breath, never under MIN_BEAT.
         length = max(MIN_BEAT, cursor - LINE_GAP + BEAT_PAD)
         beats_out.append({"index": bi, "start": round(t, 3), "end": round(t + length, 3), "planned": planned,

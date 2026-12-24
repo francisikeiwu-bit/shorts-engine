@@ -1,0 +1,41 @@
+// Detailed 3D sets modelled in Blender (blender/world.py), loaded as GLB.
+import React, {useMemo} from 'react';
+import {useLoader} from '@react-three/fiber';
+import {staticFile} from 'remotion';
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
+import type {Env} from '../types';
+
+export type SetName = 'coast' | 'town' | 'stage' | 'office' | 'dining';
+
+export const setFor = (env: Env): {name: SetName; offset: [number, number, number]} | null => {
+  switch (env) {
+    case 'coast': return {name: 'coast', offset: [0, 0, 0]};
+    case 'promenade': return {name: 'coast', offset: [-21, 0, 0]}; // further along the same seafront
+    case 'town': return {name: 'town', offset: [0, 0, 0]};
+    case 'classroom': return {name: 'town', offset: [-14, 0, 0]};
+    case 'stage': return {name: 'stage', offset: [0, 0, 0]};
+    case 'office': return {name: 'office', offset: [0, 0, 0]};
+    case 'room':
+    case 'dining': return {name: 'dining', offset: [0, 0, 0]};
+    default: return null;
+  }
+};
+
+export const isInterior = (name: SetName | undefined) => name === 'office' || name === 'dining';
+
+export const SetModel: React.FC<{name: SetName; offset: [number, number, number]}> = ({name, offset}) => {
+  const gltf = useLoader(GLTFLoader, staticFile(`models/set-${name}.glb`));
+  const scene = useMemo(() => {
+    const s = gltf.scene.clone(true);
+    s.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) {
+        m.castShadow = true;
+        m.receiveShadow = true;
+      }
+    });
+    return s;
+  }, [gltf]);
+  return <primitive object={scene} position={offset} />;
+};

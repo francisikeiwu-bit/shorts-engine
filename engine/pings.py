@@ -1,0 +1,32 @@
+"""When a lie pings. One rule shared by the sound mix and the Roblox shot plan, so sound and picture agree.
+
+1. A character line marked `"lie": true` pings just after the line ends (the lie is out, then: ping).
+2. Otherwise a spoken "Ping" word pings on the word.
+3. Otherwise the beat's fx decide: ping = mid-beat, ping_many = a run of pings, ping_few = a scattered few.
+"""
+from __future__ import annotations
+
+PING_DELAY = 0.08
+
+
+def ping_times(script_beat: dict, timeline_beat: dict) -> list[dict]:
+    """Returns [{"at": seconds from video start, "who": speaker id or "crowd"}] for one beat."""
+    start, end = timeline_beat["start"], timeline_beat["end"]
+    lines = timeline_beat.get("lines", [])
+    lies = [{"at": round(l["start"] + l["duration"] + PING_DELAY, 3), "who": l["speaker"]} for l in lines if l.get("lie")]
+    if lies:
+        return lies
+    spoken = [{"at": w["start"], "who": "hero"} for l in lines for w in l.get("words", [])
+              if w["word"].lower().strip(".,!?").startswith("ping")]
+    if spoken:
+        return spoken
+    fx = (script_beat.get("shot") or {}).get("fx", [])
+    span = end - start
+    out = []
+    if "ping" in fx:
+        out.append({"at": round(start + span * 0.55, 3), "who": "hero"})
+    if "ping_many" in fx:
+        out += [{"at": round(start + span * k, 3), "who": "hero"} for k in (0.25, 0.45, 0.7, 0.85)]
+    if "ping_few" in fx:
+        out += [{"at": round(start + span * k, 3), "who": "crowd"} for k in (0.3, 0.5, 0.72)]
+    return out
