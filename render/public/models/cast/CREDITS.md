@@ -205,27 +205,3 @@ Used under their licences; credit these creators in each video's description.
     
     If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
     This work is based on "Roblox Avatar" (https://sketchfab.com/3d-models/roblox-avatar-d0b1e3d042044806abdebe028b007377) by Roblox Avatar (https://sketchfab.com/abiyoi2204) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
-## character d6657779b57e410b9ad3e382cdbc3370
-    Model Information:
-    * title:	roblox bacon hair girl
-    * source:	https://sketchfab.com/3d-models/roblox-bacon-hair-girl-d6657779b57e410b9ad3e382cdbc3370
-    * author:	Lewix (https://sketchfab.com/Lewix)
-    
-    Model License:
-    * license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
-    * requirements:	Author must be credited. Commercial use is allowed.
-    
-    If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
-    This work is based on "roblox bacon hair girl" (https://sketchfab.com/3d-models/roblox-bacon-hair-girl-d6657779b57e410b9ad3e382cdbc3370) by Lewix (https://sketchfab.com/Lewix) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
-## character dc34524953874f26af19a48f45ef44b6
-    Model Information:
-    * title:	Yunniethememe's Roblox Model
-    * source:	https://sketchfab.com/3d-models/yunniethememes-roblox-model-dc34524953874f26af19a48f45ef44b6
-    * author:	yunniethememe (https://sketchfab.com/yunniethememe)
-    
-    Model License:
-    * license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
-    * requirements:	Author must be credited. Commercial use is allowed.
-    
-    If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
-    This work is based on "Yunniethememe's Roblox Model" (https://sketchfab.com/3d-models/yunniethememes-roblox-model-dc34524953874f26af19a48f45ef44b6) by yunniethememe (https://sketchfab.com/yunniethememe) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
