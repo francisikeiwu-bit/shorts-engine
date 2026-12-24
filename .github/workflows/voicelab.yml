@@ -1,0 +1,48 @@
+name: voicelab
+# Compares free narrator engines on the same line: Kokoro (current) vs Chatterbox cloned from it.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  kokoro:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng
+      - run: pip install "torch==2.5.1" --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt -r requirements-voice.txt && python -m spacy download en_core_web_sm
+      - name: Narrator line in Kokoro
+        run: |
+          python - <<'PY'
+          import yaml, soundfile as sf
+          from engine.voice import Voicer, _casting
+          c = _casting(); v = Voicer(c); v.speed = c.get("speed", 1.0)
+          role = c["roles"]["narrator"]
+          audio, _ = v.say(c["narrator_text"], role["voice"], role["lang"])
+          sf.write("kokoro-narrator.wav", audio, v.rate)
+          PY
+      - uses: actions/upload-artifact@v4
+        with: {name: kokoro-ref, path: kokoro-narrator.wav, retention-days: 3}
+  chatterbox:
+    needs: kokoro
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - uses: actions/download-artifact@v4
+        with: {name: kokoro-ref, path: ref}
+      - run: pip install chatterbox-tts pyyaml
+      - run: python -m engine.chatter sample ref/kokoro-narrator.wav out
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          cp ref/kokoro-narrator.wav out/kokoro-current.wav
+          for f in out/*.wav; do ffmpeg -loglevel error -y -i "$f" -b:a 160k "out/voicelab-$(basename "${f%.wav}").mp3"; done
+          gh release upload previews out/voicelab-*.mp3 --clobber
