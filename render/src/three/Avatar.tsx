@@ -219,11 +219,17 @@ const applyPose = (rig: Rig, p: Pose, sitHeight: number) => {
 
 // One character model for every look (Francis, 2026-12-24: copy the block-game story-animation style).
 const URL: Record<Track, string> = {A: 'models/avatar-classic.glb', B: 'models/avatar-classic.glb', C: 'models/avatar-classic.glb'};
+// Detailed downloaded characters (Sketchfab, CC BY; credits in models/cast/CREDITS.md), rigged by
+// blender/rig_sketchfab.py. Each person in a video gets one by seed; they keep their own clothes and faces.
+export const CAST_VERSION = 9; // bump when the models change (the browser caches them)
+export const CAST = ['models/cast/c1.glb', 'models/cast/c2.glb', 'models/cast/c3.glb', 'models/cast/c4.glb', 'models/cast/c5.glb', 'models/cast/c6.glb'];
 
 export const Avatar: React.FC<{
   track: Track; seed: number; action: Action; t: number; talking?: number; expression?: Expression; scale?: number; sitDrop?: number;
 }> = ({track, seed, action, t, talking = 0, expression = 'smile', scale = 1, sitDrop = 0.3}) => {
-  const gltf = useLoader(GLTFLoader, staticFile(URL[track]));
+  void URL[track];
+  const all = useLoader(GLTFLoader, CAST.map((u) => `${staticFile(u)}?v=${CAST_VERSION}`));
+  const gltf = all[Math.abs(Math.floor(seed)) % all.length];
   const list = useLoader(TextureLoader, TEX_URLS.map((u) => staticFile(u)));
   const tex = useMemo(() => {
     const out: Record<string, THREE.Texture> = {};

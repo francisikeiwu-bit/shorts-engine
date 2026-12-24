@@ -34,7 +34,7 @@ export const PoseSheet: React.FC<{track: Track; yaw: number; only?: Action; port
         {portrait
           ? EXPR.map((e, i) => (
               <group key={e} position={[(i - 3.5) * 1.45, 0, 0]}>
-                <Avatar track={track} seed={i * 17 + 3} action="idle" t={0} expression={e} sitDrop={0.16} />
+                <Avatar track={track} seed={i} action="idle" t={0} expression={e} sitDrop={0.16} />
               </group>
             ))
           : (only ? [only] : ACTIONS).map((a, i) => (

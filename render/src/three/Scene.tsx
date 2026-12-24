@@ -26,7 +26,7 @@ const crowdLayout = (set: SetName | undefined, env: Env, count: number, behaviou
     } else if (kids) {
       x = ((i % 5) - 2) * 1.5; z = -2 - Math.floor(i / 5) * 1.6; rot = 0;
     } else {
-      const zMin = set === 'coast' ? -7 : -7, zMax = 5;
+      const zMin = set === 'street' ? -5.2 : -7, zMax = set === 'street' ? 3.4 : 5; // street: stay on the pavement, clear of the shopfronts
       do {
         x = (r() - 0.5) * 22; z = zMin + r() * (zMax - zMin);
       } while ((Math.abs(x) < 2.2 && z > -3.5) || (Math.abs(x) < 5 && z > 1.2)); // keep the hero and the camera's path clear

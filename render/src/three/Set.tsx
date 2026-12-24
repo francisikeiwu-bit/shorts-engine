@@ -6,14 +6,15 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type {Env} from '../types';
 
-export type SetName = 'coast' | 'town' | 'stage' | 'office' | 'dining';
+export type SetName = 'street' | 'coast' | 'town' | 'stage' | 'office' | 'dining';
 
 export const setFor = (env: Env): {name: SetName; offset: [number, number, number]} | null => {
   switch (env) {
-    case 'coast': return {name: 'coast', offset: [0, 0, 0]};
-    case 'promenade': return {name: 'coast', offset: [-21, 0, 0]}; // further along the same seafront
-    case 'town': return {name: 'town', offset: [0, 0, 0]};
-    case 'classroom': return {name: 'town', offset: [-14, 0, 0]};
+    // every outdoor scene plays on the detailed city street (blender/street.py), at different spots along it
+    case 'coast': return {name: 'street', offset: [0, 0, 0]};
+    case 'promenade': return {name: 'street', offset: [-14, 0, 0]};
+    case 'town': return {name: 'street', offset: [12, 0, 0]};
+    case 'classroom': return {name: 'street', offset: [-26, 0, 0]};
     case 'stage': return {name: 'stage', offset: [0, 0, 0]};
     case 'office': return {name: 'office', offset: [0, 0, 0]};
     case 'room':
