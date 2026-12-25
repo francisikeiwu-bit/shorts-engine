@@ -19,31 +19,38 @@
     },
     {
       "id": "hero",
-      "voice": "male_1"
+      "voice": "male_1",
+      "model": 6
     },
     {
-      "id": "gran",
-      "voice": "older_f"
+      "id": "mum",
+      "voice": "older_f",
+      "model": 5
     },
     {
       "id": "dad",
-      "voice": "male_2"
+      "voice": "male_2",
+      "model": 1
     },
     {
       "id": "cousin",
-      "voice": "female_1"
+      "voice": "female_1",
+      "model": 8
     },
     {
       "id": "interviewer",
-      "voice": "female_2"
+      "voice": "female_2",
+      "model": 3
     },
     {
       "id": "leader",
-      "voice": "leader_1"
+      "voice": "leader_1",
+      "model": 9
     },
     {
       "id": "rival",
-      "voice": "male_2"
+      "voice": "male_2",
+      "model": 7
     }
   ],
   "beats": [
@@ -69,11 +76,11 @@
         "fx": [
           "ping"
         ],
-        "notes": "Open on Sam mid-chew, forcing it down; Gran leaning in. PING. Everyone freezes and stares at Sam."
+        "notes": "Open on Sam mid-chew, forcing it down; Mum leaning in. PING. Everyone freezes and stares at Sam."
       },
       "say": [
         {
-          "who": "gran",
+          "who": "mum",
           "text": "Like it?"
         },
         {
@@ -101,7 +108,7 @@
           "dad",
           "cousin"
         ],
-        "notes": "Slow push in on Sam's frozen grin; Gran's smile drops."
+        "notes": "Slow push in on Sam's frozen grin; Mum's smile drops."
       }
     },
     {
@@ -259,10 +266,20 @@
           "count": 50,
           "behaviour": "idle"
         },
+        "hero": {
+          "action": "sit"
+        },
         "cast": [
           "leader",
           "rival"
         ],
+        "focus": "leader",
+        "faces": {
+          "crowd": "neutral",
+          "hero": "neutral",
+          "leader": "neutral",
+          "rival": "neutral"
+        },
         "overlay": {
           "kind": "stamp",
           "text": "MONTH 1"
@@ -288,12 +305,20 @@
           "behaviour": "idle"
         },
         "hero": {
-          "action": "idle"
+          "action": "sit"
         },
         "cast": [
           "leader",
           "rival"
         ],
+        "focus": "hero",
+        "faces": {
+          "hero": "worried",
+          "crowd": "worried"
+        },
+        "acts": {
+          "leader": "talk"
+        },
         "notes": "The leader steps up to the microphone; the rival stares; Sam watches from the front row."
       },
       "stamp": "MONTH 1",
@@ -314,10 +339,23 @@
           "count": 55,
           "behaviour": "cheer"
         },
+        "hero": {
+          "action": "cheer"
+        },
         "cast": [
           "leader",
           "rival"
         ],
+        "focus": "leader",
+        "faces": {
+          "leader": "smile",
+          "rival": "shock",
+          "crowd": "happy",
+          "hero": "happy"
+        },
+        "acts": {
+          "leader": "point"
+        },
         "notes": "Big promise, half a beat of dead air where the ping should be, then the audience erupts."
       },
       "stamp": "MONTH 1",
@@ -351,6 +389,18 @@
         "cast": [
           "leader"
         ],
+        "focus": "hero",
+        "faces": {
+          "hero": "happy",
+          "crowd": "happy",
+          "leader": "happy"
+        },
+        "acts": {
+          "leader": "wave"
+        },
+        "fx": [
+          "confetti"
+        ],
         "overlay": {
           "kind": "stamp",
           "text": "YEAR 1"
@@ -375,8 +425,22 @@
           "count": 60,
           "behaviour": "cheer"
         },
+        "hero": {
+          "action": "cheer"
+        },
         "cast": [
           "leader"
+        ],
+        "focus": "leader",
+        "faces": {
+          "leader": "happy",
+          "crowd": "happy"
+        },
+        "acts": {
+          "leader": "point"
+        },
+        "fx": [
+          "confetti"
         ],
         "notes": "The leader, beaming: an impossible promise. Silence where the ping should be. Cheers."
       },
@@ -405,9 +469,17 @@
           "count": 60,
           "behaviour": "idle"
         },
+        "hero": {
+          "action": "sit"
+        },
         "cast": [
           "leader"
         ],
+        "focus": "leader",
+        "faces": {
+          "leader": "smile",
+          "crowd": "smile"
+        },
         "notes": "Slow push in on the leader's untroubled smile."
       },
       "stamp": "YEAR 1",
@@ -428,9 +500,20 @@
           "count": 60,
           "behaviour": "silent"
         },
+        "hero": {
+          "action": "sit"
+        },
         "cast": [
           "leader"
         ],
+        "focus": "leader",
+        "faces": {
+          "leader": "happy",
+          "crowd": "neutral"
+        },
+        "acts": {
+          "leader": "look_camera"
+        },
         "notes": "Hold on the leader looking straight down the lens."
       },
       "stamp": "YEAR 1",
@@ -454,13 +537,13 @@
           "dad",
           "cousin"
         ],
-        "notes": "Same dinner, a year on. Same question, same answer. Dead air exactly where the ping landed. Gran smiles."
+        "notes": "Same dinner, a year on. Same question, same answer. Dead air exactly where the ping landed. Mum smiles."
       },
       "stamp": "YEAR 1",
       "tier": "micro",
       "say": [
         {
-          "who": "gran",
+          "who": "mum",
           "text": "Like it?"
         },
         {

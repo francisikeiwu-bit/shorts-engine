@@ -30,12 +30,21 @@ You are writing one 45-75 second vertical video for REALITY, REWRITTEN ("What if
   no invented studies, quotes or statistics. Speculation should sound like speculation.
 
 ## Shot spec per beat (`shot`), using the 3D kit's vocabulary
-env: coast | promenade | town | room | stage | void   time: golden | day | dawn | dusk | night
-camera: wide | push_in | pull_out | orbit | low | top_down | close
+env: town | coast | promenade | classroom (outdoor street set) | dining (family dinner table) | office (interview
+     desk with a city window) | stage (debate hall: podiums, LED wall, 300-seat audience, balcony) | void
+time: golden | day | dawn | dusk | night      camera: wide | push_in | pull_out | orbit | low | top_down | close
 crowd: {count, behaviour: idle | walk | dance | freeze | turn | scatter | cheer | silent | apart}
-hero: {action: idle | walk | talk | point | cover_mouth | shrug | look_camera | sit | read, ping}
-fx: ping | ping_many | ping_few | memory_glow | sun_rise      overlay: {kind: title | stamp | question | logo, text}
-Golden-hour coasts and crowd-vs-one scale shots are the signature look.
+hero: {action, ping}  actions: idle | walk | talk | point | cover_mouth | shrug | look_camera | sit | read | phone |
+     wave | cheer | arms_crossed | facepalm
+cast: [ids] extra named characters on screen; acts: {id: action}; focus: id the camera frames (default the hero)
+faces: {id or "crowd": neutral | smile | happy | shock | worried | smug | angry | crying} (a ping still shocks)
+fx: ping | ping_many | ping_few | memory_glow | sun_rise | confetti
+     (pings come from the hero when the shot has one, otherwise from people in the crowd; a crowd ping_many is a
+     burst in the first half of the beat, so the line after it lands in silence)
+overlay: {kind: title | stamp | question | logo, text}
+say: [{who, text, lie?, before?}] on-screen lines with speech bubbles, each in the character's own voice; a line
+     with lie: true pings right after it. Cast members carry a model number (bible/visual3d.yaml cast sheet).
+Keep each character in one place: dinner seats, office desk, podiums and the front-row seat are fixed.
 
 ## Output
 Write `videos/<id>/script.json` with: id, concept, series, pillar, titles (3), cover_text (<=4 words),

@@ -3,6 +3,8 @@
 1. A character line marked `"lie": true` pings just after the line ends (the lie is out, then: ping).
 2. Otherwise a spoken "Ping" word pings on the word.
 3. Otherwise the beat's fx decide: ping = mid-beat, ping_many = a run of pings, ping_few = a scattered few.
+   They come from the hero when the shot has one; otherwise from people in the crowd ("crowd"), and a crowd
+   ping_many is a burst in the first half of the beat, so the narration after it lands in silence.
 """
 from __future__ import annotations
 
@@ -20,13 +22,16 @@ def ping_times(script_beat: dict, timeline_beat: dict) -> list[dict]:
               if w["word"].lower().strip(".,!?").startswith("ping")]
     if spoken:
         return spoken
-    fx = (script_beat.get("shot") or {}).get("fx", [])
+    shot = script_beat.get("shot") or {}
+    fx = shot.get("fx", [])
+    who = "hero" if shot.get("hero") else "crowd"
     span = end - start
     out = []
     if "ping" in fx:
-        out.append({"at": round(start + span * 0.55, 3), "who": "hero"})
+        out.append({"at": round(start + span * 0.55, 3), "who": who})
     if "ping_many" in fx:
-        out += [{"at": round(start + span * k, 3), "who": "hero"} for k in (0.25, 0.45, 0.7, 0.85)]
+        run = (0.25, 0.45, 0.7, 0.85) if who == "hero" else (0.05, 0.13, 0.2, 0.28, 0.36, 0.45)
+        out += [{"at": round(start + span * k, 3), "who": who} for k in run]
     if "ping_few" in fx:
         out += [{"at": round(start + span * k, 3), "who": "crowd"} for k in (0.3, 0.5, 0.72)]
     return out

@@ -221,15 +221,18 @@ const applyPose = (rig: Rig, p: Pose, sitHeight: number) => {
 const URL: Record<Track, string> = {A: 'models/avatar-classic.glb', B: 'models/avatar-classic.glb', C: 'models/avatar-classic.glb'};
 // Detailed downloaded characters (Sketchfab, CC BY; credits in models/cast/CREDITS.md), rigged by
 // blender/rig_sketchfab.py. Each person in a video gets one by seed; they keep their own clothes and faces.
-export const CAST_VERSION = 12; // bump when the models change (the browser caches them)
+export const CAST_VERSION = 22; // bump when the models change (the browser caches them)
 export const CAST = Array.from({length: 12}, (_, i) => `models/cast/c${i + 1}.glb`);
+// Models that may appear on screen: c10 ("ROBLOX" on the jacket) and c12 (an "MB" shirt print) carry brand text, so never.
+export const EXTRA_MODELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11];
 
 export const Avatar: React.FC<{
   track: Track; seed: number; action: Action; t: number; talking?: number; expression?: Expression; scale?: number; sitDrop?: number;
-}> = ({track, seed, action, t, talking = 0, expression = 'smile', scale = 1, sitDrop = 0.3}) => {
+  model?: number; // 1-based cast model (c<model>.glb); default: picked by seed
+}> = ({track, seed, action, t, talking = 0, expression = 'smile', scale = 1, sitDrop = 0.3, model}) => {
   void URL[track];
   const all = useLoader(GLTFLoader, CAST.map((u) => `${staticFile(u)}?v=${CAST_VERSION}`));
-  const gltf = all[Math.abs(Math.floor(seed)) % all.length];
+  const gltf = all[model ? (model - 1) % all.length : Math.abs(Math.floor(seed)) % all.length];
   const list = useLoader(TextureLoader, TEX_URLS.map((u) => staticFile(u)));
   const tex = useMemo(() => {
     const out: Record<string, THREE.Texture> = {};

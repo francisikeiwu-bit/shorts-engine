@@ -205,3 +205,17 @@ Used under their licences; credit these creators in each video's description.
     
     If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
     This work is based on "Roblox Avatar" (https://sketchfab.com/3d-models/roblox-avatar-d0b1e3d042044806abdebe028b007377) by Roblox Avatar (https://sketchfab.com/abiyoi2204) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+# Sets (Sketchfab)
+
+## venue stage for great events (debate hall, blender/stage.py)
+    * source:	https://sketchfab.com/3d-models/venue-stage-for-great-events-d74b3baa5a74430fb3717cfa3d883476
+    * author:	QuarizonStudio (https://sketchfab.com/QuarizonStudio)
+    * license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+    Credit line: This work is based on "venue stage for great events" by QuarizonStudio, licensed under CC-BY-4.0.
+
+## Debate Podium (blender/stage.py)
+    * source:	https://sketchfab.com/3d-models/debate-podium-7f6a04fb0a634814a5eaf1a14be44c7f
+    * author:	alexsatchell (https://sketchfab.com/alexsatchell)
+    * license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+    Credit line: This work is based on "Debate Podium" by alexsatchell, licensed under CC-BY-4.0.

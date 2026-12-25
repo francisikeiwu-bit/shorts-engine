@@ -217,7 +217,12 @@ export const Environment: React.FC<{env: Env; time: TimeOfDay; track: Track; t: 
 };
 
 // ---------- camera ----------
-export const CameraRig: React.FC<{move: CameraMove; p: number; frame: number; target?: [number, number, number]; interior?: boolean; roomHalf?: number}> = ({move, p, frame, target = [0, 1.7, 0], interior = false, roomHalf = 3.2}) => {
+export const CameraRig: React.FC<{
+  move: CameraMove; p: number; frame: number; target?: [number, number, number]; interior?: boolean; roomHalf?: number;
+  reverse?: boolean; // look back along +z (at someone facing away from the usual camera side)
+  bounds?: {yMax: number; zMin: number; zMax: number}; // stay inside an enclosed set
+  profile?: 'venue'; // the debate hall: wide shots sit low in the audience, framing centre stage over their heads
+}> = ({move, p, frame, target = [0, 1.7, 0], interior = false, roomHalf = 3.2, reverse = false, bounds, profile}) => {
   const {camera} = useThree();
   useLayoutEffect(() => {
     const e = p * p * (3 - 2 * p); // ease in-out
@@ -225,15 +230,22 @@ export const CameraRig: React.FC<{move: CameraMove; p: number; frame: number; ta
     let pos: [number, number, number];
     let look: [number, number, number] = [tx, ty, tz];
     switch (move) {
-      case 'wide': pos = [tx + 2.4, 6 - e * 0.8, tz + 13 - e * 1.5]; look = [tx, 1.5, tz - 4]; break;
+      case 'wide':
+        if (profile === 'venue') { pos = [tx * 0.3 + 1.6, 4.4 - e * 0.5, tz + 17 - e * 2]; look = [tx * 0.3, 2.3, tz - 3]; break; }
+        pos = [tx + 2.4, 6 - e * 0.8, tz + 13 - e * 1.5]; look = [tx, 1.5, tz - 4]; break;
       case 'push_in': pos = [tx + 1.0, ty + 1.4 - e * 0.8, tz + 8 - e * 3.4]; look = [tx, ty - 0.2, tz]; break;
       case 'pull_out': pos = [tx + 0.5, ty + 1.5 + e * 8, tz + 9.5 + e * 12]; look = [tx, ty - 0.4 - e * 0.6, tz - 2 * e]; break;
-      case 'orbit': { const a = -0.7 + e * 1.0; pos = [tx + Math.sin(a) * 6.5, ty + 1.8, tz + Math.cos(a) * 6.5]; look = [tx, ty - 0.3, tz]; break; }
+      case 'orbit': { const a = -0.7 + e * 1.0; pos = [tx + Math.sin(a) * 6.5, ty + 1.2, tz + Math.cos(a) * 6.5]; look = [tx, ty - 0.25, tz]; break; }
       case 'low': pos = [tx + 0.6, 0.8, tz + 6 - e * 1.5]; look = [tx, ty + 0.6, tz]; break;
       case 'top_down': pos = [tx, 28 - e * 4, tz + 9 + e]; look = [tx, 0, tz - 2]; break;
       case 'close': pos = [tx + 0.35, ty + 0.5, tz + 3.6 - e * 0.6]; look = [tx, ty + 0.42, tz]; break;
       default: pos = [tx, ty + 2, tz + 11];
     }
+    if (reverse) {
+      pos = [pos[0], pos[1], 2 * tz - pos[2]];
+      look = [look[0], look[1], 2 * tz - look[2]];
+    }
+    if (bounds) pos = [pos[0], Math.min(bounds.yMax, pos[1]), Math.max(bounds.zMin, Math.min(bounds.zMax, pos[2]))];
     if (interior) {
       // stay inside the room's open front and under the wall tops
       pos = [Math.max(-roomHalf, Math.min(roomHalf, pos[0])), Math.max(1.2, Math.min(2.3, pos[1])), Math.min(tz + 5.0, Math.max(tz + 3.2, pos[2]))];
@@ -241,6 +253,6 @@ export const CameraRig: React.FC<{move: CameraMove; p: number; frame: number; ta
     camera.position.set(pos[0], pos[1] + Math.sin(frame / 40) * 0.03, pos[2]);
     camera.lookAt(look[0], look[1], look[2]);
     camera.updateProjectionMatrix();
-  }, [camera, move, p, frame, target, interior, roomHalf]);
+  }, [camera, move, p, frame, target, interior, roomHalf, reverse, bounds, profile]);
   return null;
 };

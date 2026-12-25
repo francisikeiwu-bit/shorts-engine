@@ -1,20 +1,37 @@
 // Crowds, speakers and the hero in a Blender-modelled set, animated with three.js.
+import {useLoader} from '@react-three/fiber';
 import React, {useMemo} from 'react';
+import {staticFile} from 'remotion';
 import * as THREE from 'three';
 import type {BeatEvents, Env, Shot, Track} from '../types';
-import {Avatar, type Action, type Expression} from './Avatar';
+import {Avatar, EXTRA_MODELS, type Action, type Expression} from './Avatar';
 import seats from './seats.json';
 import {isInterior, SetModel, setFor, type SetName} from './Set';
 import {rng} from './style';
+import {Confetti, CrowdFill, HallBack, HERO_SEAT, SEAT_FWD, STAGE_TOP, STAND_FWD, StageBeams, stageSpot, venueCrowd, VenueLights} from './Venue';
 import {CameraRig, Environment, Lights, Sky} from './World';
 
 type Placed = {x: number; y?: number; z: number; rot: number; action: Action; seed: number; scale: number; id?: string};
+
+// The city through the interview office's window (blender/window_art.py), laid over the window pane that
+// blender/world.py set_office builds on the back wall (5 m x 2 m, centre 1.6 m up, 4.31 m back).
+const OFFICE_VIEW_VERSION = 1;
+const OfficeView: React.FC = () => {
+  const tex = useLoader(THREE.TextureLoader, `${staticFile('models/tex/office-view.jpg')}?v=${OFFICE_VIEW_VERSION}`);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return (
+    <mesh position={[0, 1.6, -4.3]}>
+      <planeGeometry args={[5, 2]} />
+      <meshBasicMaterial map={tex} toneMapped={false} />
+    </mesh>
+  );
+};
 
 const SIT = seats.seat_height + 0.17; // hip height when seated
 const fromBlender = ([x, y, r]: number[]): {x: number; z: number; rot: number} => ({x, z: -y, rot: r});
 
 // Where extras stand in each set (the hero is at the origin; the camera sits at +z).
-const crowdLayout = (set: SetName | undefined, env: Env, count: number, behaviour: string, seed: number, p: number, t: number): Placed[] => {
+const crowdLayout = (set: SetName | undefined, env: Env, count: number, behaviour: string, seed: number, p: number, t: number, heroHere = true): Placed[] => {
   const r = rng(seed);
   const out: Placed[] = [];
   const kids = behaviour === 'silent';
@@ -29,7 +46,8 @@ const crowdLayout = (set: SetName | undefined, env: Env, count: number, behaviou
       const zMin = set === 'street' ? -5.2 : -7, zMax = set === 'street' ? 3.4 : 5; // street: stay on the pavement, clear of the shopfronts
       do {
         x = (r() - 0.5) * 22; z = zMin + r() * (zMax - zMin);
-      } while ((Math.abs(x) < 2.2 && z > -3.5) || (Math.abs(x) < 5 && z > 1.2)); // keep the hero and the camera's path clear
+      } while (heroHere ? (Math.abs(x) < 2.2 && z > -3.5) || (Math.abs(x) < 5 && z > 1.2) // keep the hero and the camera's path clear
+        : Math.abs(x) < 3 && z > 1.6); // no hero: the crowd fills the middle of the street, the camera's path stays clear
       rot = (r() - 0.5) * 1.2 + (z > 0 ? Math.PI : 0) * (r() < 0.5 ? 1 : 0);
     }
     let action: Action = 'idle';
@@ -59,6 +77,23 @@ const crowdLayout = (set: SetName | undefined, env: Env, count: number, behaviou
       default: action = r() < 0.15 ? 'phone' : r() < 0.2 ? 'arms_crossed' : 'idle';
     }
     out.push({x, z, rot, action, seed: s0, scale: kids ? 0.72 : 0.93 + r() * 0.12});
+  }
+  if (behaviour === 'turn' && !heroHere) {
+    // nobody in the middle to look at: people turn to stare at whoever is nearest them
+    const k = Math.min(1, p / 0.3);
+    for (const a of out) {
+      let best: Placed | undefined, bd = Infinity;
+      for (const b of out) {
+        const d = (a.x - b.x) ** 2 + (a.z - b.z) ** 2;
+        if (b !== a && d < bd) { bd = d; best = b; }
+      }
+      if (best) {
+        let face = Math.atan2(best.x - a.x, best.z - a.z);
+        while (face - a.rot > Math.PI) face -= 2 * Math.PI;
+        while (face - a.rot < -Math.PI) face += 2 * Math.PI;
+        a.rot += (face - a.rot) * k * k;
+      }
+    }
   }
   return out;
 };
@@ -143,7 +178,7 @@ export type PingEvent = {who: string; at: number};
 
 type Person = {id: string; x: number; y: number; z: number; rot: number; action: Action; seed: number; scale: number};
 
-export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: number; p: number; frame: number; seed: number; events: BeatEvents; castSeed: number}> = ({shot, track, t, local, p, frame, seed, events, castSeed}) => {
+export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: number; p: number; frame: number; seed: number; events: BeatEvents; castSeed: number; models?: Record<string, number>}> = ({shot, track, t, local, p, frame, seed, events, castSeed, models = {}}) => {
   const time = shot.time ?? 'golden';
   const env = shot.env ?? 'coast';
   const set = setFor(env);
@@ -162,8 +197,9 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
     const cand = speakers.find((w) => w !== 'interviewer') ?? (shot.hero ? 'hero' : 'candidate');
     people.push({id: cand, x: cd.x, y: 0, z: cd.z, rot: cd.rot, action: 'sit', seed: lookSeed(cand), scale: 1});
   } else if (set?.name === 'dining') {
-    // the same family in the same seats in every dinner shot; speakers not in the list take the free seats
-    const order = ['aunt', 'dad', 'cousin', 'hero', 'gran', 'kid'];
+    // the same family in the same seats in every dinner shot; speakers not in the list take the free seats.
+    // Sam faces the camera (back right), Mum sits at the end beside him, so a lie and her face share a shot.
+    const order = ['dad', 'hero', 'cousin', 'mum', 'aunt', 'kid'];
     for (const w of speakers) if (!order.includes(w)) order[order.findIndex((n) => !speakers.includes(n) && n !== 'hero')] = w;
     // sitcom staging: nobody sits with their back to the camera (the two near seats stay empty)
     seats.dining.slice(0, 4).forEach((s, i) => {
@@ -171,19 +207,50 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
       const id = order[i];
       people.push({id, x: pos.x, y: 0, z: pos.z, rot: pos.rot, action: 'sit', seed: lookSeed(id), scale: 1});
     });
+  } else if (set?.name === 'stage') {
+    // the debate venue: Sam in the front row (seated unless he's on his feet), candidates at the podiums
+    if (shot.hero) {
+      const seated = heroAction === 'idle' || heroAction === 'sit';
+      people.push({id: 'hero', x: HERO_SEAT.x, y: 0, z: HERO_SEAT.z - (seated ? SEAT_FWD : STAND_FWD), rot: Math.PI, action: seated ? 'sit' : heroAction, seed: lookSeed('hero'), scale: 1.04});
+    }
+    onScreen.filter((w) => w !== 'hero').forEach((w, i) => {
+      const spot = stageSpot(w, i);
+      people.push({id: w, x: spot.x, y: STAGE_TOP, z: spot.z, rot: 0, action: (shot.acts?.[w] ?? 'idle') as Action, seed: lookSeed(w), scale: 1});
+    });
   } else {
-    const heroPos: [number, number, number] = env === 'stage' ? [0, 1.0, -0.9] : [0, 0, 0];
+    const heroPos: [number, number, number] = [0, 0, 0];
     if (shot.hero) people.push({id: 'hero', x: heroPos[0], y: heroPos[1], z: heroPos[2], rot: 0, action: heroAction, seed: lookSeed('hero'), scale: 1.04});
     const others = onScreen.filter((w) => w !== 'hero');
     others.forEach((w, i) => {
       const side = i % 2 === 0 ? 1 : -1;
-      people.push({id: w, x: side * (1.25 + Math.floor(i / 2) * 1.1), y: 0, z: 0.35, rot: -side * 1.1, action: 'idle', seed: lookSeed(w), scale: 1});
+      people.push({id: w, x: side * (1.25 + Math.floor(i / 2) * 1.1), y: 0, z: 0.35, rot: -side * 1.1, action: (shot.acts?.[w] ?? 'idle') as Action, seed: lookSeed(w), scale: 1});
     });
     if (shot.hero && others.length) people[0].rot = 0.55; // the hero turns towards whoever they're talking to
   }
-  const crowd = !interior && shot.crowd ? crowdLayout(set?.name, env, Math.min(shot.crowd.count, track === 'C' ? 45 : 60), shot.crowd.behaviour ?? 'idle', seed, p, t) : [];
+  // extras never wear a lead's model, so nobody in a crowd is mistaken for Sam or a candidate
+  const leads = new Set(['hero', 'leader', 'rival'].map((k) => models[k]).filter(Boolean));
+  const pool = EXTRA_MODELS.filter((m) => !leads.has(m));
+  const extraModel = (s: number) => pool[Math.abs(Math.floor(s)) % pool.length];
+  const crowdN = shot.crowd ? Math.min(shot.crowd.count, track === 'C' ? 45 : 60) : 0;
+  const house = set?.name === 'stage' ? venueCrowd(crowdN, shot.crowd?.behaviour ?? 'idle', seed, !!shot.hero) : null;
+  const crowd: (Placed & {seated?: boolean})[] = house ? house.people
+    : !interior && shot.crowd ? crowdLayout(set?.name, env, crowdN, shot.crowd.behaviour ?? 'idle', seed, p, t, !!shot.hero) : [];
 
+  // a ping with no named speaker ("crowd") pops over someone in the crowd near the middle of the shot, a
+  // different person each time; "crowdN" names the person
+  const nearMiddle = crowd.map((c, i) => ({i, d: Math.hypot(c.x, c.z * 1.4)})).sort((a, b) => a.d - b.d).map((o) => o.i).slice(0, 14);
+  const crowdPings = new Map<string, number[]>();
+  let nth = 0;
+  for (const e of events.pings) {
+    if (!e.who.startsWith('crowd') || !crowd.length) continue;
+    const i = e.who === 'crowd' ? nearMiddle[(nth++ * 5 + 2) % nearMiddle.length] : Number(e.who.slice(5)) % crowd.length;
+    crowdPings.set(`crowd${i}`, [...(crowdPings.get(`crowd${i}`) ?? []), e.at]);
+  }
   const pingAge = (who: string) => {
+    if (who.startsWith('crowd')) {
+      const ages = (crowdPings.get(who) ?? []).map((at) => local - at).filter((a) => a >= 0);
+      return ages.length ? Math.min(...ages) : -1;
+    }
     const mine = events.pings.filter((e) => e.who === who).map((e) => local - e.at).filter((a) => a >= 0);
     return mine.length ? Math.min(...mine) : -1;
   };
@@ -192,27 +259,44 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
   const expressionFor = (who: string, i: number): Expression => {
     const age = pingAge(who);
     if (age >= 0 && age < 2.5) return 'shock';
+    const set_ = shot.faces?.[who.startsWith('crowd') ? 'crowd' : who];
+    if (set_ && !(talkNow(who) && set_ === 'neutral')) return set_ as Expression;
     if (talkNow(who)) return 'smile';
     if (anyPing) return i % 3 === 0 ? 'worried' : 'neutral';
     return i % 4 === 0 ? 'neutral' : 'smile';
   };
   // What the camera frames: the whole table indoors, otherwise the hero (or whoever speaks first).
-  const lead = people.find((m) => m.id === 'hero') ?? people.find((m) => speakers.includes(m.id)) ?? people[0];
+  const lead = (shot.focus ? people.find((m) => m.id === shot.focus) : undefined) ?? people.find((m) => m.id === 'hero') ?? people.find((m) => speakers.includes(m.id)) ?? people[0];
+  // at dinner, close shots frame the lead with whoever they're talking to (Mum if nobody speaks); wide shots
+  // take in the whole table
+  const partner = people.find((m) => m.id !== lead?.id && speakers.includes(m.id)) ?? people.find((m) => m.id === 'mum' && m.id !== lead?.id);
+  const tight = ['close', 'push_in', 'low'].includes(shot.camera ?? 'push_in');
   const target: [number, number, number] =
-    set?.name === 'dining' ? [0, 1.1, -0.75]
+    set?.name === 'dining' ? (tight && lead
+      ? (partner ? [(lead.x + partner.x) / 2, 1.1, (lead.z + partner.z) / 2] : [lead.x, 1.1, lead.z])
+      : [0, 1.1, -0.75])
     : set?.name === 'office' ? [(people[0].x + people[1].x) / 2, 1.15, (people[0].z + people[1].z) / 2]
-    : lead ? [lead.x, lead.y + 1.8, lead.z] : [0, 1.8, 0];
+    : lead ? [lead.x, lead.y + (lead.action === 'sit' ? 1.45 : 1.8) * lead.scale, lead.z] : [0, 1.8, 0];
+  // in the venue the camera turns round to face whoever it frames in the audience
+  const reverse = set?.name === 'stage' && !!lead && lead.y < STAGE_TOP * 0.5 && Math.cos(lead.rot) < 0;
+  const fx = shot.fx ?? [];
+  const party = set?.name === 'stage' && (shot.crowd?.behaviour === 'cheer' || fx.includes('confetti'));
   const sunLift = (shot.fx ?? []).includes('sun_rise') ? p * 6 : 0;
   return (
     <>
-      <Sky time={time} />
-      <Lights time={time} track={track} sunLift={sunLift} interior={interior} />
+      {set?.name === 'stage' ? <VenueLights /> : <><Sky time={time} /><Lights time={time} track={track} sunLift={sunLift} interior={interior} /></>}
+      {set?.name === 'stage' && <StageBeams t={t} party={party} />}
+      {set?.name === 'stage' && fx.includes('confetti') && <Confetti t={t} />}
+      {house && <CrowdFill seats={house.rest} standing={house.standing} t={t} seed={seed} />}
+      {house && <HallBack standing={house.standing} t={t} seed={seed} />}
       {set ? <SetModel name={set.name} offset={set.offset} /> : <Environment env={env} time={time} track={track} t={t} />}
+      {set?.name === 'office' && <OfficeView />}
       {crowd.map((c, i) => {
         const id = `crowd${i}`;
         return (
           <group key={id} position={[c.x, 0, c.z]} rotation={[0, c.rot, 0]}>
-            <Avatar track={track} seed={c.seed} action={c.action} t={t} scale={c.scale} expression={expressionFor(id, i)} />
+            <Avatar track={track} seed={c.seed} action={c.action} t={t} scale={c.scale} expression={expressionFor(id, i)} sitDrop={c.seated ? 0.16 : undefined} model={extraModel(c.seed)} />
+            {crowdPings.has(id) && <Ping age={pingAge(id)} y={(c.seated ? 1.5 : 1.85) * c.scale + 0.5} />}
           </group>
         );
       })}
@@ -222,14 +306,15 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
         const headY = (m.action === 'sit' ? 1.8 - SIT * 0 - 0.33 : 1.85) * m.scale;
         return (
           <group key={m.id} position={[m.x, m.y, m.z]} rotation={[0, m.rot, 0]}>
-            <Avatar track={track} seed={m.seed} action={m.action} t={t} talking={talk ? 1 : 0} expression={expressionFor(m.id, i + 1)} scale={m.scale} sitDrop={0.16} />
+            <Avatar track={track} seed={m.seed} action={m.action} t={t} talking={talk ? 1 : 0} expression={expressionFor(m.id, i + 1)} scale={m.scale} sitDrop={0.16} model={models[m.id] ?? extraModel(m.seed)} />
             <Ping age={pingAge(m.id)} y={headY + 0.5} />
             {ev && <Bubble text={ev.text} y={headY} age={local - ev.start} dur={ev.end - ev.start} />}
             {m.id === 'hero' && (shot.fx ?? []).includes('memory_glow') && <MemoryGlow t={t} />}
           </group>
         );
       })}
-      <CameraRig move={shot.camera ?? 'push_in'} p={p} frame={frame} target={target} interior={interior} roomHalf={set?.name === 'dining' ? 1.7 : 3.2} />
+      <CameraRig move={shot.camera ?? 'push_in'} p={p} frame={frame} target={target} interior={interior} roomHalf={set?.name === 'dining' ? 1.7 : 3.2}
+        reverse={reverse} bounds={set?.name === 'stage' ? {yMax: 8.6, zMin: -12, zMax: 24} : undefined} profile={set?.name === 'stage' ? 'venue' : undefined} />
     </>
   );
 };
