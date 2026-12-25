@@ -15,7 +15,7 @@ Disclaimer (Francis adds his own wording): a short note that the video is a thou
 
 ## Weekly rhythm
 - Launch order alternates the 4 pillars so every pillar gets two videos in the first 8 days (docs/BRAND.md top 10).
-- Series repeat at most every 3 days; the Archivist voice, sign-off and theme stay constant.
+- Series repeat at most every 3 days; the narrator voice (Liam), sign-off and theme stay constant.
 
 ## What gets measured (log per video in `state/log.yaml`)
 `views_48h`, `avg_view_pct` (retention), `rewatch_rate` (YouTube "viewed vs swiped away"), `comments_per_1k`,

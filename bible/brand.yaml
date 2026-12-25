@@ -14,17 +14,22 @@ pillars:
   society: {name: Experiments on Society, what: "A rule imposed on everyone; institutions and norms bend."}
   consciousness: {name: The Strange Realities of Consciousness, what: "Perception, memory, time and self behave differently."}
 narrator:
-  # Francis (2026-12-24): distinct, memorable tone and personality.
-  name: The Archivist
+  # Francis 2026-12-25: voice = ElevenLabs "Liam" (energetic creator), normal speed, never sped up.
+  # The old dry British "Archivist" persona is retired with the Kokoro voice.
+  name: Liam
   persona: >-
-    Narrates from the other timeline, as if he has already watched it all happen and found it mildly
-    amusing. Dry, deadpan, quietly ominous British understatement. Short punchy lines, present tense,
-    concrete images. Talks to "you". Never a doctor, therapist, teacher or expert. Never preachy.
+    An energetic, curious storyteller talking straight to "you", like a creator telling a friend about
+    something wild they just saw. Quick, punchy, conversational, present tense, concrete images. Dark
+    humour with a grin. Lets scenes and characters carry the story and only says what the picture
+    can't. Never a doctor, therapist, teacher or expert. Never preachy.
   signatures:
-    opener: 'Every video opens with "Rewrite one rule:" followed by the what-if.'
-    asides: 'One or two deadpan one-word asides after a wild consequence ("Naturally." "Bold." "Lovely.")'
+    # Francis 2026-12-25: never open with the narrator announcing the rule ("Rewrite one rule" is gone).
+    opener: >-
+      Cold open inside the changed world: the first 2-3 seconds are a moment that shows the rule
+      (characters, a sound, a reaction), so the viewer works out what changed before anyone explains it.
+    asides: 'Optional: at most one short reaction line after a wild consequence ("Wild." "Not once."), never forced.'
     sign_off: 'Ends on "Reality... rewritten." (with the theme''s sting).'
-  avoid: [lecturing, moralising, teachable moments, '"studies show" padding', tidy morals, 'invented studies, quotes or statistics']
+  avoid: [announcing the premise as the hook, lecturing, moralising, teachable moments, '"studies show" padding', tidy morals, 'invented studies, quotes or statistics', narrating what the picture already shows]
 tiers:
   micro: Individual body and feelings (somatic, emotional, relationships)
   niche: Weird edge cases and institutions (courts, dating apps, schools, insurers, religions, sport)

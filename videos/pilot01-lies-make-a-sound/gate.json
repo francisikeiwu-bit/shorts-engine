@@ -2,20 +2,18 @@
   "passed": true,
   "failures": [],
   "flags": [
-    "Section 'hook' ends at 4.5s; aim to finish by 3.5s",
-    "Section 'premise' ends at 11.75s; aim to finish by 11s",
-    "Beat 11: evidence language (/\\bresearch(ers)?\\b/): make sure it rests on a real finding"
+    "113 spoken words; target 125-185",
+    "Pace 117 wpm feels slow (aim ~165)"
   ],
   "stats": {
-    "duration_s": 69.0,
+    "duration_s": 58.0,
     "stamps": [
       "DAY 1",
       "WEEK 1",
       "MONTH 1",
-      "YEAR 1",
-      "GENERATIONS"
+      "YEAR 1"
     ],
-    "words": 174,
-    "wpm": 151
+    "words": 113,
+    "wpm": 117
   }
 }
