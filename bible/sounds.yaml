@@ -1,0 +1,18 @@
+# Francis 2026-12-25: "things that the narrator is narrating should have sound" - crowds talking, politicians
+# arguing. Real recorded-style sound beds and effects, generated once with ElevenLabs sound effects (paid plan,
+# commercial use) and kept in assets/sounds/<name>.mp3 so every later video reuses them for nothing.
+# loop: a bed that repeats under a whole shot; otherwise a one-shot effect.
+sounds:
+  xmas_room: {seconds: 10, loop: true, prompt: "Cosy family living room on Christmas Eve, soft crackling fireplace, a clock ticking quietly, faint cutlery, warm room tone, no music"}
+  dinner_tense: {seconds: 10, loop: true, prompt: "Quiet tense family dinner, occasional cutlery scraping on plates, a chair creaks, heavy silence, room tone, no music, no voices"}
+  street_crowd: {seconds: 10, loop: true, prompt: "Busy city street, crowd of people talking and walking, footsteps, distant traffic, lively murmur, no music"}
+  debate_arguing: {seconds: 8, loop: true, prompt: "Two male politicians arguing loudly over each other into microphones on a debate stage, large audience murmuring and booing in a big hall, no music"}
+  hall_hush: {seconds: 6, loop: false, prompt: "A large auditorium audience falls completely silent, a few coughs, a tense hush, microphone hum"}
+  hall_murmur: {seconds: 10, loop: true, prompt: "Large hall full of people murmuring uneasily, low crowd chatter, big room reverb, no music"}
+  crowd_cheer: {seconds: 7, loop: false, prompt: "Huge crowd in an arena erupts in cheering and applause, whistles, confetti cannons pop"}
+  boots_door: {seconds: 4, loop: false, prompt: "Heavy boots walk across a wooden floor, a front door opens and slams shut"}
+  door_knock: {seconds: 2, loop: false, prompt: "Three slow, firm, heavy knocks on a wooden front door"}
+  crowd_gasp: {seconds: 2, loop: false, prompt: "A large crowd gasps in shock at once"}
+# Which bed plays under a shot, by set (a beat can override with "amb": <name> or "amb": none), and effects by
+# beat field "sfx" (keywords in engine/sound.py) - a name here wins over the synthesised effect.
+beds: {dining: xmas_room, town: street_crowd, promenade: street_crowd, coast: street_crowd, stage: hall_murmur}

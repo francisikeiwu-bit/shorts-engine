@@ -1,0 +1,33 @@
+# Real sound for the videos (Francis 2026-12-25): lists the ElevenLabs voices for casting and makes the sound
+# beds and effects in bible/sounds.yaml that aren't in assets/sounds/ yet. Results go to the "previews" release
+# as snd-* files, to be committed into assets/sounds/.
+name: sounds
+on:
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: "Most credits this run may spend on sound effects"
+        default: "4000"
+jobs:
+  sounds:
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pyyaml numpy
+      - name: Voices and sound effects
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVEN_SOUND_BUDGET: ${{ inputs.budget }}
+        run: |
+          mkdir -p out
+          python -m engine.sounds voices out || echo "voice list failed"
+          python -m engine.sounds sfx
+          for f in assets/sounds/*.mp3; do cp "$f" "out/snd-$(basename "$f")"; done
+          [ -f out/voices.json ] && mv out/voices.json out/snd-voices.json || true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload previews out/snd-* --clobber
