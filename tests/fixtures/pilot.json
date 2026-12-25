@@ -6,11 +6,11 @@
   "trial": true,
   "titles": [
     "What If Every Lie Made a Sound?",
-    "Born Into a World Where Every Lie Pings",
+    "He Passed the Loyalty Test. That's the Scary Part.",
     "Every Lie Pings. So Why Didn't His?"
   ],
   "cover_text": "EVERY LIE PINGS",
-  "description": "Sam was born into a world where every lie makes a sound. So why does the most trusted man alive never ping?\n\nMade with AI voices and animation.",
+  "description": "Sam was born into a world where every lie makes a sound. So how did he pass the question that took his father?\n\nMade with AI voices and animation.",
   "ending_type": "lingering_question",
   "cast": [
     {
@@ -33,16 +33,6 @@
       "model": 1
     },
     {
-      "id": "cousin",
-      "voice": "female_2",
-      "model": 8
-    },
-    {
-      "id": "mia",
-      "voice": "female_1",
-      "model": 4
-    },
-    {
       "id": "leader",
       "voice": "leader_1",
       "model": 9
@@ -51,6 +41,12 @@
       "id": "rival",
       "voice": "male_2",
       "model": 7
+    },
+    {
+      "id": "agent",
+      "voice": "agent_1",
+      "model": 9,
+      "gear": "agent"
     },
     {
       "id": "lily",
@@ -76,18 +72,16 @@
         "hero": {
           "action": "sit"
         },
-        "cast": [
+        "seats": [
           "dad",
-          "cousin"
+          "hero",
+          null,
+          "mum"
         ],
         "ages": {
           "hero": "kid"
         },
-        "faces": {
-          "dad": "worried",
-          "cousin": "smug"
-        },
-        "notes": "Christmas Eve. Five-year-old Sam at the table, Mum beside him, the tree glowing behind them. He asks; she answers too fast. PING. Sam's face falls; Dad shoots Mum a look."
+        "notes": "Christmas Eve. Five-year-old Sam at the table with Mum and Dad, the tree glowing behind. He asks; Mum answers too fast. PING. Dad bursts out laughing."
       },
       "say": [
         {
@@ -119,28 +113,25 @@
         "hero": {
           "action": "sit_sad"
         },
-        "cast": [
+        "seats": [
           "dad",
-          "cousin"
+          "hero",
+          null,
+          "mum"
         ],
         "ages": {
           "hero": "kid"
         },
-        "faces": {
-          "hero": "crying",
-          "mum": "worried",
-          "dad": "worried"
-        },
         "acts": {
           "mum": "sit_cover",
-          "dad": "sit_cross"
+          "dad": "sit_cheer"
         },
         "overlay": {
           "kind": "stamp",
           "text": "AGE 5",
           "sub": "CHRISTMAS EVE"
         },
-        "notes": "Slow push in on little Sam, lip wobbling. Mum can't look at him."
+        "notes": "Push in on little Sam, crushed. Mum covers her mouth. Dad is laughing too hard to help."
       },
       "stamp": "AGE 5",
       "tier": "micro"
@@ -148,53 +139,7 @@
     {
       "t": [
         7.5,
-        11.25
-      ],
-      "section": "premise",
-      "vo": "Believe it? Not a sound.",
-      "shot": {
-        "env": "dining",
-        "time": "night",
-        "props": [
-          "xmas"
-        ],
-        "camera": "close",
-        "hero": {
-          "action": "sit_cross"
-        },
-        "cast": [
-          "dad",
-          "cousin"
-        ],
-        "ages": {
-          "hero": "kid"
-        },
-        "faces": {
-          "hero": "angry",
-          "mum": "worried",
-          "cousin": "smile"
-        },
-        "acts": {
-          "mum": "sit_sad",
-          "cousin": "sit_cover"
-        },
-        "notes": "Sam, arms folded in spirit, says it flat. Everyone waits for a ping. Nothing. He means it."
-      },
-      "stamp": "AGE 5",
-      "tier": "micro",
-      "say": [
-        {
-          "who": "hero",
-          "voice": "kid_1",
-          "text": "I hate Christmas.",
-          "before": true
-        }
-      ]
-    },
-    {
-      "t": [
-        11.25,
-        15.5
+        11.75
       ],
       "section": "premise",
       "vo": "It started the year before he was born.",
@@ -214,95 +159,11 @@
     },
     {
       "t": [
-        15.5,
-        19.25
+        11.75,
+        14.5
       ],
       "section": "timeline",
-      "vo": "",
-      "shot": {
-        "env": "promenade",
-        "time": "dusk",
-        "camera": "close",
-        "hero": {
-          "action": "idle"
-        },
-        "cast": [
-          "mia"
-        ],
-        "ages": {
-          "hero": "teen",
-          "mia": "teen"
-        },
-        "crowd": {
-          "count": 12,
-          "behaviour": "idle"
-        },
-        "overlay": {
-          "kind": "stamp",
-          "text": "AGE 16",
-          "sub": "FIRST LOVE"
-        },
-        "notes": "Sixteen, on a street at dusk. Sam finally asks. Mia answers too quickly. PING. Her hand flies to her mouth."
-      },
-      "stamp": "AGE 16",
-      "tier": "micro",
-      "say": [
-        {
-          "who": "hero",
-          "text": "Do you love me?"
-        },
-        {
-          "who": "mia",
-          "text": "Of course I do.",
-          "lie": true
-        }
-      ]
-    },
-    {
-      "t": [
-        19.25,
-        23.5
-      ],
-      "section": "timeline",
-      "vo": "Here, every 'I love you' is a test.",
-      "shot": {
-        "env": "promenade",
-        "time": "dusk",
-        "camera": "push_in",
-        "hero": {
-          "action": "slump"
-        },
-        "cast": [
-          "mia"
-        ],
-        "acts": {
-          "mia": "shrug"
-        },
-        "ages": {
-          "hero": "teen",
-          "mia": "teen"
-        },
-        "crowd": {
-          "count": 12,
-          "behaviour": "turn"
-        },
-        "faces": {
-          "hero": "crying",
-          "mia": "worried",
-          "crowd": "shock"
-        },
-        "notes": "Push in on Sam's face. Passers-by heard it too."
-      },
-      "stamp": "AGE 16",
-      "tier": "micro"
-    },
-    {
-      "t": [
-        23.5,
-        27.25
-      ],
-      "section": "timeline",
-      "vo": "Ninety minutes of candidates dodging every question.",
+      "vo": "Politicians just stopped answering questions.",
       "shot": {
         "env": "stage",
         "time": "night",
@@ -314,34 +175,32 @@
         "hero": {
           "action": "sit"
         },
+        "ages": {
+          "hero": "teen"
+        },
         "cast": [
           "leader",
           "rival"
         ],
-        "faces": {
-          "leader": "smug",
-          "rival": "worried",
-          "crowd": "neutral"
-        },
         "acts": {
           "leader": "shrug",
           "rival": "shrug"
         },
         "overlay": {
           "kind": "stamp",
-          "text": "AGE 30",
+          "text": "AGE 16",
           "sub": "THE ELECTION"
         },
-        "notes": "The big televised debate in a packed hall. Two candidates squirming at their podiums, saying nothing at all. Sam, grown up, in the front row."
+        "notes": "The big televised debate in a packed hall. Two candidates squirming at their podiums, saying nothing. Teenage Sam in the front row."
       },
-      "stamp": "AGE 30",
+      "stamp": "AGE 16",
       "tier": "niche",
       "music": "thin"
     },
     {
       "t": [
-        27.25,
-        30.0
+        14.5,
+        17.25
       ],
       "section": "timeline",
       "vo": "Until one made a promise.",
@@ -356,29 +215,27 @@
         "hero": {
           "action": "sit"
         },
+        "ages": {
+          "hero": "teen"
+        },
         "cast": [
           "leader",
           "rival"
         ],
         "focus": "leader",
-        "faces": {
-          "leader": "smile",
-          "rival": "shock",
-          "crowd": "worried"
-        },
         "acts": {
           "leader": "point"
         },
         "notes": "One candidate steps up to the mic. The whole hall holds its breath."
       },
-      "stamp": "AGE 30",
+      "stamp": "AGE 16",
       "tier": "niche",
       "music": "build"
     },
     {
       "t": [
-        30.0,
-        32.25
+        17.25,
+        20.0
       ],
       "section": "timeline",
       "vo": "Silence.",
@@ -393,37 +250,36 @@
         "hero": {
           "action": "sit"
         },
+        "ages": {
+          "hero": "teen"
+        },
         "cast": [
           "leader",
           "rival"
         ],
         "focus": "leader",
-        "faces": {
-          "leader": "smile",
-          "rival": "shock",
-          "crowd": "shock",
-          "hero": "shock"
-        },
         "acts": {
-          "leader": "point"
+          "leader": "point",
+          "rival": "cover_mouth"
         },
-        "notes": "A huge promise, then dead air exactly where the ping should be."
+        "notes": "An impossible promise, then dead air exactly where the ping should be."
       },
-      "stamp": "AGE 30",
+      "stamp": "AGE 16",
       "tier": "niche",
       "music": "drop",
       "say": [
         {
           "who": "leader",
-          "text": "No more traffic. Ever.",
-          "before": true
+          "text": "No more crime. Ever.",
+          "before": true,
+          "hold": 0.5
         }
       ]
     },
     {
       "t": [
-        32.25,
-        35.0
+        20.0,
+        22.75
       ],
       "section": "timeline",
       "vo": "He won in a landslide.",
@@ -438,74 +294,32 @@
         "hero": {
           "action": "cheer"
         },
+        "ages": {
+          "hero": "teen"
+        },
         "cast": [
           "leader"
         ],
         "focus": "hero",
-        "faces": {
-          "hero": "happy",
-          "crowd": "happy",
-          "leader": "happy"
-        },
         "acts": {
           "leader": "wave"
         },
         "fx": [
           "confetti"
         ],
-        "notes": "Victory night on the same stage: confetti, the hall on its feet, Sam cheering with everyone."
+        "notes": "Victory night: confetti, the hall on its feet, teenage Sam cheering with everyone."
       },
-      "stamp": "AGE 30",
+      "stamp": "AGE 16",
       "tier": "societal",
       "music": "hit"
     },
     {
       "t": [
-        35.0,
-        39.25
+        22.75,
+        26.5
       ],
-      "section": "twist",
-      "vo": "Most trusted man alive.",
-      "shot": {
-        "env": "stage",
-        "time": "night",
-        "camera": "close",
-        "crowd": {
-          "count": 60,
-          "behaviour": "cheer"
-        },
-        "cast": [
-          "leader"
-        ],
-        "faces": {
-          "leader": "happy",
-          "crowd": "happy"
-        },
-        "acts": {
-          "leader": "wave"
-        },
-        "fx": [
-          "confetti"
-        ],
-        "notes": "The president at the podium, beaming. Another impossible promise. No ping."
-      },
-      "stamp": "AGE 30",
-      "tier": "societal",
-      "say": [
-        {
-          "who": "leader",
-          "text": "Pay rises for everyone. Forever.",
-          "before": true
-        }
-      ]
-    },
-    {
-      "t": [
-        39.25,
-        43.0
-      ],
-      "section": "twist",
-      "vo": "Because the ping doesn't know what's true.",
+      "section": "timeline",
+      "vo": "Because the ping doesn't hear what's true.",
       "shot": {
         "env": "stage",
         "time": "night",
@@ -517,24 +331,20 @@
         "cast": [
           "leader"
         ],
-        "faces": {
-          "leader": "smile",
-          "crowd": "happy"
-        },
         "acts": {
           "leader": "wave"
         },
-        "notes": "Slow push in on his smile."
+        "notes": "Slow push in on the winner's smile."
       },
-      "stamp": "AGE 30",
+      "stamp": "AGE 16",
       "tier": "societal"
     },
     {
       "t": [
-        43.0,
-        47.25
+        26.5,
+        30.75
       ],
-      "section": "twist",
+      "section": "timeline",
       "vo": "Only what you believe. He believes every word.",
       "shot": {
         "env": "stage",
@@ -547,53 +357,168 @@
         "cast": [
           "leader"
         ],
-        "faces": {
-          "leader": "smug",
-          "crowd": "happy"
-        },
         "acts": {
           "leader": "point"
         },
-        "notes": "Close on his eyes: total, untroubled certainty."
+        "notes": "Close on him: total, untroubled certainty."
       },
-      "stamp": "AGE 30",
+      "stamp": "AGE 16",
       "tier": "societal"
     },
     {
       "t": [
-        47.25,
-        48.75
+        30.75,
+        34.5
       ],
-      "section": "twist",
-      "vo": "",
+      "section": "timeline",
+      "vo": "His first law? One question. For everyone.",
       "shot": {
         "env": "stage",
         "time": "night",
-        "camera": "close",
+        "camera": "low",
         "crowd": {
           "count": 60,
-          "behaviour": "cheer"
+          "behaviour": "freeze"
         },
-        "hero": {
-          "action": "think"
-        },
-        "focus": "hero",
-        "faces": {
-          "hero": "neutral",
-          "crowd": "happy"
-        },
-        "fx": [
-          "confetti"
+        "cast": [
+          "leader"
         ],
-        "notes": "Sam in the cheering crowd, not cheering any more. Thinking."
+        "acts": {
+          "leader": "point"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "AGE 18",
+          "sub": "THE QUESTION"
+        },
+        "notes": "Two years on. The president points straight down the lens. The hall has gone very still."
       },
-      "stamp": "AGE 30",
-      "tier": "societal"
+      "stamp": "AGE 18",
+      "tier": "societal",
+      "music": "build"
     },
     {
       "t": [
-        48.75,
-        52.0
+        34.5,
+        36.5
+      ],
+      "section": "timeline",
+      "vo": "",
+      "shot": {
+        "env": "dining",
+        "time": "night",
+        "camera": "close",
+        "hero": {
+          "action": "sit"
+        },
+        "seats": [
+          "dad",
+          "hero",
+          null,
+          "mum"
+        ],
+        "ages": {
+          "hero": "teen"
+        },
+        "standing": [
+          "agent"
+        ],
+        "focus": "dad",
+        "notes": "Dinner at home. An agent in black stands at the end of the table and asks Dad the question. Dad answers. PING. Nobody moves."
+      },
+      "stamp": "AGE 18",
+      "tier": "societal",
+      "say": [
+        {
+          "who": "agent",
+          "text": "Are you loyal?"
+        },
+        {
+          "who": "dad",
+          "text": "Yes.",
+          "lie": true
+        }
+      ]
+    },
+    {
+      "t": [
+        36.5,
+        39.25
+      ],
+      "section": "timeline",
+      "vo": "They took him that night.",
+      "shot": {
+        "env": "dining",
+        "time": "night",
+        "camera": "pull_out",
+        "hero": {
+          "action": "sit_sad"
+        },
+        "seats": [
+          null,
+          "hero",
+          null,
+          "mum"
+        ],
+        "ages": {
+          "hero": "teen"
+        },
+        "acts": {
+          "mum": "sit_sad"
+        },
+        "notes": "The same table. Dad's chair is empty. Mum and Sam, frozen."
+      },
+      "stamp": "AGE 18",
+      "tier": "micro",
+      "music": "thin"
+    },
+    {
+      "t": [
+        39.25,
+        42.5
+      ],
+      "section": "twist",
+      "vo": "Sam had eighteen years to practise.",
+      "shot": {
+        "env": "dining",
+        "time": "night",
+        "props": [
+          "xmas"
+        ],
+        "camera": "wide",
+        "hero": {
+          "action": "sit"
+        },
+        "seats": [
+          "lily",
+          "hero",
+          null,
+          "mum"
+        ],
+        "ages": {
+          "lily": "kid"
+        },
+        "acts": {
+          "lily": "sit",
+          "mum": "sit_sad"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "AGE 36",
+          "sub": "CHRISTMAS EVE"
+        },
+        "notes": "Same room, same tree, thirty-one years after the Santa question. Sam in his childhood seat, his daughter Lily in the chair that was Dad's, Mum in her usual place. Then a knock at the door."
+      },
+      "stamp": "AGE 36",
+      "tier": "micro",
+      "music": "build",
+      "sfx": "knock",
+      "sfx_at": "end"
+    },
+    {
+      "t": [
+        42.5,
+        45.5
       ],
       "section": "twist",
       "vo": "",
@@ -608,48 +533,91 @@
           "action": "sit"
         },
         "seats": [
-          "mum",
+          "lily",
           "hero",
-          "dad",
-          "lily"
+          null,
+          "mum"
         ],
         "ages": {
           "lily": "kid"
         },
+        "standing": [
+          "agent"
+        ],
         "focus": "hero",
-        "faces": {
-          "hero": "smile",
-          "mum": "neutral",
-          "dad": "neutral"
-        },
         "acts": {
-          "lily": "sit"
+          "lily": "sit",
+          "mum": "sit_cover"
         },
-        "overlay": {
-          "kind": "stamp",
-          "text": "AGE 36",
-          "sub": "CHRISTMAS EVE"
-        },
-        "notes": "Same room, same tree, thirty-one years on. Sam sits in his childhood seat, his daughter Lily beside him where Mum sat. Same question. Dead air where the ping should be."
+        "notes": "The agent stands behind Dad's empty chair and asks the question. Sam answers. Everyone waits for the ping. Dead air."
       },
       "stamp": "AGE 36",
       "tier": "micro",
       "music": "drop",
       "say": [
         {
-          "who": "lily",
-          "text": "Dad? Is Santa real?"
+          "who": "agent",
+          "text": "Are you loyal?"
         },
         {
           "who": "hero",
-          "text": "Of course he is!"
+          "text": "Yes.",
+          "hold": 1.2
         }
       ]
     },
     {
       "t": [
-        52.0,
-        55.75
+        45.5,
+        49.5
+      ],
+      "section": "twist",
+      "vo": "",
+      "shot": {
+        "env": "dining",
+        "time": "night",
+        "props": [
+          "xmas"
+        ],
+        "camera": "push_in",
+        "hero": {
+          "action": "sit"
+        },
+        "seats": [
+          "lily",
+          "hero",
+          null,
+          "mum"
+        ],
+        "ages": {
+          "lily": "kid"
+        },
+        "focus": "hero",
+        "acts": {
+          "lily": "sit",
+          "mum": "sit_sad"
+        },
+        "notes": "The agent has gone. Lily looks up at her dad. He smiles and answers without a flicker. No ping."
+      },
+      "stamp": "AGE 36",
+      "tier": "micro",
+      "music": "thin",
+      "say": [
+        {
+          "who": "lily",
+          "text": "Daddy, are we loyal?"
+        },
+        {
+          "who": "hero",
+          "text": "Of course we are.",
+          "hold": 0.6
+        }
+      ]
+    },
+    {
+      "t": [
+        49.5,
+        53.25
       ],
       "section": "twist",
       "vo": "Not a sound. Sam believes every word.",
@@ -664,26 +632,19 @@
           "action": "sit"
         },
         "seats": [
-          "mum",
+          "lily",
           "hero",
-          "dad",
-          "lily"
+          null,
+          "mum"
         ],
         "ages": {
           "lily": "kid"
         },
-        "faces": {
-          "hero": "smile",
-          "lily": "happy",
-          "mum": "shock",
-          "dad": "shock"
-        },
         "acts": {
           "lily": "sit_cheer",
-          "mum": "sit_shock",
-          "dad": "sit_shock"
+          "mum": "sit_sad"
         },
-        "notes": "Lily beams. Grandma and Grandpa stare at their son. Sam's smile holds a beat too long."
+        "notes": "Lily cheers. Sam smiles. Mum, who lost her husband to that question, bows her head."
       },
       "stamp": "AGE 36",
       "tier": "micro",
@@ -691,11 +652,11 @@
     },
     {
       "t": [
-        55.75,
-        60.0
+        53.25,
+        57.5
       ],
       "section": "ending",
-      "vo": "If you believe it... is it a lie?",
+      "vo": "What do you believe... because you have to?",
       "shot": {
         "env": "dining",
         "time": "night",
@@ -707,27 +668,26 @@
           "action": "sit"
         },
         "seats": [
-          "mum",
+          "lily",
           "hero",
-          "dad",
-          "lily"
+          null,
+          "mum"
         ],
         "ages": {
           "lily": "kid"
         },
         "focus": "hero",
-        "faces": {
-          "hero": "smile",
-          "lily": "happy",
-          "mum": "worried"
+        "acts": {
+          "lily": "sit",
+          "mum": "sit_sad"
         },
-        "notes": "Push in on Sam. No ping. Hold."
+        "notes": "Push in on Sam's calm smile beside his grieving mum. Hold."
       }
     },
     {
       "t": [
-        60.0,
-        61.5
+        57.5,
+        59.0
       ],
       "section": "ending",
       "vo": "Reality... rewritten.",

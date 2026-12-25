@@ -2,17 +2,17 @@
   "passed": true,
   "failures": [],
   "flags": [
-    "Section 'premise' ends at 15.5s; aim to finish by 11s"
+    "Section 'premise' ends at 11.75s; aim to finish by 11s"
   ],
   "stats": {
-    "duration_s": 61.5,
+    "duration_s": 59.0,
     "stamps": [
       "AGE 5",
       "AGE 16",
-      "AGE 30",
+      "AGE 18",
       "AGE 36"
     ],
-    "words": 83,
-    "wpm": 115
+    "words": 82,
+    "wpm": 111
   }
 }

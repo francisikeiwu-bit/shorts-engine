@@ -2,7 +2,7 @@
 
 1. **Pick a concept** from docs/BRAND.md (top 10 first; alternate pillars).
 2. **Writer brief:** `python -m engine writer-prompt "<what-if>" --series <s> --pillar <p> [--ending comment]`.
-   Write `videos/<id>/script.json` following it (cold open inside the world, one character to follow, Day 1 → Year 1, 3 tiers, unsettling end).
+   Write `videos/<id>/script.json` following it (cold open inside the world, one character followed through their life with rising AGE stamps, real stakes, 3 tiers, unsettling end).
 3. **Time it:** `python -m engine.retime videos/<id>`; trim any beat it reports as too long.
 4. **Gate:** `python -m engine gate videos/<id>`; fix every failure. Read the flags.
 5. **Review:** `python -m engine review-prompt videos/<id>`; run it as an independent pass; apply fixes.

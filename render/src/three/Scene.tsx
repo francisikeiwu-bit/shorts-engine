@@ -3,7 +3,7 @@ import {useLoader} from '@react-three/fiber';
 import React, {useMemo} from 'react';
 import {staticFile} from 'remotion';
 import * as THREE from 'three';
-import type {BeatEvents, Env, Shot, Track} from '../types';
+import type {BeatEvents, Env, Gear, Shot, Track} from '../types';
 import {Avatar, EXTRA_MODELS, type Action, type Expression} from './Avatar';
 import seats from './seats.json';
 import {isInterior, SetModel, setFor, type SetName} from './Set';
@@ -200,7 +200,7 @@ export type PingEvent = {who: string; at: number};
 
 type Person = {id: string; x: number; y: number; z: number; rot: number; action: Action; seed: number; scale: number};
 
-export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: number; p: number; frame: number; seed: number; events: BeatEvents; castSeed: number; models?: Record<string, number>}> = ({shot, track, t, local, p, frame, seed, events, castSeed, models = {}}) => {
+export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: number; p: number; frame: number; seed: number; events: BeatEvents; castSeed: number; models?: Record<string, number>; gear?: Record<string, Gear>}> = ({shot, track, t, local, p, frame, seed, events, castSeed, models = {}, gear = {}}) => {
   const time = shot.time ?? 'golden';
   const env = shot.env ?? 'coast';
   const set = setFor(env);
@@ -236,11 +236,17 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
       const act = (id === 'hero' ? shot.hero?.action : shot.acts?.[id]) ?? 'sit';
       people.push({id, x: pos.x, y: seatLift(scale), z: pos.z, rot, action: (act.startsWith('sit') ? act : 'sit') as Action, seed: lookSeed(id), scale});
     });
+    // someone standing over the table (the agent) looms behind it, between the two back chairs, so nobody seated
+    // hides them from the camera
+    (shot.standing ?? []).forEach((id, i) => {
+      const a = fromBlender(seats.dining[0]), b = fromBlender(seats.dining[1]);
+      people.push({id, x: (a.x + b.x) / 2 + i * 0.7, y: 0, z: a.z - 0.75, rot: 0, action: (shot.acts?.[id] ?? 'idle') as Action, seed: lookSeed(id), scale: 1});
+    });
   } else if (set?.name === 'stage') {
     // the debate venue: Sam in the front row (seated unless he's on his feet), candidates at the podiums
     if (shot.hero) {
       const seated = heroAction === 'idle' || heroAction === 'sit';
-      people.push({id: 'hero', x: HERO_SEAT.x, y: 0, z: HERO_SEAT.z - (seated ? SEAT_FWD : STAND_FWD), rot: Math.PI, action: seated ? 'sit' : heroAction, seed: lookSeed('hero'), scale: 1.04});
+      people.push({id: 'hero', x: HERO_SEAT.x, y: 0, z: HERO_SEAT.z - (seated ? SEAT_FWD : STAND_FWD), rot: Math.PI, action: seated ? 'sit' : heroAction, seed: lookSeed('hero'), scale: 1.04 * ageScale('hero')});
     }
     onScreen.filter((w) => w !== 'hero').forEach((w, i) => {
       const spot = stageSpot(w, i);
@@ -309,7 +315,7 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
   const tight = ['close', 'push_in', 'low'].includes(shot.camera ?? 'push_in');
   const target: [number, number, number] =
     set?.name === 'dining' ? (tight && lead
-      ? (partner ? [(lead.x + partner.x) / 2, 1.1, (lead.z + partner.z) / 2] : [lead.x, 1.1, lead.z])
+      ? (partner ? [(lead.x + partner.x) / 2, [lead, partner].some((m) => !m.action.startsWith('sit')) ? 1.3 : 1.1, (lead.z + partner.z) / 2] : [lead.x, 1.1, lead.z])
       : [0, 1.1, -0.75])
     : set?.name === 'office' ? [(people[0].x + people[1].x) / 2, 1.15, (people[0].z + people[1].z) / 2]
     : set?.name !== 'stage' && tight && lead && partner ? [(lead.x + partner.x) / 2, headAt(lead) * 0.5 + headAt(partner) * 0.5 - 0.15, (lead.z + partner.z) / 2]
@@ -352,7 +358,7 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
         const tail = Math.abs(sx) < 0.15 ? 0 : sx > 0 ? -1 : 1;
         return (
           <group key={m.id} position={[m.x, m.y, m.z]} rotation={[0, m.rot, 0]}>
-            <Avatar track={track} seed={m.seed} action={m.action} t={t} talking={talk ? 1 : 0} expression={expressionFor(m.id, i + 1)} scale={m.scale} sitDrop={0.16} model={models[m.id] ?? extraModel(m.seed)} />
+            <Avatar track={track} seed={m.seed} action={m.action} t={t} talking={talk ? 1 : 0} expression={expressionFor(m.id, i + 1)} scale={m.scale} sitDrop={0.16} model={models[m.id] ?? extraModel(m.seed)} gear={gear[m.id]} />
             <Ping age={pingAge(m.id)} y={headY + 0.5} />
             {ev && <Bubble text={ev.text} y={headY} age={local - ev.start} dur={ev.end - ev.start} tail={tail}
               x={Math.cos(m.rot) * bx - Math.sin(m.rot) * bz} z={Math.sin(m.rot) * bx + Math.cos(m.rot) * bz} />}

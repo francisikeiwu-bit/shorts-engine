@@ -30,6 +30,7 @@ roles:
   kid_2: {voice: af_bella, lang: a, pitch: 3}   # a young girl
   older_f: {voice: bf_isabella, lang: b}
   leader_1: {voice: am_onyx, lang: a}   # the politician: deep, calm, certain
+  agent_1: {voice: bm_lewis, lang: b}   # the agent who asks the question: cold, official
 sample_candidates:
   - bf_emma
   - bf_isabella

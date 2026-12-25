@@ -3,7 +3,8 @@
   python -m engine.sound videos/<id>     reads timeline.json + audio/voice.wav -> audio/mix.wav
 
 Music is a soft lo-fi bed whose key and tempo follow the Short's emotional register. It ducks under
-speech. Beat `sfx` cues (pop, whoosh, ding, tick...) are matched by keyword and placed at the beat start.
+speech. Beat `sfx` cues (pop, whoosh, ding, tick, knock...) are matched by keyword and placed at the beat start, or
+with `sfx_at: "end"` so they finish just before the cut.
 """
 from __future__ import annotations
 
@@ -142,6 +143,16 @@ def sfx(kind: str, rng: np.random.Generator) -> np.ndarray:
     if kind == "ping":  # the soft, clear lie ping
         t = _t(0.9)
         return (np.sin(2 * np.pi * 1760 * t) * 0.35 + np.sin(2 * np.pi * 3520 * t) * 0.08) * np.exp(-t * 6) * (1 - np.exp(-t * 400))
+    if kind == "knock":  # three knuckle raps on a wooden door: a dull thump plus the panel's ring
+        out = np.zeros(int(0.62 * SR))
+        for i, at in enumerate((0.0, 0.17, 0.34)):
+            t = _t(0.22)
+            body = np.sin(2 * np.pi * (165 + 40 * np.exp(-t * 60)) * t) * np.exp(-t * 32)
+            panel = np.sin(2 * np.pi * 690 * t) * np.exp(-t * 55) * 0.35
+            tap = lowpass(rng.normal(0, 1, len(t)), 2500) * np.exp(-t * 180) * 0.5
+            a = int(at * SR)
+            out[a:a + len(t)] += (body + panel + tap) * (0.85 if i < 2 else 1.0)
+        return out * 0.7
     if kind == "paper":
         t = _t(0.4)
         return lowpass(rng.normal(0, 1, len(t)), 4000) * np.exp(-t * 6) * 0.25
@@ -149,7 +160,7 @@ def sfx(kind: str, rng: np.random.Generator) -> np.ndarray:
 
 
 KEYWORDS = [
-    ("rewind", "rewind"), ("whoosh", "whoosh"), ("swoosh", "whoosh"), ("pop", "pop"), ("knock", "pop"),
+    ("rewind", "rewind"), ("whoosh", "whoosh"), ("swoosh", "whoosh"), ("pop", "pop"), ("knock", "knock"),
     ("ding", "ding"), ("chime", "ding"), ("bell", "ding"), ("tick", "tick"), ("clock", "tick"), ("timer", "tick"),
     ("keyboard", "click"), ("typing", "click"), ("click", "click"), ("gavel", "thud"), ("thud", "thud"),
     ("slap", "thud"), ("stamp", "thud"), ("rumble", "rumble"), ("paper", "paper"), ("page", "paper"),
@@ -208,7 +219,9 @@ def mix(short_dir: Path, soundtrack: str | None = None) -> Path:
             out[a:a + len(s)] += s[: max(0, n - a)]
         for j, kind in enumerate(cues(sb.get("sfx", ""))):
             s = sfx(kind, rng) * 0.6
-            a = int((b["start"] + 0.05 + j * 0.25) * SR)
+            # sfx_at "end": the sound finishes just before the cut (a knock that the next shot answers)
+            at = b["end"] - len(s) / SR - 0.05 if sb.get("sfx_at") == "end" else b["start"] + 0.05 + j * 0.25
+            a = max(0, int(at * SR))
             out[a:a + len(s)] += s[: max(0, n - a)]
         if sb.get("music") != "drop":  # a soft transition whoosh on every cut, except into dead air
             out_a = int(b["start"] * SR)

@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {TextureLoader} from 'three';
 import {clone as cloneSkinned} from 'three/examples/jsm/utils/SkeletonUtils.js';
-import type {Track} from '../types';
+import type {Gear, Track} from '../types';
 import {rng} from './style';
 
 export type Action =
@@ -50,7 +50,7 @@ type Rig = {
 
 const BONES = ['root', 'hips', 'torso', 'head', 'arm_L', 'forearm_L', 'arm_R', 'forearm_R', 'leg_L', 'shin_L', 'leg_R', 'shin_R'];
 
-const build = (src: THREE.Object3D, look: Look, tex: Record<string, THREE.Texture>): Rig => {
+const build = (src: THREE.Object3D, look: Look, tex: Record<string, THREE.Texture>, gear?: Gear, model?: number): Rig => {
   const root = cloneSkinned(src);
   const bones: Record<string, THREE.Bone> = {};
   const faces: Record<string, THREE.Object3D> = {};
@@ -102,7 +102,90 @@ const build = (src: THREE.Object3D, look: Look, tex: Record<string, THREE.Textur
     const m = new THREE.Matrix4().multiplyMatrices(rootInv, b.matrixWorld);
     frame[n] = new THREE.Quaternion().setFromRotationMatrix(m);
   }
-  return {root, bones, rest, frame, faces, face};
+  const rig = {root, bones, rest, frame, faces, face};
+  if (gear) addGear(rig, gear, model, rootInv);
+  return rig;
+};
+
+// Gear worn over a cast model, built in character space (y up, +z = the way the model faces) and parented to the head
+// bone so it turns and nods with the head. Sizes are measured from each model's head (vertices skinned to 'head').
+type HeadFit = {top: number; eye: number; front: number; halfW: number};
+const HEAD_FIT: Record<number, HeadFit> = {9: {top: 1.99, eye: 1.62, front: 0.262, halfW: 0.31}};
+const DEFAULT_FIT: HeadFit = {top: 1.9, eye: 1.6, front: 0.25, halfW: 0.29};
+const addGear = (rig: Rig, gear: Gear, model: number | undefined, rootInv: THREE.Matrix4) => {
+  const head = rig.bones.head;
+  if (!head || gear !== 'agent') return;
+  const f = HEAD_FIT[model ?? 0] ?? DEFAULT_FIT;
+  const g = new THREE.Group();
+  const mat = (color: string, roughness = 0.6, metalness = 0) => new THREE.MeshStandardMaterial({color, roughness, metalness});
+  const add = (geo: THREE.BufferGeometry, m: THREE.Material, pos: [number, number, number], rotX = 0) => {
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.position.set(...pos);
+    mesh.rotation.x = rotX;
+    mesh.castShadow = true;
+    g.add(mesh);
+  };
+  const r = f.halfW + 0.03; // the crown sits just outside the hair
+  const base = f.top - 0.2;
+  add(new THREE.CylinderGeometry(r * 0.94, r, 0.22, 28), mat('#1b2130', 0.7), [0, base + 0.11, -0.01]);
+  add(new THREE.CylinderGeometry(r + 0.006, r + 0.006, 0.055, 28, 1, true), mat('#0b0b0d', 0.4), [0, base + 0.03, -0.01]);
+  add(new THREE.BoxGeometry(r * 1.25, 0.03, 0.2), mat('#0b0b0d', 0.35), [0, base + 0.005, f.front + 0.08], 0.18); // visor
+  add(new THREE.BoxGeometry(0.075, 0.075, 0.02), mat('#d4af37', 0.3, 0.8), [0, base + 0.12, r * 0.97]); // badge
+  // black glasses: two lenses, a bridge and the arms back to the ears
+  const lens = mat('#050506', 0.12, 0.5);
+  for (const side of [-1, 1]) {
+    add(new THREE.BoxGeometry(f.halfW * 0.56, 0.095, 0.025), lens, [side * f.halfW * 0.33, f.eye, f.front + 0.016]);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.022, f.front * 1.4), lens);
+    arm.position.set(side * (f.halfW * 0.62), f.eye + 0.03, f.front * 0.35);
+    g.add(arm);
+  }
+  add(new THREE.BoxGeometry(f.halfW * 0.16, 0.022, 0.02), lens, [0, f.eye + 0.03, f.front + 0.016]);
+  const m = new THREE.Matrix4().multiplyMatrices(rootInv, head.matrixWorld).invert();
+  m.decompose(g.position, g.quaternion, g.scale);
+  head.add(g);
+  // dark hair under the cap, so an agent never passes for the (blond) president who wears the same suit: the model's
+  // texture is copied with its golden-yellow pixels (blond hair; skin is far less saturated) turned near-black
+  rig.root.traverse((o) => {
+    const sm = o as THREE.Mesh;
+    if (!sm.isMesh) return;
+    const mats = Array.isArray(sm.material) ? sm.material : [sm.material];
+    for (const mm of mats) {
+      const std = mm as THREE.MeshStandardMaterial;
+      const img = std.map?.image as (CanvasImageSource & {width: number; height: number}) | undefined;
+      if (!img || !img.width) continue;
+      const c = document.createElement('canvas');
+      c.width = img.width;
+      c.height = img.height;
+      const ctx = c.getContext('2d');
+      if (!ctx) continue;
+      ctx.drawImage(img, 0, 0);
+      const px = ctx.getImageData(0, 0, c.width, c.height);
+      const d = px.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255;
+        const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+        if (mx < 0.35 || mx - mn < 0.001) continue;
+        const sat = (mx - mn) / mx;
+        let hue = mx === r ? ((gg - b) / (mx - mn)) * 60 : mx === gg ? (2 + (b - r) / (mx - mn)) * 60 : (4 + (r - gg) / (mx - mn)) * 60;
+        if (hue < 0) hue += 360;
+        if (hue >= 33 && hue <= 60 && sat > 0.42) {
+          const k = 0.16 + 0.1 * (mx - 0.35); // keep a little of the highlights so the hair keeps its shape
+          d[i] = Math.round(255 * k * 1.1);
+          d[i + 1] = Math.round(255 * k * 0.9);
+          d[i + 2] = Math.round(255 * k * 0.75);
+        }
+      }
+      ctx.putImageData(px, 0, 0);
+      const t2 = new THREE.CanvasTexture(c);
+      t2.flipY = std.map!.flipY;
+      t2.colorSpace = std.map!.colorSpace;
+      t2.wrapS = std.map!.wrapS;
+      t2.wrapT = std.map!.wrapT;
+      t2.anisotropy = 4;
+      std.map = t2;
+      std.needsUpdate = true;
+    }
+  });
 };
 
 // A rotation given in character space (x = the avatar's left, y = up, z = forward) applied at a bone.
@@ -261,7 +344,8 @@ export const EXTRA_MODELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11];
 export const Avatar: React.FC<{
   track: Track; seed: number; action: Action; t: number; talking?: number; expression?: Expression; scale?: number; sitDrop?: number;
   model?: number; // 1-based cast model (c<model>.glb); default: picked by seed
-}> = ({track, seed, action, t, talking = 0, expression = 'smile', scale = 1, sitDrop = 0.3, model}) => {
+  gear?: Gear; // worn over the model (an agent's cap and glasses)
+}> = ({track, seed, action, t, talking = 0, expression = 'smile', scale = 1, sitDrop = 0.3, model, gear}) => {
   void URL[track];
   const all = useLoader(GLTFLoader, CAST.map((u) => `${staticFile(u)}?v=${CAST_VERSION}`));
   const gltf = all[model ? (model - 1) % all.length : Math.abs(Math.floor(seed)) % all.length];
@@ -276,7 +360,7 @@ export const Avatar: React.FC<{
     });
     return out;
   }, [list]);
-  const rig = useMemo(() => build(gltf.scene, lookFor(seed), tex), [gltf, seed, tex]);
+  const rig = useMemo(() => build(gltf.scene, lookFor(seed), tex, gear, model), [gltf, seed, tex, gear, model]);
   useLayoutEffect(() => {
     applyPose(rig, poseFor(action, t, seed, talking), sitDrop);
     for (const [k, o] of Object.entries(rig.faces)) o.visible = k === expression;

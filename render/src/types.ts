@@ -23,12 +23,14 @@ export type Shot = {
   ages?: Record<string, Age>; // how old a named character is in this shot (kid, teen; adult by default)
   seats?: (string | null)[]; // dining: who sits where, seat by seat (default: the family's usual places)
   props?: Prop[]; // set dressing for the shot, e.g. 'xmas' (tree, lights, presents)
+  standing?: string[]; // dining: cast ids standing over the table (behind the back-left chair), e.g. the agent
   notes?: string;
 };
 export type Age = 'kid' | 'teen' | 'adult';
 export type Prop = 'xmas';
 export type Beat = {t: [number, number]; section: string; vo: string; shot: Shot; stamp?: string; tier?: string; claims?: string[]; lines: Line[]};
-export type CastMember = {id: string; voice: string; model?: number};
+export type Gear = 'agent'; // worn over a cast model: 'agent' = a dark peaked cap and black glasses
+export type CastMember = {id: string; voice: string; model?: number; gear?: Gear};
 export type Script = {id: string; titles: string[]; cover_text: string; pillar: string; series: string; beats: Beat[]; cast?: CastMember[]};
 
 export type Word = {word: string; start: number; end: number; lineId?: string};

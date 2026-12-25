@@ -15,8 +15,11 @@ You are writing one 45-75 second vertical video for REALITY, REWRITTEN ("What if
 1. hook (0-3 s): a cold open INSIDE the changed world: a moment with characters that shows the rule (a line,
    a sound, a reaction) so the viewer works out what changed. No narrator announcement, no "Rewrite one rule".
 2. premise (3-10 s): the narrator confirms the rule in a line or two. What changes, what doesn't.
-3. timeline (10-35 s): stamped escalation, at least 4 stamps in order: DAY 1 -> WEEK 1 -> MONTH 1 -> YEAR 1
-   (-> GENERATIONS). Each stamp beat gets an on-screen stamp overlay.
+3. timeline (10-35 s): stamped escalation, at least 4 stamps that rise. Preferred (Francis 2026-12-25): follow
+   one character through their life, stamped by age (AGE 5 -> AGE 16 -> AGE 18 -> AGE 36), in a world that has
+   been this way since before they were born. Time since the change (DAY 1 -> WEEK 1 -> MONTH 1 -> YEAR 1) still
+   works, but never mix the two. Each stamp beat gets an on-screen stamp overlay; its `sub` names the moment
+   ("CHRISTMAS EVE", "THE ELECTION").
 4. twist (35-55 s): the consequence nobody saw coming.
 5. ending: {{ending_rule}} No moral, no lesson, no "that's why". Finish on "Reality... rewritten."
 - Three tiers of impact must all appear (beat `tier`): micro (body, feelings, relationships),
@@ -24,7 +27,12 @@ You are writing one 45-75 second vertical video for REALITY, REWRITTEN ("What if
 - A story, not a list: follow one character through the timeline (the hook's character is ideal) while the
   world escalates around them, and pay the hook off at the end. Let dialogue (`say`) and pictures carry
   scenes; the narrator only says what the picture can't.
-- 110-185 narrated words (aim 125+). One sentence or two per beat; every beat 1.5-4.5 s and changes the picture.
+- Stakes and drama (Francis 2026-12-25: "story isnt dramatic enough"; "the im fine ping is stupid"): no trivial
+  everyday lies with nothing riding on them. Each stage should cost the character more (love, family, freedom,
+  safety), the world should turn on them, and the twist should cost something. A clever, low-stakes payoff is
+  not enough.
+- 80-110 words of narration plus lines (70-130 allowed): the narrator reads at about 120 wpm, normal speed, never
+  sped up. One sentence or two per beat; every beat 1.5-4.5 s and changes the picture.
 - Entertain and make people think. No teachable moment. Not clinical: no diagnosis, disorders, therapy talk.
 - Grounding: be creative in how you interpret real findings, but never make things up from thin air:
   no invented studies, quotes or statistics. Speculation should sound like speculation.
@@ -38,12 +46,27 @@ hero: {action, ping}  actions: idle | walk | talk | point | cover_mouth | shrug 
      wave | cheer | arms_crossed | facepalm
 cast: [ids] extra named characters on screen; acts: {id: action}; focus: id the camera frames (default the hero)
 faces: {id or "crowd": neutral | smile | happy | shock | worried | smug | angry | crying} (a ping still shocks)
+ages: {id: kid | teen} how old a character is in this shot (adult by default; a kid can borrow a child voice)
+seats: [id or null, ...] dining only: who sits in the four seats (back left, back right, left end, right end).
+     Neighbours frame best in close shots: back left + back right, or back right + right end; the left end only
+     reads in wide shots. Kids at the table should sit beside whoever they talk to.
+standing: [id] dining only: someone standing over the table, behind and between the back chairs (an agent)
+props: [xmas] set dressing (tree, fairy lights, presents)
+Sit actions (dining) carry the emotion, because the cast's faces don't change: sit | sit_sad (head down) |
+     sit_cross (arms folded) | sit_cover (hand to mouth) | sit_shock (arms up) | sit_cheer; standing extras: slump,
+     think. A character's own ping makes them flinch for a moment.
 fx: ping | ping_many | ping_few | memory_glow | sun_rise | confetti
      (pings come from the hero when the shot has one, otherwise from people in the crowd; a crowd ping_many is a
      burst in the first half of the beat, so the line after it lands in silence)
 overlay: {kind: title | stamp | question | logo, text}
-say: [{who, text, lie?, before?}] on-screen lines with speech bubbles, each in the character's own voice; a line
-     with lie: true pings right after it. Cast members carry a model number (bible/visual3d.yaml cast sheet).
+say: [{who, text, lie?, before?, voice?, hold?}] on-screen lines with speech bubbles, each in the character's own
+     voice; a line with lie: true pings right after it; `voice` borrows another casting role (Sam at five speaks
+     with kid_1); `hold` leaves that many seconds of dead air after the line, where the audience waits for a ping
+     that never comes (pair it with music: drop). Cast members carry a model number (bible/visual3d.yaml cast
+     sheet) and may wear `gear` (agent: dark cap and black glasses, so a second use of a model reads as a
+     different person).
+sfx: beat-level sound cue by keyword (knock, tick, ding, thud, whoosh...); sfx_at: "end" lands it just before
+     the cut, so the next shot answers it (a knock, then the agent at the table).
 Keep each character in one place: dinner seats, office desk, podiums and the front-row seat are fixed.
 
 ## Score cues (optional beat field `music`)

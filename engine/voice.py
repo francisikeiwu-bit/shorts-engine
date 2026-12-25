@@ -175,7 +175,7 @@ def normalise(script: dict) -> dict:
     """Turns a REALITY, REWRITTEN script into voicer `lines`.
 
     `vo` is the narrator: an off-screen voice, never a character. `say` holds on-screen characters' lines
-    ({"who": cast id, "text", "lie": bool, "before": bool}); each character has its own voice, distinct from
+    ({"who": cast id, "text", "lie": bool, "before": bool, "hold": seconds of dead air after it}); each character has its own voice, distinct from
     the narrator. Character lines follow the narrator in a beat unless `before` is set.
     """
     cast = script.setdefault("cast", [])
@@ -187,8 +187,9 @@ def normalise(script: dict) -> dict:
         narr = [{"speaker": "narrator", "text": b["vo"]}] if b.get("vo", "").strip() else []
         def line(s: dict) -> dict:
             out = {"speaker": s["who"], "text": s["text"], "lie": bool(s.get("lie"))}
-            if s.get("voice"):
-                out["voice"] = s["voice"]
+            for k in ("voice", "hold"):
+                if s.get(k):
+                    out[k] = s[k]
             return out
 
         before = [line(s) for s in b.get("say", []) if s.get("before")]
@@ -213,8 +214,9 @@ def build_timeline(script: dict, durations: dict) -> dict:
             if line.get("lie"):
                 entry["lie"] = True
             lines.append(entry)
-            # a lie gets room for its ping before the next line
-            cursor += d + LINE_GAP + (0.35 if line.get("lie") else 0)
+            # a lie gets room for its ping before the next line; a line with `hold` leaves that much dead air
+            # after it, where the audience waits for a ping that never comes
+            cursor += d + LINE_GAP + (0.35 if line.get("lie") else 0) + float(line.get("hold", 0))
         # Beats follow the voice (fast pacing): as long as the narration plus a breath, never under MIN_BEAT.
         length = max(MIN_BEAT, cursor - LINE_GAP + BEAT_PAD)
         beats_out.append({"index": bi, "start": round(t, 3), "end": round(t + length, 3), "planned": planned,

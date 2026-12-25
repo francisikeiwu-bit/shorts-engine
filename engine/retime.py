@@ -26,7 +26,8 @@ def retime(script: dict, bible: Bible) -> list[str]:
     for i, b in enumerate(script["beats"]):
         said = " ".join(x["text"] for x in b.get("say", []))
         lies = sum(1 for x in b.get("say", []) if x.get("lie"))
-        need = _words(b["vo"]) / wps + _words(said) / cps + BREATH + 0.35 * lies
+        held = sum(float(x.get("hold", 0)) for x in b.get("say", []))  # dead air where a ping never comes
+        need = _words(b["vo"]) / wps + _words(said) / cps + BREATH + 0.35 * lies + held
         if need > hi + 0.01:
             problems.append(f"Beat {i} needs {need:.1f}s for its words (max {hi}s): trim or split")
         d = round(min(hi, max(lo, need)) * 4) / 4  # quarter-second grid
