@@ -47,3 +47,12 @@ def test_the_score_plan_tiles_the_cut_in_sections_the_music_api_accepts():
     ms = [s["duration_ms"] for s in plan["sections"]]
     assert min(ms) >= MIN_SECTION_MS
     assert sum(ms) == round(t * 1000)
+
+
+def test_the_upload_pack_credits_every_downloaded_model():
+    from pathlib import Path
+    from engine.publish import credits, pack
+
+    text = Path("render/public/models/cast/CREDITS.md").read_text(encoding="utf-8")
+    assert len(credits()) == text.count("\n## ")
+    assert "CC BY 4.0" in pack(Path("videos/pilot01-lies-make-a-sound"))
