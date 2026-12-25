@@ -9,6 +9,8 @@ Coordinates follow blender/world.py: characters stand around the origin, the cam
   - the road behind the camera (y from -12 to -4), and a second row of buildings beyond it, so turning
     shots never see empty space.
 Textures are scaled down to 1024 px to keep the file small enough for the renderer.
+After exporting, run blender/scrub_logos.py on the GLB: the packs' mailbox, bin and bus-stop posters carry
+real brand logos, which it paints over with plain or made-up designs.
 """
 from __future__ import annotations
 
@@ -148,7 +150,7 @@ def build(kits: Path, out: Path):
     place(P("FireHydrant"), (3.2, -3.0, 0))
     place(P("ParkingMeter"), (-3.5, -3.3, 0))
     place(P("ParkingMeter"), (8.5, -3.3, 0))
-    place(P("PostBox"), (-12.5, -3.0, 0))
+    place(P("PostBox"), (-13.4, 6.2, 0))  # by the shop row: on the kerb it blocked the town shot's foreground
     place(P("Utility"), (14.5, 6.0, 0), rot=math.pi)
     place(P("Dumpster"), (17.5, 5.6, 0), rot=math.pi / 2)
     place(P("PostBarrier"), (-2.0, -3.6, 0))
