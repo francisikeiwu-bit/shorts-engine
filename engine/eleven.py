@@ -44,11 +44,21 @@ def _raw(method: str, path: str, body: dict | None = None, params: dict | None =
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method,
                                  headers={"xi-api-key": _key(), "Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=180) as r:
-            return r.read()
-    except urllib.error.HTTPError as e:
-        raise ElevenError(method, path, e.code, e.read())
+    import time
+
+    for attempt in range(7):
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            body = e.read()
+            if e.code == 429 and attempt < 6:  # too many at once (Starter allows 3); a refused call costs nothing
+                wait = 5 * 2 ** attempt
+                print(f"  ElevenLabs busy (429), waiting {wait}s")
+                time.sleep(wait)
+                continue
+            raise ElevenError(method, path, e.code, body)
+    raise AssertionError("unreachable")
 
 
 def _request(method: str, path: str, body: dict | None = None, params: dict | None = None) -> dict:

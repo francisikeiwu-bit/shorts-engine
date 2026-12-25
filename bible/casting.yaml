@@ -11,8 +11,10 @@ roles:
   # Same voice, more expressive: Chatterbox (free, MIT) cloned from a Kokoro clip. Trial with NARRATOR_ROLE=narrator_chatterbox.
   narrator_chatterbox: {engine: chatterbox, ref: bible/voice_ref/archivist-kokoro.wav, exaggeration: 0.6, cfg: 0.4}
   # ElevenLabs narrator trial (Francis 2026-12-25: "sped up 1 and 8, normal 5 and 6"); voice ids from the audition.
-  narrator_el_george_fast: {engine: elevenlabs, voice_id: JBFqnCBsd6RMkjVDRZzb, model: eleven_v4, speed: 1.2}
-  narrator_el_david_fast: {engine: elevenlabs, voice_id: LTo9oDjTW1FdEgMfiXWQ, model: eleven_v4, speed: 1.2}
+  # eleven_v4 ignored speed 1.2 (same length as 1.0), so "fast" is done locally for free: pauses over
+  # 0.35 s are cut down to it, then a pitch-preserving tempo of 1.2.
+  narrator_el_george_fast: {engine: elevenlabs, voice_id: JBFqnCBsd6RMkjVDRZzb, model: eleven_v4, tempo: 1.2, max_pause: 0.35}
+  narrator_el_david_fast: {engine: elevenlabs, voice_id: LTo9oDjTW1FdEgMfiXWQ, model: eleven_v4, tempo: 1.2, max_pause: 0.35}
   narrator_el_harry: {engine: elevenlabs, voice_id: SOYHLrjzK2X1ezoPC6cr, model: eleven_v4, speed: 1.0}
   narrator_el_liam: {engine: elevenlabs, voice_id: TX3LPaxmHKxFdv7VOQHJ, model: eleven_v4, speed: 1.0}
   # On-screen characters. None may share the narrator's voice (gate checks): the narrator is never a character.

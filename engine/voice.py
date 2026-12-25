@@ -22,6 +22,62 @@ LINE_GAP = 0.12      # seconds of air between lines inside a beat
 BEAT_PAD = 0.15      # seconds of air at the end of each beat
 MIN_BEAT = 1.5       # shortest beat on screen
 MAX_SECONDS = 73.0   # bible max is 75 s; leave a little headroom
+
+
+def _tempo(audio, rate: int, tempo: float):
+    """Pitch-preserving speed-up with ffmpeg (Rubber Band if built in, else atempo). Free: no new read."""
+    import subprocess
+
+    import numpy as np
+
+    raw = np.asarray(audio, dtype="<f4").tobytes()
+    for filt in (f"rubberband=tempo={tempo}:pitchq=quality", f"atempo={tempo}"):
+        try:
+            out = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "f32le", "-ar", str(rate), "-ac", "1", "-i", "pipe:0",
+                                  "-af", filt, "-f", "f32le", "-ar", str(rate), "-ac", "1", "pipe:1"],
+                                 input=raw, capture_output=True, check=True).stdout
+            return np.frombuffer(out, dtype="<f4").copy()
+        except (subprocess.CalledProcessError, FileNotFoundError) as exc:
+            print(f"  {filt.split('=')[0]} unavailable ({exc}); trying the next filter")
+    raise SystemExit("ffmpeg could not change the tempo; install ffmpeg on the voice runner")
+
+
+def tighten(audio, words: list[dict], rate: int, tempo: float = 1.0, max_pause: float | None = None):
+    """Speeds a finished read up without asking the voice service again: pauses between words longer
+    than `max_pause` seconds are cut down to it (from their middle), then the tempo rises.
+    Returns (audio, words) with the word timings moved to match."""
+    import numpy as np
+
+    audio = np.asarray(audio, dtype="float32")
+    words = [dict(w) for w in words]
+    if max_pause is not None and words:
+        keep, cut_before, removed = [], [], 0.0
+        pos = 0
+        lead_end = max(0.0, words[0]["start"] - 0.08)
+        gaps = [(0.0, lead_end)] if lead_end > 0 else []
+        for a, b in zip(words, words[1:]):
+            gap = b["start"] - a["end"]
+            if gap > max_pause:
+                mid = (a["end"] + b["start"]) / 2
+                gaps.append((mid - (gap - max_pause) / 2, mid + (gap - max_pause) / 2))
+        tail = words[-1]["end"] + 0.25
+        if tail < len(audio) / rate:
+            gaps.append((tail, len(audio) / rate))
+        for g0, g1 in gaps:
+            i0, i1 = int(g0 * rate), int(g1 * rate)
+            keep.append(audio[pos:i0])
+            pos = i1
+            cut_before.append((g1, g1 - g0))
+        keep.append(audio[pos:])
+        audio = np.concatenate(keep) if keep else audio
+        for w in words:
+            shift = sum(d for t, d in cut_before if t <= w["start"] + 1e-6)
+            w["start"], w["end"] = round(w["start"] - shift, 3), round(w["end"] - shift, 3)
+    if tempo and abs(tempo - 1.0) > 1e-3:
+        audio = _tempo(audio, rate, tempo)
+        for w in words:
+            w["start"], w["end"] = round(w["start"] / tempo, 3), round(w["end"] / tempo, 3)
+    return audio, words
 MAX_SPEED = 1.35
 
 
@@ -163,7 +219,9 @@ def _voice_all(script: dict, casting: dict, short_dir: Path, speed: float):
     roles = _roles(script)
     v = Voicer(casting)
     v.speed = speed
-    (short_dir / "audio").mkdir(exist_ok=True)
+    (short_dir / "audio" / "raw").mkdir(parents=True, exist_ok=True)
+    reuse = load_reuse(script, casting)
+    raw_words = {}
     durations, words = {}, {}
     flat = [l["text"] for b in script["beats"] for l in b["lines"]]
     k = 0
@@ -173,11 +231,56 @@ def _voice_all(script: dict, casting: dict, short_dir: Path, speed: float):
             prev_t = flat[k - 1] if k > 0 else None
             next_t = flat[k + 1] if k + 1 < len(flat) else None
             k += 1
-            audio, w = v.say_role(line["text"], role, prev_t, next_t)
+            if (bi, li) in reuse:
+                audio, w = reuse[(bi, li)]
+            else:
+                audio, w = v.say_role(line["text"], role, prev_t, next_t)
+            if role.get("engine") == "elevenlabs":
+                # keep the untouched read, so a later run can reuse it instead of paying again
+                sf.write(short_dir / f"audio/raw/b{bi:02d}_l{li}.wav", audio, v.rate)
+                raw_words[f"{bi}_{li}"] = {"text": line["text"], "words": w}
+                if role.get("tempo") or role.get("max_pause") is not None:
+                    audio, w = tighten(audio, w, v.rate, role.get("tempo", 1.0), role.get("max_pause"))
             sf.write(short_dir / f"audio/b{bi:02d}_l{li}.wav", audio, v.rate)
             durations[(bi, li)] = len(audio) / v.rate
             words[(bi, li)] = w
+    if raw_words:
+        (short_dir / "audio/raw/words.json").write_text(json.dumps(raw_words, indent=1) + "\n", encoding="utf-8")
     return v, durations, words
+
+
+def load_reuse(script: dict, casting: dict) -> dict:
+    """ElevenLabs reads from an earlier run (REUSE_VOICE_DIR = its voice artifact), keyed (beat, line).
+    Only lines with the same text and a paid voice are taken: these cost nothing to voice again."""
+    import soundfile as sf
+
+    d = os.environ.get("REUSE_VOICE_DIR")
+    if not d or not Path(d).is_dir():
+        return {}
+    d = Path(d)
+    roles = _roles(script)
+    raw = json.loads((d / "audio/raw/words.json").read_text(encoding="utf-8")) if (d / "audio/raw/words.json").exists() else {}
+    old = {}
+    if (d / "timeline.json").exists():  # older runs: the files are the untouched reads; words are absolute
+        for beat in json.loads((d / "timeline.json").read_text(encoding="utf-8"))["beats"]:
+            for li, line in enumerate(beat["lines"]):
+                rel = [{**w, "start": round(w["start"] - line["start"], 3), "end": round(w["end"] - line["start"], 3)}
+                       for w in line.get("words", [])]
+                old[(beat["index"], li)] = (line["text"], d / line["file"], rel)
+    out = {}
+    for bi, beat in enumerate(script["beats"]):
+        for li, line in enumerate(beat["lines"]):
+            if casting["roles"][roles[line["speaker"]]].get("engine") != "elevenlabs":
+                continue
+            r = raw.get(f"{bi}_{li}")
+            if r and r["text"] == line["text"] and (d / f"audio/raw/b{bi:02d}_l{li}.wav").exists():
+                audio, _ = sf.read(d / f"audio/raw/b{bi:02d}_l{li}.wav", dtype="float32")
+                out[(bi, li)] = (audio, r["words"])
+            elif (bi, li) in old and old[(bi, li)][0] == line["text"] and old[(bi, li)][1].exists() and not raw:
+                audio, _ = sf.read(old[(bi, li)][1], dtype="float32")
+                out[(bi, li)] = (audio, old[(bi, li)][2])
+    print(f"Reusing {len(out)} ElevenLabs reads from {d}")
+    return out
 
 
 def voice_short(short_dir: Path) -> dict:
@@ -189,9 +292,11 @@ def voice_short(short_dir: Path) -> dict:
     speed = casting.get("speed", 1.0)
     paid = eleven_chars(script, casting)
     if paid:
-        print(f"ElevenLabs: {paid} characters (about {paid} credits) for this Short; budget {ELEVEN_BUDGET}")
-        if paid > ELEVEN_BUDGET:
-            raise SystemExit(f"{paid} ElevenLabs characters is over the {ELEVEN_BUDGET} budget (ELEVEN_CHAR_BUDGET)")
+        reused = load_reuse(script, casting)
+        new_chars = paid - sum(len(script["beats"][bi]["lines"][li]["text"]) for bi, li in reused)
+        print(f"ElevenLabs: {paid} characters in this Short, {new_chars} to buy (about {new_chars} credits); budget {ELEVEN_BUDGET}")
+        if new_chars > ELEVEN_BUDGET:
+            raise SystemExit(f"{new_chars} ElevenLabs characters is over the {ELEVEN_BUDGET} budget (ELEVEN_CHAR_BUDGET)")
     v, durations, words = _voice_all(script, casting, short_dir, speed)
     timeline = build_timeline(script, durations)
     # Too long once voiced: speed the whole read up a little at a time (beats never shrink below
