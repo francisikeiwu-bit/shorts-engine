@@ -102,7 +102,7 @@ jobs:
         run: |
           npm ci
           npx remotion browser ensure
-          npx remotion render src/index.ts Reality "out/pic.mp4" --props="props/$ID-${{ matrix.track }}.json" --gl=swangle --concurrency=100% --muted --crf=18
+          npx remotion render src/index.ts Reality "out/pic.mp4" --props="props/$ID-${{ matrix.track }}.json" --gl=swangle --concurrency=100% --muted --crf=18 --timeout=240000
       - name: Add each soundtrack
         env:
           GH_TOKEN: ${{ github.token }}
