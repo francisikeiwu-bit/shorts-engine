@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "failures": [],
+  "flags": [],
+  "stats": {
+    "duration_s": 61.5,
+    "stamps": [
+      "AGE 7",
+      "AGE 9",
+      "AGE 17",
+      "AGE 34"
+    ],
+    "words": 99,
+    "wpm": 135
+  }
+}

@@ -1,0 +1,666 @@
+{
+  "id": "pilot02-the-distance",
+  "concept": 21,
+  "series": "day1_year1",
+  "pillar": "being_human",
+  "trial": false,
+  "titles": [
+    "What If You Felt Everything the Person Next to You Feels?",
+    "She Felt All of Her Mum's Pain. Then the Government Stepped In.",
+    "Nobody Will Sit Beside Her"
+  ],
+  "cover_text": "YOU FEEL THEIR PAIN",
+  "description": "In Maya's world you feel whatever the person beside you feels. So what happens to the people who are in pain?\n\nA work of fiction.",
+  "ending_type": "lingering_question",
+  "cast": [
+    {
+      "id": "narrator",
+      "voice": "narrator"
+    },
+    {
+      "id": "hero",
+      "voice": "female_1",
+      "model": 3
+    },
+    {
+      "id": "mum",
+      "voice": "older_f",
+      "model": 8
+    },
+    {
+      "id": "dad",
+      "voice": "male_2",
+      "model": 1
+    },
+    {
+      "id": "minister",
+      "voice": "leader_1",
+      "model": 9
+    },
+    {
+      "id": "agent",
+      "voice": "agent_1",
+      "model": 9,
+      "gear": "agent"
+    },
+    {
+      "id": "lily",
+      "voice": "kid_2",
+      "model": 2
+    }
+  ],
+  "beats": [
+    {
+      "t": [
+        0.0,
+        1.5
+      ],
+      "section": "hook",
+      "vo": "",
+      "shot": {
+        "env": "dining",
+        "time": "night",
+        "camera": "close",
+        "hero": {
+          "action": "sit"
+        },
+        "seats": [
+          "dad",
+          "hero",
+          null,
+          "mum"
+        ],
+        "ages": {
+          "hero": "kid"
+        },
+        "focus": "dad",
+        "acts": {
+          "dad": "sit_shock"
+        },
+        "notes": "Family dinner. Dad slices bread and cuts his finger. He yells, and at the same instant Mum and seven-year-old Maya yell too, clutching their own hands."
+      },
+      "say": [
+        {
+          "who": "dad",
+          "text": "Ow!"
+        },
+        {
+          "who": "mum",
+          "text": "Ow!"
+        },
+        {
+          "who": "hero",
+          "voice": "kid_1",
+          "text": "Ow!"
+        }
+      ],
+      "sfx": "crowd_gasp"
+    },
+    {
+      "t": [
+        1.5,
+        6.0
+      ],
+      "section": "premise",
+      "vo": "In Maya's world, you feel whatever the person next to you feels.",
+      "shot": {
+        "env": "dining",
+        "time": "night",
+        "camera": "push_in",
+        "hero": {
+          "action": "sit_cover"
+        },
+        "seats": [
+          "dad",
+          "hero",
+          null,
+          "mum"
+        ],
+        "ages": {
+          "hero": "kid"
+        },
+        "acts": {
+          "mum": "sit_cover",
+          "dad": "sit_shock"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "AGE 7",
+          "sub": "DINNER"
+        },
+        "notes": "All three of them nursing the same invisible cut."
+      },
+      "stamp": "AGE 7",
+      "tier": "micro"
+    },
+    {
+      "t": [
+        6.0,
+        10.5
+      ],
+      "section": "premise",
+      "vo": "Every cut. Every heartbreak. So people keep their distance.",
+      "shot": {
+        "env": "town",
+        "time": "day",
+        "camera": "orbit",
+        "crowd": {
+          "count": 45,
+          "behaviour": "apart"
+        },
+        "notes": "A busy street where everyone walks a careful arm's length from everyone else. Nobody touches."
+      }
+    },
+    {
+      "t": [
+        10.5,
+        15.0
+      ],
+      "section": "timeline",
+      "vo": "When Mum got sick, nobody would come near her. Not even the doctors.",
+      "shot": {
+        "env": "dining",
+        "time": "night",
+        "camera": "close",
+        "hero": {
+          "action": "sit"
+        },
+        "seats": [
+          "mum",
+          "hero",
+          null,
+          null
+        ],
+        "ages": {
+          "hero": "kid"
+        },
+        "acts": {
+          "mum": "sit_sad"
+        },
+        "focus": "mum",
+        "overlay": {
+          "kind": "stamp",
+          "text": "AGE 9",
+          "sub": "THE DIAGNOSIS"
+        },
+        "notes": "Dad's chair is empty now. Mum hunched over the table, Maya beside her."
+      },
+      "stamp": "AGE 9",
+      "tier": "niche",
+      "music": "thin",
+      "amb": "dinner_tense"
+    },
+    {
+      "t": [
+        15.0,
+        19.5
+      ],
+      "section": "timeline",
+      "vo": "Maya sat beside her anyway. Every night. She felt all of it.",
+      "shot": {
+        "env": "dining",
+        "time": "night",
+        "camera": "push_in",
+        "hero": {
+          "action": "sit_sad"
+        },
+        "seats": [
+          "mum",
+          "hero",
+          null,
+          null
+        ],
+        "ages": {
+          "hero": "teen"
+        },
+        "acts": {
+          "mum": "sit_sad"
+        },
+        "notes": "Years pass in one push-in: the girl becomes a teenager, still in the same seat, bent with the same pain as her mother."
+      },
+      "stamp": "AGE 9",
+      "tier": "micro",
+      "music": "build",
+      "amb": "dinner_tense"
+    },
+    {
+      "t": [
+        19.5,
+        23.75
+      ],
+      "section": "timeline",
+      "vo": "Then a minister made the country a promise.",
+      "shot": {
+        "env": "stage",
+        "time": "night",
+        "camera": "low",
+        "crowd": {
+          "count": 60,
+          "behaviour": "freeze"
+        },
+        "hero": {
+          "action": "sit"
+        },
+        "ages": {
+          "hero": "teen"
+        },
+        "cast": [
+          "minister"
+        ],
+        "focus": "minister",
+        "acts": {
+          "minister": "point"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "AGE 17",
+          "sub": "THE DISTANCE"
+        },
+        "notes": "A packed hall. The minister at the podium."
+      },
+      "stamp": "AGE 17",
+      "tier": "societal",
+      "music": "build"
+    },
+    {
+      "t": [
+        23.75,
+        28.25
+      ],
+      "section": "timeline",
+      "vo": "",
+      "shot": {
+        "env": "stage",
+        "time": "night",
+        "camera": "close",
+        "crowd": {
+          "count": 60,
+          "behaviour": "freeze"
+        },
+        "cast": [
+          "minister"
+        ],
+        "focus": "minister",
+        "acts": {
+          "minister": "point"
+        },
+        "notes": "Close on him as he says it, calm and certain."
+      },
+      "stamp": "AGE 17",
+      "tier": "societal",
+      "music": "drop",
+      "amb": "hall_hush",
+      "say": [
+        {
+          "who": "minister",
+          "text": "The sick will go somewhere far away. You will never have to feel them again.",
+          "hold": 0.4
+        }
+      ]
+    },
+    {
+      "t": [
+        28.25,
+        30.5
+      ],
+      "section": "timeline",
+      "vo": "The whole country cheered.",
+      "shot": {
+        "env": "stage",
+        "time": "night",
+        "camera": "pull_out",
+        "crowd": {
+          "count": 60,
+          "behaviour": "cheer"
+        },
+        "hero": {
+          "action": "sit_sad"
+        },
+        "ages": {
+          "hero": "teen"
+        },
+        "cast": [
+          "minister"
+        ],
+        "focus": "hero",
+        "acts": {
+          "minister": "wave"
+        },
+        "notes": "The hall on its feet. Teenage Maya in the front row, the only one not cheering."
+      },
+      "stamp": "AGE 17",
+      "tier": "societal",
+      "music": "hit",
+      "sfx": "crowd_cheer"
+    },
+    {
+      "t": [
+        30.5,
+        33.25
+      ],
+      "section": "timeline",
+      "vo": "",
+      "shot": {
+        "env": "dining",
+        "time": "night",
+        "camera": "close",
+        "hero": {
+          "action": "sit_shock"
+        },
+        "seats": [
+          "mum",
+          "hero",
+          null,
+          null
+        ],
+        "ages": {
+          "hero": "teen"
+        },
+        "standing": [
+          "agent"
+        ],
+        "focus": "mum",
+        "acts": {
+          "mum": "sit_sad"
+        },
+        "notes": "Home. An agent in black stands at the end of the table. Mum doesn't fight."
+      },
+      "stamp": "AGE 17",
+      "tier": "micro",
+      "amb": "dinner_tense",
+      "say": [
+        {
+          "who": "agent",
+          "text": "It's time."
+        },
+        {
+          "who": "mum",
+          "text": "Don't follow me, Maya.",
+          "hold": 0.3
+        }
+      ]
+    },
+    {
+      "t": [
+        33.25,
+        37.5
+      ],
+      "section": "timeline",
+      "vo": "For the first time in years, nothing hurt.",
+      "shot": {
+        "env": "dining",
+        "time": "night",
+        "camera": "pull_out",
+        "hero": {
+          "action": "sit_sad"
+        },
+        "seats": [
+          null,
+          "hero",
+          null,
+          null
+        ],
+        "ages": {
+          "hero": "teen"
+        },
+        "notes": "The same table. Mum's chair is empty. Maya alone."
+      },
+      "stamp": "AGE 17",
+      "tier": "micro",
+      "music": "thin",
+      "amb": "dinner_tense",
+      "sfx": "boots_door"
+    },
+    {
+      "t": [
+        37.5,
+        41.25
+      ],
+      "section": "twist",
+      "vo": "Seventeen years later, Maya feels it too.",
+      "shot": {
+        "env": "dining",
+        "time": "day",
+        "camera": "wide",
+        "hero": {
+          "action": "sit_sad"
+        },
+        "seats": [
+          null,
+          "hero",
+          null,
+          "lily"
+        ],
+        "ages": {
+          "lily": "kid"
+        },
+        "acts": {
+          "lily": "sit"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "AGE 34",
+          "sub": "THE DIAGNOSIS"
+        },
+        "notes": "The same room, years on. Maya, grown up and ill, at her mother's old table. Her little daughter Lily at the far end."
+      },
+      "stamp": "AGE 34",
+      "tier": "micro",
+      "music": "build"
+    },
+    {
+      "t": [
+        41.25,
+        45.75
+      ],
+      "section": "twist",
+      "vo": "",
+      "shot": {
+        "env": "dining",
+        "time": "day",
+        "camera": "close",
+        "hero": {
+          "action": "sit"
+        },
+        "seats": [
+          null,
+          "hero",
+          null,
+          "lily"
+        ],
+        "ages": {
+          "lily": "kid"
+        },
+        "focus": "hero",
+        "acts": {
+          "lily": "sit_cheer"
+        },
+        "notes": "Lily wants to come and sit by her mum. Maya keeps her away, smiling hard."
+      },
+      "stamp": "AGE 34",
+      "tier": "micro",
+      "music": "drop",
+      "say": [
+        {
+          "who": "lily",
+          "text": "Mummy, can I sit next to you?"
+        },
+        {
+          "who": "hero",
+          "text": "Not today, sweetheart.",
+          "hold": 0.8
+        }
+      ],
+      "sfx": "door_knock",
+      "sfx_at": "end"
+    },
+    {
+      "t": [
+        45.75,
+        48.5
+      ],
+      "section": "twist",
+      "vo": "",
+      "shot": {
+        "env": "dining",
+        "time": "day",
+        "camera": "close",
+        "hero": {
+          "action": "sit"
+        },
+        "seats": [
+          null,
+          "hero",
+          null,
+          "lily"
+        ],
+        "ages": {
+          "lily": "kid"
+        },
+        "standing": [
+          "agent"
+        ],
+        "focus": "hero",
+        "acts": {
+          "lily": "sit_shock"
+        },
+        "notes": "The agent at the end of the table. Lily stares at him, then at her mum."
+      },
+      "stamp": "AGE 34",
+      "tier": "micro",
+      "music": "thin",
+      "say": [
+        {
+          "who": "agent",
+          "text": "You called us?"
+        },
+        {
+          "who": "hero",
+          "text": "I'm ready.",
+          "hold": 0.6
+        }
+      ]
+    },
+    {
+      "t": [
+        48.5,
+        52.75
+      ],
+      "section": "twist",
+      "vo": "She sat beside her mother for eight years.",
+      "shot": {
+        "env": "dining",
+        "time": "day",
+        "camera": "wide",
+        "hero": {
+          "action": "sit_sad"
+        },
+        "seats": [
+          null,
+          "hero",
+          null,
+          "lily"
+        ],
+        "ages": {
+          "lily": "kid"
+        },
+        "standing": [
+          "agent"
+        ],
+        "acts": {
+          "lily": "sit_sad"
+        },
+        "notes": "Wide: Maya, her daughter, the agent waiting. Nobody moves closer."
+      },
+      "stamp": "AGE 34",
+      "tier": "micro",
+      "music": "thin"
+    },
+    {
+      "t": [
+        52.75,
+        55.5
+      ],
+      "section": "twist",
+      "vo": "Nobody will sit beside her.",
+      "shot": {
+        "env": "dining",
+        "time": "day",
+        "camera": "push_in",
+        "hero": {
+          "action": "sit_sad"
+        },
+        "seats": [
+          null,
+          "hero",
+          null,
+          "lily"
+        ],
+        "ages": {
+          "lily": "kid"
+        },
+        "focus": "hero",
+        "acts": {
+          "lily": "sit_sad"
+        },
+        "notes": "Push in on Maya, alone with it."
+      },
+      "stamp": "AGE 34",
+      "tier": "micro",
+      "music": "hit"
+    },
+    {
+      "t": [
+        55.5,
+        60.0
+      ],
+      "section": "ending",
+      "vo": "Would you sit beside them... if you had to feel it?",
+      "shot": {
+        "env": "dining",
+        "time": "day",
+        "camera": "push_in",
+        "hero": {
+          "action": "sit_sad"
+        },
+        "seats": [
+          null,
+          "hero",
+          null,
+          "lily"
+        ],
+        "ages": {
+          "lily": "kid"
+        },
+        "focus": "hero",
+        "acts": {
+          "lily": "sit_sad"
+        },
+        "notes": "Push in on Maya, her daughter out of reach at the end of the table. Hold."
+      }
+    },
+    {
+      "t": [
+        60.0,
+        61.5
+      ],
+      "section": "ending",
+      "vo": "Reality... rewritten.",
+      "shot": {
+        "env": "town",
+        "time": "dusk",
+        "camera": "pull_out",
+        "crowd": {
+          "count": 50,
+          "behaviour": "apart"
+        },
+        "overlay": {
+          "kind": "logo",
+          "text": "REALITY, REWRITTEN"
+        },
+        "notes": "Wide street at dusk, everyone an arm's length apart."
+      },
+      "amb": "none"
+    }
+  ]
+}
