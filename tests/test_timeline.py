@@ -12,7 +12,7 @@ def test_timeline_beats_follow_the_voice():
     tl = build_timeline(s, durs)
     for b, tb in zip(s["beats"], tl["beats"]):
         # every line takes its second plus a gap, a lie leaves room for its ping, a held line its silence, then a breath
-        said = 0.15 + sum(1.0 + LINE_GAP + (0.35 if line.get("lie") else 0) + line.get("hold", 0) for line in b["lines"])
+        said = 0.06 + sum(1.0 + LINE_GAP + (0.35 if line.get("lie") else 0) + line.get("hold", 0) for line in b["lines"])
         assert abs((tb["end"] - tb["start"]) - max(MIN_BEAT, said - LINE_GAP + BEAT_PAD)) < 1e-6
 
 
@@ -29,7 +29,7 @@ def test_timeline_stretches_beat_when_audio_runs_long():
     tl = build_timeline(s, durs)
     assert tl["beats"][0]["stretched"] > 0
     assert tl["beats"][1]["start"] == tl["beats"][0]["end"]
-    assert tl["beats"][0]["lines"][0]["start"] == 0.15
+    assert tl["beats"][0]["lines"][0]["start"] == 0.06
 
 
 def test_characters_speak_in_their_own_lines():

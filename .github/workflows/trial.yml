@@ -21,7 +21,7 @@ on:
         required: true
         default: kokoro
       soundtracks:
-        description: "Soundtracks to output (JSON list of theme, story)"
+        description: "Soundtracks to output (JSON list of theme, story, eleven = an ElevenLabs score made for the cut)"
         required: false
         default: '["theme","story"]'
       voice_from_run:
@@ -73,7 +73,12 @@ jobs:
         run: |
           ID="${{ inputs.pilot }}"; [ "${{ matrix.ending }}" = comment ] && ID="$ID-comment"
           python -m engine.voice short "videos/$ID"
-          python -m engine.sound "videos/$ID" all
+          if echo '${{ inputs.soundtracks }}' | grep -q eleven; then
+            python -m engine.sounds score "videos/$ID" || echo "no ElevenLabs score: the story score is used"
+            python -m engine.sound "videos/$ID" eleven
+          else
+            python -m engine.sound "videos/$ID" all
+          fi
           mkdir -p out && cp -r "videos/$ID/timeline.json" "videos/$ID/audio" out/
       - uses: actions/upload-artifact@v4
         with: {name: "voice-${{ matrix.ending }}", path: out/, retention-days: 3}

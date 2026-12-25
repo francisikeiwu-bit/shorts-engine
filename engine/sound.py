@@ -177,6 +177,56 @@ def cues(text: str) -> list[str]:
     return found[:2]
 
 
+ASSETS = Path(__file__).resolve().parents[1] / "assets" / "sounds"
+
+
+def _decode(path: Path) -> np.ndarray:
+    import subprocess
+
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).astype(np.float64)
+
+
+def _sound_plan() -> dict:
+    import yaml
+
+    return yaml.safe_load((ASSETS.parents[1] / "bible" / "sounds.yaml").read_text(encoding="utf-8"))
+
+
+def _sound(name: str) -> np.ndarray | None:
+    path = ASSETS / f"{(name or '').strip()}.mp3"
+    if not name or not path.exists():
+        return None
+    x = _decode(path)
+    return x / (float(np.max(np.abs(x))) or 1.0)
+
+
+def _beds(script: dict, timeline: dict, n: int, speech: np.ndarray) -> np.ndarray:
+    """The world under the narration: a room, a street, a hall. Each shot gets its set's bed (or its own `amb`),
+    looped, faded at the cuts, a little lower under speech and in dead air."""
+    beds = _sound_plan().get("beds", {})
+    out = np.zeros(n)
+    cache: dict[str, np.ndarray | None] = {}
+    for b, sb in zip(timeline["beats"], script["beats"]):
+        name = sb.get("amb") or beds.get((sb.get("shot") or {}).get("env", ""))
+        if not name or name == "none":
+            continue
+        if name not in cache:
+            cache[name] = _sound(name)
+        x = cache[name]
+        if x is None:
+            continue
+        a, z = int(b["start"] * SR), min(n, int(b["end"] * SR))
+        seg = np.tile(x, (z - a) // len(x) + 1)[: z - a]
+        f = min(int(0.12 * SR), len(seg) // 2)
+        if f:
+            seg[:f] *= np.linspace(0, 1, f)
+            seg[-f:] *= np.linspace(1, 0, f)
+        out[a:z] += seg * (0.12 if sb.get("music") == "drop" else 0.3)
+    return out * (1 - 0.35 * np.clip(speech * 1.4, 0, 1))
+
+
 def mix(short_dir: Path, soundtrack: str | None = None) -> Path:
     """soundtrack: None = old ambient bed; "theme" = channel theme; "story" = custom beat for this story."""
     import soundfile as sf
@@ -186,11 +236,16 @@ def mix(short_dir: Path, soundtrack: str | None = None) -> Path:
     voice, sr = sf.read(short_dir / "audio" / "voice.wav", dtype="float32")
     assert sr == SR, f"expected {SR} Hz voice"
     n = len(voice)
-    if soundtrack in ("theme", "story"):
+    score = short_dir / "audio" / "score.mp3"
+    if soundtrack == "eleven" and score.exists():  # an orchestral score made for this cut (engine/sounds.py)
+        bed = _decode(score)[:n]
+        bed = bed / (float(np.max(np.abs(bed))) or 1.0) * 0.9
+        level = 0.55
+    elif soundtrack in ("theme", "story", "eleven"):
         from engine import music as songs
 
-        bed = songs.track(soundtrack, n / SR, script, timeline)[:n]
-        level = 0.34
+        bed = songs.track("story" if soundtrack == "eleven" else soundtrack, n / SR, script, timeline)[:n]
+        level = 0.55  # Francis 2026-12-25: the score "can barely be heard"
     else:
         register = script.get("pillar") or script.get("brief", {}).get("register", "reveal")
         bed = music(n / SR, register)[:n]
@@ -204,8 +259,9 @@ def mix(short_dir: Path, soundtrack: str | None = None) -> Path:
             a, z = int(line["start"] * SR), int((line["start"] + line["duration"]) * SR)
             speech[a:z] = 1
     speech = lowpass(speech, 3.0)
-    gain = level * (1 - 0.6 * np.clip(speech * 1.4, 0, 1))
+    gain = level * (1 - 0.45 * np.clip(speech * 1.4, 0, 1))
     out = voice.astype(np.float64) + bed * gain
+    out += _beds(script, timeline, n, speech)
 
     rng = np.random.default_rng(3)
     for b, sb in zip(timeline["beats"], script["beats"]):
@@ -217,16 +273,18 @@ def mix(short_dir: Path, soundtrack: str | None = None) -> Path:
             s = sfx("thud", rng) * 0.25
             a = int((b["start"] + 0.05) * SR)
             out[a:a + len(s)] += s[: max(0, n - a)]
-        for j, kind in enumerate(cues(sb.get("sfx", ""))):
+        real = _sound(sb.get("sfx", ""))
+        if real is not None:  # a recorded-style effect from assets/sounds (engine/sounds.py)
+            at = b["end"] - len(real) / SR - 0.05 if sb.get("sfx_at") == "end" else b["start"] + 0.05
+            a = max(0, int(at * SR))
+            out[a:a + len(real)] += real[: max(0, n - a)] * 0.7
+        for j, kind in enumerate([] if real is not None else cues(sb.get("sfx", ""))):
             s = sfx(kind, rng) * 0.6
             # sfx_at "end": the sound finishes just before the cut (a knock that the next shot answers)
             at = b["end"] - len(s) / SR - 0.05 if sb.get("sfx_at") == "end" else b["start"] + 0.05 + j * 0.25
             a = max(0, int(at * SR))
             out[a:a + len(s)] += s[: max(0, n - a)]
-        if sb.get("music") != "drop":  # a soft transition whoosh on every cut, except into dead air
-            out_a = int(b["start"] * SR)
-            w = sfx("whoosh", rng) * 0.08
-            out[out_a:out_a + len(w)] += w[: max(0, n - out_a)]
+        # no transition whoosh on the cuts (Francis 2026-12-25: "terrible and should be removed")
 
     peak = float(np.max(np.abs(out))) or 1.0
     out = out * min(1.0, 0.95 / peak)
@@ -238,5 +296,5 @@ def mix(short_dir: Path, soundtrack: str | None = None) -> Path:
 if __name__ == "__main__":
     # python -m engine.sound videos/<id> [theme|story|all]
     which = sys.argv[2] if len(sys.argv) > 2 else None
-    for k in (["theme", "story"] if which == "all" else [which]):
+    for k in (["theme", "story"] if which == "all" else [which]):  # "eleven": the ElevenLabs score, else the story score
         print(mix(Path(sys.argv[1]), k))

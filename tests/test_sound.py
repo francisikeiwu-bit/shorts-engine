@@ -11,3 +11,23 @@ def test_a_knock_is_three_raps():
     assert all(env[int(h * SR)] > 0.3 for h in hits)  # each rap is loud
     assert env[int(0.13 * SR):int(0.16 * SR)].max() < env.max() / 3  # and they're separate
     assert cues("a knock at the door") == ["knock"]
+
+
+def test_every_set_bed_and_named_effect_is_in_the_sound_plan():
+    from engine.sound import _sound_plan
+
+    plan = _sound_plan()
+    for env, name in plan["beds"].items():
+        assert name in plan["sounds"], env
+
+
+def test_a_paid_narrator_brings_real_character_voices():
+    import yaml
+    from engine.voice import line_role
+
+    casting = yaml.safe_load(open("bible/casting.yaml"))
+    line = {"speaker": "mum", "text": "Of course he is!"}
+    free = line_role(line, {"narrator": "narrator_preview", "mum": "older_f"}, casting)
+    paid = line_role(line, {"narrator": "narrator_liam", "mum": "older_f"}, casting)
+    assert free.get("engine") != "elevenlabs"
+    assert paid["engine"] == "elevenlabs" and paid["voice_id"] != casting["roles"]["narrator_liam"]["voice_id"]

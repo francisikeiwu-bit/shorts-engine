@@ -18,8 +18,8 @@ import yaml
 
 from engine.bible import BIBLE_DIR
 
-LINE_GAP = 0.12      # seconds of air between lines inside a beat
-BEAT_PAD = 0.15      # seconds of air at the end of each beat
+LINE_GAP = 0.06      # seconds of air between lines inside a beat
+BEAT_PAD = 0.06      # seconds of air at the end of each beat
 MIN_BEAT = 1.5       # shortest beat on screen
 MAX_SECONDS = 73.0   # bible max is 75 s; leave a little headroom
 
@@ -206,7 +206,7 @@ def build_timeline(script: dict, durations: dict) -> dict:
     beats_out, t = [], 0.0
     for bi, beat in enumerate(script["beats"]):
         planned = float(beat["t"][1]) - float(beat["t"][0])
-        cursor, lines = 0.15, []
+        cursor, lines = 0.06, []
         for li, line in enumerate(beat["lines"]):
             d = durations[(bi, li)]
             entry = {"speaker": line["speaker"], "text": line["text"], "start": round(t + cursor, 3), "duration": round(d, 3),
@@ -239,7 +239,11 @@ def _roles(script: dict) -> dict:
 def line_role(line: dict, roles: dict, casting: dict) -> dict:
     """The casting role that voices a line: its own `voice` if it borrows one (Sam at five speaks with a
     child's voice), else its speaker's."""
-    return casting["roles"][line.get("voice") or roles[line["speaker"]]]
+    name = line.get("voice") or roles[line["speaker"]]
+    narrator = casting["roles"].get(roles.get("narrator", "narrator"), {})
+    if narrator.get("engine") == "elevenlabs" and name in casting.get("eleven_cast", {}):
+        return casting["eleven_cast"][name]  # real voices beside a paid narrator (Francis 2026-12-25)
+    return casting["roles"][name]
 
 
 def eleven_chars(script: dict, casting: dict) -> int:
@@ -277,6 +281,8 @@ def _voice_all(script: dict, casting: dict, short_dir: Path, speed: float):
                 raw_words[f"{bi}_{li}"] = {"text": line["text"], "words": w}
                 if role.get("tempo") or role.get("max_pause") is not None:
                     audio, w = tighten(audio, w, v.rate, role.get("tempo", 1.0), role.get("max_pause"))
+                if role.get("pitch"):  # a child: the adult read pitched up, same length
+                    audio = _pitch(audio, v.rate, role["pitch"])
             sf.write(short_dir / f"audio/b{bi:02d}_l{li}.wav", audio, v.rate)
             durations[(bi, li)] = len(audio) / v.rate
             words[(bi, li)] = w

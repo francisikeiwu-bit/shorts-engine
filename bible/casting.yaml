@@ -31,6 +31,19 @@ roles:
   older_f: {voice: bf_isabella, lang: b}
   leader_1: {voice: am_onyx, lang: a}   # the politician: deep, calm, certain
   agent_1: {voice: bm_lewis, lang: b}   # the agent who asks the question: cold, official
+# Francis 2026-12-25: the Kokoro dialogue "sounds robotic". With an ElevenLabs narrator (finals, after his go-ahead)
+# every character speaks with the ElevenLabs voice below instead; free previews keep the Kokoro voices above.
+# All premade voices (permanent, commercial use), none of them Liam. Kids: an adult voice pitched up locally (free).
+eleven_cast:
+  female_1: {engine: elevenlabs, voice_id: XrExE9yKIg1WjnnlVkGX, model: eleven_v4}   # Matilda
+  female_2: {engine: elevenlabs, voice_id: Xb7hH8MSUJpSbSDYk0k2, model: eleven_v4}   # Alice (British)
+  male_1: {engine: elevenlabs, voice_id: cjVigY5qzO86Huf0OWal, model: eleven_v4}     # Eric: Sam grown up
+  male_2: {engine: elevenlabs, voice_id: iP95p4xoKVk53GoZ742B, model: eleven_v4}     # Chris: Dad
+  older_f: {engine: elevenlabs, voice_id: EXAVITQu4vr4xnSDxMaL, model: eleven_v4}    # Sarah: Mum
+  leader_1: {engine: elevenlabs, voice_id: nPczCjzI2devNBz1zQrb, model: eleven_v4}   # Brian: the president
+  agent_1: {engine: elevenlabs, voice_id: pNInz6obpgDQGcFmaJgB, model: eleven_v4}    # Adam: the agent
+  kid_1: {engine: elevenlabs, voice_id: cgSgspJ2msm6clMCkdW9, model: eleven_v4, pitch: 3}  # Jessica, up: Sam at five
+  kid_2: {engine: elevenlabs, voice_id: FGY2WhTYpPnrIDTdsKH5, model: eleven_v4, pitch: 3}  # Laura, up: Lily
 sample_candidates:
   - bf_emma
   - bf_isabella

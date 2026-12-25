@@ -155,9 +155,9 @@ def drone(f: float, dur: float, rng) -> np.ndarray:
 def riser(dur: float, rng) -> np.ndarray:
     t = _t(dur)
     k = t / dur
-    noise = _hp(rng.normal(0, 1, len(t)), 1500) * k ** 2.2 * 0.16
-    tone = np.sin(2 * np.pi * np.cumsum(220 + 660 * k ** 2) / SR) * k ** 3 * 0.07
-    return noise + tone
+    # a rising string-like swell, no noise wash (that read as a drumroll)
+    tone = sum(np.sin(2 * np.pi * np.cumsum((220 + 330 * k ** 2) * m) / SR) / m for m in (1, 2, 3)) * k ** 2.5 * 0.06
+    return _lp(tone, 2500)
 
 
 def boom(rng) -> np.ndarray:
@@ -324,8 +324,7 @@ def render(song: dict, duration: float, script: dict, timeline: dict, seed: int 
             at = t + s * step
             if at >= duration:
                 break
-            fast = any(b["start"] + (b["end"] - b["start"]) * 0.45 <= at < b["end"] for b in builds)
-            if s % 2 == 0 or fast:  # the clock: 8ths, 16ths while tension builds
+            if s % 2 == 0:  # the clock: 8ths (no 16th "drumroll" on builds: Francis 2026-12-25)
                 _put(layers["tick"], tick(rng, s % 4 == 0), at)
             if s % 2 == 0:  # pizzicato ostinato on the chord: root 5th top 5th 3rd 5th top 5th
                 voice = [0, 1, 2, 1, 3, 1, 2, 1][s // 2]

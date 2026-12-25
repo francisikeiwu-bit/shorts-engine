@@ -67,6 +67,10 @@ say: [{who, text, lie?, before?, voice?, hold?}] on-screen lines with speech bub
      different person).
 sfx: beat-level sound cue by keyword (knock, tick, ding, thud, whoosh...); sfx_at: "end" lands it just before
      the cut, so the next shot answers it (a knock, then the agent at the table).
+     A name from bible/sounds.yaml (door_knock, boots_door, crowd_cheer, crowd_gasp, hall_hush) plays that
+     recorded effect instead. Anything the narrator describes should be heard: a crowd, an argument, a door.
+amb: the sound bed under a shot (bible/sounds.yaml names, e.g. debate_arguing, dinner_tense); each set has a
+     default bed (a street crowd, a murmuring hall, a warm room); "none" for silence.
 Keep each character in one place: dinner seats, office desk, podiums and the front-row seat are fixed.
 
 ## Score cues (optional beat field `music`)

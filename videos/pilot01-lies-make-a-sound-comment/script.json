@@ -195,7 +195,8 @@
       },
       "stamp": "AGE 16",
       "tier": "niche",
-      "music": "thin"
+      "music": "thin",
+      "amb": "debate_arguing"
     },
     {
       "t": [
@@ -272,9 +273,11 @@
           "who": "leader",
           "text": "No more crime. Ever.",
           "before": true,
-          "hold": 0.5
+          "hold": 0.4
         }
-      ]
+      ],
+      "amb": "none",
+      "sfx": "hall_hush"
     },
     {
       "t": [
@@ -311,7 +314,8 @@
       },
       "stamp": "AGE 16",
       "tier": "societal",
-      "music": "hit"
+      "music": "hit",
+      "sfx": "crowd_cheer"
     },
     {
       "t": [
@@ -395,7 +399,9 @@
       },
       "stamp": "AGE 18",
       "tier": "societal",
-      "music": "build"
+      "music": "build",
+      "sfx": "crowd_gasp",
+      "sfx_at": "end"
     },
     {
       "t": [
@@ -438,7 +444,8 @@
           "text": "Yes.",
           "lie": true
         }
-      ]
+      ],
+      "amb": "dinner_tense"
     },
     {
       "t": [
@@ -470,7 +477,9 @@
       },
       "stamp": "AGE 18",
       "tier": "micro",
-      "music": "thin"
+      "music": "thin",
+      "amb": "dinner_tense",
+      "sfx": "boots_door"
     },
     {
       "t": [
@@ -512,7 +521,7 @@
       "stamp": "AGE 36",
       "tier": "micro",
       "music": "build",
-      "sfx": "knock",
+      "sfx": "door_knock",
       "sfx_at": "end"
     },
     {
@@ -562,9 +571,10 @@
         {
           "who": "hero",
           "text": "Yes.",
-          "hold": 1.2
+          "hold": 0.9
         }
-      ]
+      ],
+      "amb": "dinner_tense"
     },
     {
       "t": [
@@ -610,9 +620,10 @@
         {
           "who": "hero",
           "text": "Of course we are.",
-          "hold": 0.6
+          "hold": 0.4
         }
-      ]
+      ],
+      "amb": "dinner_tense"
     },
     {
       "t": [
@@ -708,7 +719,8 @@
           "text": "REALITY, REWRITTEN"
         },
         "notes": "Wide street at dusk, everyone quiet."
-      }
+      },
+      "amb": "none"
     }
   ]
 }
