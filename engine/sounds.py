@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets" / "sounds"
 BUDGET = int(os.environ.get("ELEVEN_SOUND_BUDGET", "4000"))
 SFX_PER_SECOND = 40  # upper estimate, for the budget only
+MIN_SECTION_MS = 3000  # /v1/music refuses shorter composition sections
 
 
 def plan() -> dict:
@@ -90,16 +91,25 @@ def score_plan(script: dict, timeline: dict) -> dict:
         "ending": (["haunting", "music box returns", "unresolved", "fading"], ["resolution"]),
         "logo": (["single ominous sting", "unresolved chord"], ["melody"]),
     }
+    # the API wants every section at least 3 s: fold a short stretch into the one before it (or after, at the start)
+    merged: list[list] = []
+    for g in groups:
+        if merged and span(g[1], g[2]) < MIN_SECTION_MS:
+            merged[-1][2] = g[2]
+        elif merged and span(merged[-1][1], merged[-1][2]) < MIN_SECTION_MS:
+            merged[-1] = [g[0], merged[-1][1], g[2]]
+        else:
+            merged.append(list(g))
     sections = []
-    for job, i0, i1 in groups:
+    for job, i0, i1 in merged:
         pos, neg = style.get(job, style["timeline"])
-        ms = max(3000, span(i0, i1))  # the API wants sections of a few seconds at least
         sections.append({"section_name": f"{job} {i0}-{i1}", "positive_local_styles": pos, "negative_local_styles": neg,
-                         "duration_ms": ms, "lines": []})
-    # stretch or squeeze so the score matches the cut
-    scale = total * 1000 / sum(s["duration_ms"] for s in sections)
-    for s in sections:
-        s["duration_ms"] = int(s["duration_ms"] * scale)
+                         "duration_ms": span(i0, i1), "lines": []})
+    # the sections tile the cut exactly; the last one takes up any rounding
+    sections[-1]["duration_ms"] += int(round(total * 1000)) - sum(s["duration_ms"] for s in sections)
+    if sections[-1]["duration_ms"] < MIN_SECTION_MS and len(sections) > 1:
+        last = sections.pop()
+        sections[-1]["duration_ms"] += last["duration_ms"]
     return {"positive_global_styles": ["cinematic", "dark dystopian thriller score", "orchestral and synth", "instrumental",
                                        "tense", "film trailer"],
             "negative_global_styles": ["vocals", "lyrics", "cheesy", "lo-fi", "elevator music"],

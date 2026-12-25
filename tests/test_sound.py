@@ -31,3 +31,19 @@ def test_a_paid_narrator_brings_real_character_voices():
     paid = line_role(line, {"narrator": "narrator_liam", "mum": "older_f"}, casting)
     assert free.get("engine") != "elevenlabs"
     assert paid["engine"] == "elevenlabs" and paid["voice_id"] != casting["roles"]["narrator_liam"]["voice_id"]
+
+
+def test_the_score_plan_tiles_the_cut_in_sections_the_music_api_accepts():
+    import json
+    from engine.sounds import MIN_SECTION_MS, score_plan
+
+    script = json.load(open("tests/fixtures/pilot.json"))
+    beats, t = [], 0.0
+    for i, _ in enumerate(script["beats"]):
+        d = 1.2 if i % 3 == 0 else 3.4  # some beats far shorter than a section may be
+        beats.append({"start": t, "end": t + d})
+        t += d
+    plan = score_plan(script, {"beats": beats, "duration": t})
+    ms = [s["duration_ms"] for s in plan["sections"]]
+    assert min(ms) >= MIN_SECTION_MS
+    assert sum(ms) == round(t * 1000)
