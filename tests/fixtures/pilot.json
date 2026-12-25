@@ -6,548 +6,744 @@
   "trial": true,
   "titles": [
     "What If Every Lie Made a Sound?",
-    "Every Lie Now Goes 'Ping'. Here's Year One.",
-    "The World Where You Can Hear Lies"
+    "Born Into a World Where Every Lie Pings",
+    "Every Lie Pings. So Why Didn't His?"
   ],
   "cover_text": "EVERY LIE PINGS",
-  "description": "Tomorrow, every lie you tell makes a soft, clear ping. Day 1 to generations later.\n\nMade with AI voices and animation.",
-  "ending_type": "paradox",
+  "description": "Sam was born into a world where every lie makes a sound. So why does the most trusted man alive never ping?\n\nMade with AI voices and animation.",
+  "ending_type": "lingering_question",
+  "cast": [
+    {
+      "id": "narrator",
+      "voice": "narrator"
+    },
+    {
+      "id": "hero",
+      "voice": "male_1",
+      "model": 6
+    },
+    {
+      "id": "mum",
+      "voice": "older_f",
+      "model": 5
+    },
+    {
+      "id": "dad",
+      "voice": "male_2",
+      "model": 1
+    },
+    {
+      "id": "cousin",
+      "voice": "female_2",
+      "model": 8
+    },
+    {
+      "id": "mia",
+      "voice": "female_1",
+      "model": 4
+    },
+    {
+      "id": "leader",
+      "voice": "leader_1",
+      "model": 9
+    },
+    {
+      "id": "rival",
+      "voice": "male_2",
+      "model": 7
+    },
+    {
+      "id": "lily",
+      "voice": "kid_2",
+      "model": 2
+    }
+  ],
   "beats": [
     {
       "t": [
         0.0,
-        1.5
+        3.25
       ],
       "section": "hook",
-      "vo": "Rewrite one rule.",
+      "vo": "",
       "shot": {
-        "env": "coast",
-        "time": "golden",
-        "camera": "push_in",
-        "crowd": {
-          "count": 40,
-          "behaviour": "walk"
-        },
-        "hero": {
-          "action": "talk",
-          "ping": true
-        },
-        "fx": [
-          "ping"
+        "env": "dining",
+        "time": "night",
+        "props": [
+          "xmas"
         ],
-        "notes": "Golden-hour seaside town; one ping ring pops over the hero mid-sentence; crowd slows.",
-        "overlay": {
-          "kind": "title",
-          "text": "WHAT IF EVERY LIE MADE A SOUND?"
+        "camera": "close",
+        "hero": {
+          "action": "sit"
+        },
+        "cast": [
+          "dad",
+          "cousin"
+        ],
+        "ages": {
+          "hero": "kid"
+        },
+        "faces": {
+          "dad": "worried",
+          "cousin": "smug"
+        },
+        "notes": "Christmas Eve. Five-year-old Sam at the table, Mum beside him, the tree glowing behind them. He asks; she answers too fast. PING. Sam's face falls; Dad shoots Mum a look."
+      },
+      "say": [
+        {
+          "who": "hero",
+          "voice": "kid_1",
+          "text": "Is Santa real?"
+        },
+        {
+          "who": "mum",
+          "text": "Of course he is!",
+          "lie": true
         }
-      }
+      ]
     },
     {
       "t": [
-        1.5,
-        4.5
-      ],
-      "section": "hook",
-      "vo": "Every lie you tell now makes a sound.",
-      "shot": {
-        "env": "coast",
-        "time": "golden",
-        "camera": "orbit",
-        "crowd": {
-          "count": 40,
-          "behaviour": "walk"
-        },
-        "hero": {
-          "action": "talk",
-          "ping": true
-        },
-        "fx": [
-          "ping"
-        ],
-        "notes": "Golden-hour seaside town; one ping ring pops over the hero mid-sentence; crowd slows."
-      }
-    },
-    {
-      "t": [
-        4.5,
-        8.25
+        3.25,
+        7.5
       ],
       "section": "premise",
-      "vo": "Not loud. A soft, clear ping. No off switch. Naturally.",
+      "vo": "In Sam's world, every lie makes a sound.",
       "shot": {
-        "env": "coast",
-        "time": "golden",
+        "env": "dining",
+        "time": "night",
+        "props": [
+          "xmas"
+        ],
+        "camera": "push_in",
+        "hero": {
+          "action": "sit_sad"
+        },
+        "cast": [
+          "dad",
+          "cousin"
+        ],
+        "ages": {
+          "hero": "kid"
+        },
+        "faces": {
+          "hero": "crying",
+          "mum": "worried",
+          "dad": "worried"
+        },
+        "acts": {
+          "mum": "sit_cover",
+          "dad": "sit_cross"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "AGE 5",
+          "sub": "CHRISTMAS EVE"
+        },
+        "notes": "Slow push in on little Sam, lip wobbling. Mum can't look at him."
+      },
+      "stamp": "AGE 5",
+      "tier": "micro"
+    },
+    {
+      "t": [
+        7.5,
+        11.25
+      ],
+      "section": "premise",
+      "vo": "Believe it? Not a sound.",
+      "shot": {
+        "env": "dining",
+        "time": "night",
+        "props": [
+          "xmas"
+        ],
+        "camera": "close",
+        "hero": {
+          "action": "sit_cross"
+        },
+        "cast": [
+          "dad",
+          "cousin"
+        ],
+        "ages": {
+          "hero": "kid"
+        },
+        "faces": {
+          "hero": "angry",
+          "mum": "worried",
+          "cousin": "smile"
+        },
+        "acts": {
+          "mum": "sit_sad",
+          "cousin": "sit_cover"
+        },
+        "notes": "Sam, arms folded in spirit, says it flat. Everyone waits for a ping. Nothing. He means it."
+      },
+      "stamp": "AGE 5",
+      "tier": "micro",
+      "say": [
+        {
+          "who": "hero",
+          "voice": "kid_1",
+          "text": "I hate Christmas.",
+          "before": true
+        }
+      ]
+    },
+    {
+      "t": [
+        11.25,
+        15.5
+      ],
+      "section": "premise",
+      "vo": "It started the year before he was born.",
+      "shot": {
+        "env": "town",
+        "time": "day",
         "camera": "orbit",
         "crowd": {
-          "count": 40,
+          "count": 45,
           "behaviour": "turn"
         },
-        "hero": {
-          "action": "cover_mouth"
-        },
-        "notes": "Every head turns toward the hero."
+        "fx": [
+          "ping_many"
+        ],
+        "notes": "The world Sam grew up in: a busy street, pings popping over heads all around, people turning to stare."
       }
     },
     {
       "t": [
-        8.25,
-        11.75
+        15.5,
+        19.25
       ],
-      "section": "premise",
-      "vo": "Truth sounds like nothing. A lie sounds like... this.",
+      "section": "timeline",
+      "vo": "",
       "shot": {
         "env": "promenade",
-        "time": "golden",
+        "time": "dusk",
         "camera": "close",
-        "crowd": {
-          "count": 6,
-          "behaviour": "idle"
-        },
-        "hero": {
-          "action": "talk",
-          "ping": true
-        },
-        "fx": [
-          "ping"
-        ],
-        "notes": "Two people face to face; silence, then a ping."
-      }
-    },
-    {
-      "t": [
-        11.75,
-        14.25
-      ],
-      "section": "timeline",
-      "vo": "Day one. I love the haircut.",
-      "shot": {
-        "env": "promenade",
-        "time": "golden",
-        "camera": "push_in",
-        "crowd": {
-          "count": 12,
-          "behaviour": "freeze"
-        },
-        "hero": {
-          "action": "talk",
-          "ping": true
-        },
-        "fx": [
-          "ping"
-        ],
-        "overlay": {
-          "kind": "stamp",
-          "text": "DAY 1"
-        }
-      },
-      "stamp": "DAY 1",
-      "tier": "micro"
-    },
-    {
-      "t": [
-        14.25,
-        16.75
-      ],
-      "section": "timeline",
-      "vo": "Ping. I'm five minutes away. Ping.",
-      "shot": {
-        "env": "promenade",
-        "time": "golden",
-        "camera": "orbit",
-        "crowd": {
-          "count": 12,
-          "behaviour": "freeze"
-        },
-        "hero": {
-          "action": "talk",
-          "ping": true
-        },
-        "fx": [
-          "ping"
-        ]
-      },
-      "stamp": "DAY 1",
-      "tier": "micro"
-    },
-    {
-      "t": [
-        16.75,
-        19.5
-      ],
-      "section": "timeline",
-      "vo": "By lunch, people pause before every sentence.",
-      "shot": {
-        "env": "promenade",
-        "time": "golden",
-        "camera": "push_in",
-        "crowd": {
-          "count": 20,
-          "behaviour": "freeze"
-        },
-        "hero": {
-          "action": "cover_mouth"
-        }
-      },
-      "stamp": "DAY 1",
-      "tier": "micro"
-    },
-    {
-      "t": [
-        19.5,
-        23.25
-      ],
-      "section": "timeline",
-      "vo": "Week one. Job interviews last ninety seconds. Poker is over.",
-      "shot": {
-        "env": "room",
-        "time": "day",
-        "camera": "push_in",
-        "crowd": {
-          "count": 3,
-          "behaviour": "idle"
-        },
-        "hero": {
-          "action": "sit",
-          "ping": true
-        },
-        "fx": [
-          "ping"
-        ],
-        "overlay": {
-          "kind": "stamp",
-          "text": "WEEK 1"
-        },
-        "notes": "Interview table; candidate pings, interviewer closes folder."
-      },
-      "stamp": "WEEK 1",
-      "tier": "niche"
-    },
-    {
-      "t": [
-        23.25,
-        25.75
-      ],
-      "section": "timeline",
-      "vo": "Month one. Politicians stop taking questions.",
-      "shot": {
-        "env": "stage",
-        "time": "golden",
-        "camera": "low",
-        "crowd": {
-          "count": 50,
-          "behaviour": "idle"
-        },
         "hero": {
           "action": "idle"
         },
+        "cast": [
+          "mia"
+        ],
+        "ages": {
+          "hero": "teen",
+          "mia": "teen"
+        },
+        "crowd": {
+          "count": 12,
+          "behaviour": "idle"
+        },
         "overlay": {
           "kind": "stamp",
-          "text": "MONTH 1"
+          "text": "AGE 16",
+          "sub": "FIRST LOVE"
         },
-        "notes": "Podium, crowd waiting, speaker says nothing."
+        "notes": "Sixteen, on a street at dusk. Sam finally asks. Mia answers too quickly. PING. Her hand flies to her mouth."
       },
-      "stamp": "MONTH 1",
-      "tier": "niche"
+      "stamp": "AGE 16",
+      "tier": "micro",
+      "say": [
+        {
+          "who": "hero",
+          "text": "Do you love me?"
+        },
+        {
+          "who": "mia",
+          "text": "Of course I do.",
+          "lie": true
+        }
+      ]
     },
     {
       "t": [
-        25.75,
-        28.75
+        19.25,
+        23.5
       ],
       "section": "timeline",
-      "vo": "Silence becomes the most suspicious sound on Earth.",
+      "vo": "Here, every 'I love you' is a test.",
+      "shot": {
+        "env": "promenade",
+        "time": "dusk",
+        "camera": "push_in",
+        "hero": {
+          "action": "slump"
+        },
+        "cast": [
+          "mia"
+        ],
+        "acts": {
+          "mia": "shrug"
+        },
+        "ages": {
+          "hero": "teen",
+          "mia": "teen"
+        },
+        "crowd": {
+          "count": 12,
+          "behaviour": "turn"
+        },
+        "faces": {
+          "hero": "crying",
+          "mia": "worried",
+          "crowd": "shock"
+        },
+        "notes": "Push in on Sam's face. Passers-by heard it too."
+      },
+      "stamp": "AGE 16",
+      "tier": "micro"
+    },
+    {
+      "t": [
+        23.5,
+        27.25
+      ],
+      "section": "timeline",
+      "vo": "Ninety minutes of candidates dodging every question.",
       "shot": {
         "env": "stage",
-        "time": "golden",
-        "camera": "push_in",
-        "crowd": {
-          "count": 50,
-          "behaviour": "idle"
-        },
-        "hero": {
-          "action": "idle"
-        },
-        "notes": "Podium, crowd waiting, speaker says nothing."
-      },
-      "stamp": "MONTH 1",
-      "tier": "niche"
-    },
-    {
-      "t": [
-        28.75,
-        31.75
-      ],
-      "section": "timeline",
-      "vo": "Year one. Strange twist: most people barely ping.",
-      "shot": {
-        "env": "town",
-        "time": "golden",
-        "camera": "orbit",
-        "crowd": {
-          "count": 80,
-          "behaviour": "walk"
-        },
-        "fx": [
-          "ping_few"
-        ],
-        "notes": "Top-down crowd; only a handful of pings.",
-        "overlay": {
-          "kind": "stamp",
-          "text": "YEAR 1"
-        }
-      },
-      "stamp": "YEAR 1",
-      "tier": "societal"
-    },
-    {
-      "t": [
-        31.75,
-        36.0
-      ],
-      "section": "timeline",
-      "vo": "Researchers always suspected a few people tell most of the lies.",
-      "shot": {
-        "env": "town",
-        "time": "golden",
-        "camera": "pull_out",
-        "crowd": {
-          "count": 40,
-          "behaviour": "apart"
-        },
-        "hero": {
-          "action": "talk",
-          "ping": true
-        },
-        "fx": [
-          "ping_many"
-        ],
-        "notes": "One figure pings nonstop; the crowd edges away, leaving a ring of space."
-      },
-      "stamp": "YEAR 1",
-      "tier": "societal"
-    },
-    {
-      "t": [
-        36.0,
-        39.0
-      ],
-      "section": "timeline",
-      "vo": "Now the whole street can hear exactly who.",
-      "shot": {
-        "env": "town",
-        "time": "golden",
-        "camera": "close",
-        "crowd": {
-          "count": 40,
-          "behaviour": "apart"
-        },
-        "hero": {
-          "action": "talk",
-          "ping": true
-        },
-        "fx": [
-          "ping_many"
-        ],
-        "notes": "One figure pings nonstop; the crowd edges away, leaving a ring of space."
-      },
-      "stamp": "YEAR 1",
-      "tier": "societal"
-    },
-    {
-      "t": [
-        39.0,
-        42.5
-      ],
-      "section": "twist",
-      "vo": "But the pings that hurt aren't the big lies.",
-      "shot": {
-        "env": "room",
         "time": "night",
-        "camera": "push_in",
-        "crowd": {
-          "count": 5,
-          "behaviour": "idle"
-        },
-        "notes": "Family dinner table, warm lamp light."
-      }
-    },
-    {
-      "t": [
-        42.5,
-        44.25
-      ],
-      "section": "twist",
-      "vo": "They're the tiny ones.",
-      "shot": {
-        "env": "room",
-        "time": "night",
-        "camera": "orbit",
-        "crowd": {
-          "count": 5,
-          "behaviour": "idle"
-        },
-        "notes": "Family dinner table, warm lamp light."
-      }
-    },
-    {
-      "t": [
-        44.25,
-        48.0
-      ],
-      "section": "twist",
-      "vo": "You look great. I'm fine. Of course I remember you.",
-      "shot": {
-        "env": "room",
-        "time": "night",
-        "camera": "close",
-        "crowd": {
-          "count": 5,
-          "behaviour": "freeze"
-        },
-        "hero": {
-          "action": "talk",
-          "ping": true
-        },
-        "fx": [
-          "ping_many"
-        ],
-        "notes": "Three quick pings around the table; smiles drop."
-      }
-    },
-    {
-      "t": [
-        48.0,
-        50.5
-      ],
-      "section": "twist",
-      "vo": "Kindness was running on little lies.",
-      "shot": {
-        "env": "coast",
-        "time": "golden",
         "camera": "wide",
         "crowd": {
-          "count": 30,
-          "behaviour": "apart"
+          "count": 55,
+          "behaviour": "idle"
         },
-        "notes": "Party on the beach; people drift into separate islands of space."
-      }
-    },
-    {
-      "t": [
-        50.5,
-        53.5
-      ],
-      "section": "twist",
-      "vo": "Now every compliment sounds like a threat. Lovely.",
-      "shot": {
-        "env": "coast",
-        "time": "golden",
-        "camera": "push_in",
-        "crowd": {
-          "count": 30,
-          "behaviour": "apart"
+        "hero": {
+          "action": "sit"
         },
-        "notes": "Party on the beach; people drift into separate islands of space."
-      }
-    },
-    {
-      "t": [
-        53.5,
-        57.25
-      ],
-      "section": "twist",
-      "vo": "Generations later, kids learn one skill before they can read.",
-      "shot": {
-        "env": "town",
-        "time": "day",
-        "camera": "push_in",
-        "crowd": {
-          "count": 14,
-          "behaviour": "silent"
+        "cast": [
+          "leader",
+          "rival"
+        ],
+        "faces": {
+          "leader": "smug",
+          "rival": "worried",
+          "crowd": "neutral"
+        },
+        "acts": {
+          "leader": "shrug",
+          "rival": "shrug"
         },
         "overlay": {
           "kind": "stamp",
-          "text": "GENERATIONS"
+          "text": "AGE 30",
+          "sub": "THE ELECTION"
         },
-        "notes": "Kids in an outdoor class, all silent, mouths closed."
+        "notes": "The big televised debate in a packed hall. Two candidates squirming at their podiums, saying nothing at all. Sam, grown up, in the front row."
       },
-      "stamp": "GENERATIONS",
-      "tier": "societal"
+      "stamp": "AGE 30",
+      "tier": "niche",
+      "music": "thin"
     },
     {
       "t": [
-        57.25,
-        58.75
+        27.25,
+        30.0
       ],
-      "section": "twist",
-      "vo": "Saying nothing.",
+      "section": "timeline",
+      "vo": "Until one made a promise.",
       "shot": {
-        "env": "town",
-        "time": "day",
-        "camera": "orbit",
+        "env": "stage",
+        "time": "night",
+        "camera": "push_in",
         "crowd": {
-          "count": 14,
-          "behaviour": "silent"
+          "count": 55,
+          "behaviour": "freeze"
         },
-        "notes": "Kids in an outdoor class, all silent, mouths closed."
+        "hero": {
+          "action": "sit"
+        },
+        "cast": [
+          "leader",
+          "rival"
+        ],
+        "focus": "leader",
+        "faces": {
+          "leader": "smile",
+          "rival": "shock",
+          "crowd": "worried"
+        },
+        "acts": {
+          "leader": "point"
+        },
+        "notes": "One candidate steps up to the mic. The whole hall holds its breath."
       },
-      "stamp": "GENERATIONS",
-      "tier": "societal"
+      "stamp": "AGE 30",
+      "tier": "niche",
+      "music": "build"
     },
     {
       "t": [
-        58.75,
-        63.0
+        30.0,
+        32.25
       ],
-      "section": "ending",
-      "vo": "The world finally runs on the truth. And nobody trusts anybody.",
+      "section": "timeline",
+      "vo": "Silence.",
       "shot": {
-        "env": "coast",
-        "time": "golden",
+        "env": "stage",
+        "time": "night",
+        "camera": "low",
+        "crowd": {
+          "count": 55,
+          "behaviour": "freeze"
+        },
+        "hero": {
+          "action": "sit"
+        },
+        "cast": [
+          "leader",
+          "rival"
+        ],
+        "focus": "leader",
+        "faces": {
+          "leader": "smile",
+          "rival": "shock",
+          "crowd": "shock",
+          "hero": "shock"
+        },
+        "acts": {
+          "leader": "point"
+        },
+        "notes": "A huge promise, then dead air exactly where the ping should be."
+      },
+      "stamp": "AGE 30",
+      "tier": "niche",
+      "music": "drop",
+      "say": [
+        {
+          "who": "leader",
+          "text": "No more traffic. Ever.",
+          "before": true
+        }
+      ]
+    },
+    {
+      "t": [
+        32.25,
+        35.0
+      ],
+      "section": "timeline",
+      "vo": "He won in a landslide.",
+      "shot": {
+        "env": "stage",
+        "time": "night",
         "camera": "pull_out",
         "crowd": {
           "count": 60,
-          "behaviour": "silent"
+          "behaviour": "cheer"
         },
-        "notes": "Wide golden-hour coast; everyone silent, spaced apart."
-      }
+        "hero": {
+          "action": "cheer"
+        },
+        "cast": [
+          "leader"
+        ],
+        "focus": "hero",
+        "faces": {
+          "hero": "happy",
+          "crowd": "happy",
+          "leader": "happy"
+        },
+        "acts": {
+          "leader": "wave"
+        },
+        "fx": [
+          "confetti"
+        ],
+        "notes": "Victory night on the same stage: confetti, the hall on its feet, Sam cheering with everyone."
+      },
+      "stamp": "AGE 30",
+      "tier": "societal",
+      "music": "hit"
     },
     {
       "t": [
-        63.0,
-        67.5
+        35.0,
+        39.25
+      ],
+      "section": "twist",
+      "vo": "Most trusted man alive.",
+      "shot": {
+        "env": "stage",
+        "time": "night",
+        "camera": "close",
+        "crowd": {
+          "count": 60,
+          "behaviour": "cheer"
+        },
+        "cast": [
+          "leader"
+        ],
+        "faces": {
+          "leader": "happy",
+          "crowd": "happy"
+        },
+        "acts": {
+          "leader": "wave"
+        },
+        "fx": [
+          "confetti"
+        ],
+        "notes": "The president at the podium, beaming. Another impossible promise. No ping."
+      },
+      "stamp": "AGE 30",
+      "tier": "societal",
+      "say": [
+        {
+          "who": "leader",
+          "text": "Pay rises for everyone. Forever.",
+          "before": true
+        }
+      ]
+    },
+    {
+      "t": [
+        39.25,
+        43.0
+      ],
+      "section": "twist",
+      "vo": "Because the ping doesn't know what's true.",
+      "shot": {
+        "env": "stage",
+        "time": "night",
+        "camera": "push_in",
+        "crowd": {
+          "count": 60,
+          "behaviour": "cheer"
+        },
+        "cast": [
+          "leader"
+        ],
+        "faces": {
+          "leader": "smile",
+          "crowd": "happy"
+        },
+        "acts": {
+          "leader": "wave"
+        },
+        "notes": "Slow push in on his smile."
+      },
+      "stamp": "AGE 30",
+      "tier": "societal"
+    },
+    {
+      "t": [
+        43.0,
+        47.25
+      ],
+      "section": "twist",
+      "vo": "Only what you believe. He believes every word.",
+      "shot": {
+        "env": "stage",
+        "time": "night",
+        "camera": "close",
+        "crowd": {
+          "count": 60,
+          "behaviour": "cheer"
+        },
+        "cast": [
+          "leader"
+        ],
+        "faces": {
+          "leader": "smug",
+          "crowd": "happy"
+        },
+        "acts": {
+          "leader": "point"
+        },
+        "notes": "Close on his eyes: total, untroubled certainty."
+      },
+      "stamp": "AGE 30",
+      "tier": "societal"
+    },
+    {
+      "t": [
+        47.25,
+        48.75
+      ],
+      "section": "twist",
+      "vo": "",
+      "shot": {
+        "env": "stage",
+        "time": "night",
+        "camera": "close",
+        "crowd": {
+          "count": 60,
+          "behaviour": "cheer"
+        },
+        "hero": {
+          "action": "think"
+        },
+        "focus": "hero",
+        "faces": {
+          "hero": "neutral",
+          "crowd": "happy"
+        },
+        "fx": [
+          "confetti"
+        ],
+        "notes": "Sam in the cheering crowd, not cheering any more. Thinking."
+      },
+      "stamp": "AGE 30",
+      "tier": "societal"
+    },
+    {
+      "t": [
+        48.75,
+        52.0
+      ],
+      "section": "twist",
+      "vo": "",
+      "shot": {
+        "env": "dining",
+        "time": "night",
+        "props": [
+          "xmas"
+        ],
+        "camera": "close",
+        "hero": {
+          "action": "sit"
+        },
+        "seats": [
+          "mum",
+          "hero",
+          "dad",
+          "lily"
+        ],
+        "ages": {
+          "lily": "kid"
+        },
+        "focus": "hero",
+        "faces": {
+          "hero": "smile",
+          "mum": "neutral",
+          "dad": "neutral"
+        },
+        "acts": {
+          "lily": "sit"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "AGE 36",
+          "sub": "CHRISTMAS EVE"
+        },
+        "notes": "Same room, same tree, thirty-one years on. Sam sits in his childhood seat, his daughter Lily beside him where Mum sat. Same question. Dead air where the ping should be."
+      },
+      "stamp": "AGE 36",
+      "tier": "micro",
+      "music": "drop",
+      "say": [
+        {
+          "who": "lily",
+          "text": "Dad? Is Santa real?"
+        },
+        {
+          "who": "hero",
+          "text": "Of course he is!"
+        }
+      ]
+    },
+    {
+      "t": [
+        52.0,
+        55.75
+      ],
+      "section": "twist",
+      "vo": "Not a sound. Sam believes every word.",
+      "shot": {
+        "env": "dining",
+        "time": "night",
+        "props": [
+          "xmas"
+        ],
+        "camera": "wide",
+        "hero": {
+          "action": "sit"
+        },
+        "seats": [
+          "mum",
+          "hero",
+          "dad",
+          "lily"
+        ],
+        "ages": {
+          "lily": "kid"
+        },
+        "faces": {
+          "hero": "smile",
+          "lily": "happy",
+          "mum": "shock",
+          "dad": "shock"
+        },
+        "acts": {
+          "lily": "sit_cheer",
+          "mum": "sit_shock",
+          "dad": "sit_shock"
+        },
+        "notes": "Lily beams. Grandma and Grandpa stare at their son. Sam's smile holds a beat too long."
+      },
+      "stamp": "AGE 36",
+      "tier": "micro",
+      "music": "hit"
+    },
+    {
+      "t": [
+        55.75,
+        60.0
       ],
       "section": "ending",
-      "vo": "The safest thing to say now is nothing. And silence never pings.",
+      "vo": "If you believe it... is it a lie?",
       "shot": {
-        "env": "coast",
-        "time": "golden",
+        "env": "dining",
+        "time": "night",
+        "props": [
+          "xmas"
+        ],
         "camera": "push_in",
         "hero": {
-          "action": "look_camera"
+          "action": "sit"
         },
-        "notes": "Hero turns to camera. No ping. Hold."
+        "seats": [
+          "mum",
+          "hero",
+          "dad",
+          "lily"
+        ],
+        "ages": {
+          "lily": "kid"
+        },
+        "focus": "hero",
+        "faces": {
+          "hero": "smile",
+          "lily": "happy",
+          "mum": "worried"
+        },
+        "notes": "Push in on Sam. No ping. Hold."
       }
     },
     {
       "t": [
-        67.5,
-        69.0
+        60.0,
+        61.5
       ],
       "section": "ending",
       "vo": "Reality... rewritten.",
       "shot": {
-        "env": "coast",
-        "time": "golden",
+        "env": "town",
+        "time": "dusk",
         "camera": "pull_out",
         "crowd": {
-          "count": 60,
+          "count": 50,
           "behaviour": "silent"
         },
         "overlay": {
           "kind": "logo",
           "text": "REALITY, REWRITTEN"
-        }
+        },
+        "notes": "Wide street at dusk, everyone quiet."
       }
     }
   ]

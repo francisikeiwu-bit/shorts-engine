@@ -22,7 +22,7 @@ const eventsFor = (beat: Beat, tb: TimedBeat): BeatEvents => {
   return {pings, talk};
 };
 
-const BeatView: React.FC<{beat: Beat; tb: TimedBeat; track: Track; index: number; frames: number; firstStamp: boolean; events: BeatEvents; castSeed: number; models: Record<string, number>}> = ({beat, tb, track, index, frames, firstStamp, events, castSeed, models}) => {
+const BeatView: React.FC<{beat: Beat; tb: TimedBeat; track: Track; index: number; frames: number; firstStamp: boolean; stampSub?: string; events: BeatEvents; castSeed: number; models: Record<string, number>}> = ({beat, tb, track, index, frames, firstStamp, stampSub, events, castSeed, models}) => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const t = frame / fps;
@@ -36,7 +36,7 @@ const BeatView: React.FC<{beat: Beat; tb: TimedBeat; track: Track; index: number
       </ThreeCanvas>
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.3) 100%)'}} />
       {ov?.kind === 'title' && <Title text={ov.text} />}
-      {beat.stamp && <Stamp text={beat.stamp} tier={beat.tier} beatFrames={frames} first={firstStamp} />}
+      {beat.stamp && <Stamp text={beat.stamp} tier={beat.tier} sub={stampSub} beatFrames={frames} first={firstStamp} />}
       {ov?.kind === 'question' && <Question text={ov.text} />}
       {ov?.kind === 'logo' && <Logo />}
     </AbsoluteFill>
@@ -51,6 +51,9 @@ export const Reality: React.FC<RealityProps> = ({script, timeline, audioSrc, tra
   const words = allWords(tl, 'narrator');
   const logoBeats = tl.beats.filter((_, i) => script.beats[i]?.shot.overlay?.kind === 'logo' || script.beats[i]?.shot.overlay?.kind === 'question');
   const shown = words.filter((w) => !logoBeats.some((b) => w.start >= b.start && w.start < b.end));
+  // a stamp's small line comes from the overlay that introduces it ("AGE 16" / "FIRST LOVE"), else its tier
+  const stampSubs: Record<string, string> = {};
+  for (const b of script.beats) if (b.stamp && b.shot.overlay?.kind === 'stamp' && b.shot.overlay.sub) stampSubs[b.stamp] ??= b.shot.overlay.sub;
   return (
     <AbsoluteFill style={{background: '#000'}}>
       {tl.beats.map((b, i) => {
@@ -60,7 +63,7 @@ export const Reality: React.FC<RealityProps> = ({script, timeline, audioSrc, tra
         const firstStamp = !!beat.stamp && script.beats[i - 1]?.stamp !== beat.stamp;
         return (
           <Sequence key={i} from={from} durationInFrames={frames}>
-            <BeatView beat={beat} tb={b} track={track} index={i} frames={frames} firstStamp={firstStamp} events={events?.[i] ?? eventsFor(beat, b)} castSeed={[...script.id].reduce((a, c) => a + c.charCodeAt(0), 0)} models={models} />
+            <BeatView beat={beat} tb={b} track={track} index={i} frames={frames} firstStamp={firstStamp} stampSub={beat.stamp ? stampSubs[beat.stamp] : undefined} events={events?.[i] ?? eventsFor(beat, b)} castSeed={[...script.id].reduce((a, c) => a + c.charCodeAt(0), 0)} models={models} />
           </Sequence>
         );
       })}

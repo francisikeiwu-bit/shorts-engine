@@ -1,15 +1,22 @@
 # Shorts format (Francis, 2026-12-24): 45-75 s, fast. Sections and their time windows.
 duration_seconds: {min: 45, max: 75, hard_floor: 40}
-words: {min: 110, target_min: 125, target_max: 185, max: 200}
-words_per_minute: 165
+# Narration words. Francis 2026-12-25 picked Liam (ElevenLabs) at normal speed and never sped up: it reads about
+# 118 wpm, and the characters now speak too, so 110+ narrated words ran past 75 s (the 227d381 script: 94 s).
+words: {min: 70, target_min: 80, target_max: 110, max: 130}
+words_per_minute: 120   # the narrator (Liam at normal speed); the gate's pace check counts every spoken word
+character_words_per_minute: 155   # on-screen characters (Kokoro voices at speed 1.1); retime plans their lines with it
 beat_seconds: {min: 1.5, max: 4.5}   # a new picture at least every 4.5 s
 sections:
   - {id: hook, ends_by: 3.5}          # 0-3 s: the what-if, as a shock line, plus the strongest image
   - {id: premise, ends_by: 11}        # 3-10 s: the rule, stated plainly; what changes and what doesn't
-  - {id: timeline, ends_by: 40}       # 10-35 s: Day 1 -> Week 1 -> Month 1 -> Year 1 (-> Generations)
+  - {id: timeline, ends_by: 40}       # 10-40 s: the stamped escalation (time since the change, or one life: see timeline)
   - {id: twist, ends_by: 60}          # 35-55 s: the revelation nobody expected
   - {id: ending, ends_by: 75}         # unsettling paradox / contradiction / question; no moral
 timeline:
-  min_stamps: 4                        # e.g. DAY 1, WEEK 1, MONTH 1, YEAR 1
+  # Francis 2026-12-25: Day 1 / Week 1 / Year 1 "was just examples", don't be rigid. Either trace time since the
+  # change (DAY 1 -> WEEK 1 -> ...) or follow one character through their life, in a world that has always been
+  # this way (AGE 5 -> AGE 16 -> AGE 30). Stamps must still move forward in time.
+  min_stamps: 4                        # e.g. DAY 1, WEEK 1, MONTH 1, YEAR 1, or AGE 5, AGE 16, AGE 30, AGE 36
   stamp_order: ['HOUR', 'DAY', 'WEEK', 'MONTH', 'YEAR', 'DECADE', 'GENERATION']
+  life_unit: AGE                       # AGE <n> stamps: n must rise
 tidy_ending_patterns: ['\bthe lesson\b', '\bso remember\b', '\bat the end of the day\b', '\bmoral of\b', '\bthat''s why\b', '\bin conclusion\b']

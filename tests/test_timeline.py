@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from engine.voice import build_timeline, normalise
+from engine.voice import BEAT_PAD, LINE_GAP, MIN_BEAT, build_timeline, normalise
 
 FIX = Path(__file__).parent / "fixtures"
 
@@ -10,7 +10,16 @@ def test_timeline_beats_follow_the_voice():
     s = normalise(json.loads((FIX / "pilot.json").read_text()))
     durs = {(bi, li): 1.0 for bi, b in enumerate(s["beats"]) for li, _ in enumerate(b["lines"])}
     tl = build_timeline(s, durs)
-    assert all(abs((b["end"] - b["start"]) - max(1.5, 0.15 + 1.0 + 0.15)) < 1e-6 for b in tl["beats"])
+    for b, tb in zip(s["beats"], tl["beats"]):
+        # every line takes its second plus a gap, a lie leaves room for its ping, then a breath at the end
+        said = 0.15 + sum(1.0 + LINE_GAP + (0.35 if line.get("lie") else 0) for line in b["lines"])
+        assert abs((tb["end"] - tb["start"]) - max(MIN_BEAT, said - LINE_GAP + BEAT_PAD)) < 1e-6
+
+
+def test_a_younger_self_keeps_the_borrowed_voice():
+    s = normalise(json.loads((FIX / "pilot.json").read_text()))
+    first = s["beats"][0]["lines"][0]
+    assert first["speaker"] == "hero" and first["voice"] == "kid_1"
 
 
 def test_timeline_stretches_beat_when_audio_runs_long():

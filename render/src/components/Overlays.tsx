@@ -29,7 +29,7 @@ export const Title: React.FC<{text: string}> = ({text}) => {
 };
 
 // Timeline stamp (reference image 1): large cream serif with a small-caps line; shrinks to a corner badge.
-export const Stamp: React.FC<{text: string; tier?: string; beatFrames: number; first: boolean}> = ({text, tier, beatFrames, first}) => {
+export const Stamp: React.FC<{text: string; tier?: string; sub?: string; beatFrames: number; first: boolean}> = ({text, tier, sub, beatFrames, first}) => {
   const frame = useCurrentFrame();
   const s = useIn(0);
   const shrink = first ? interpolate(frame, [Math.min(32, beatFrames * 0.5), Math.min(44, beatFrames * 0.7)], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : 1;
@@ -37,7 +37,7 @@ export const Stamp: React.FC<{text: string; tier?: string; beatFrames: number; f
   return (
     <div style={{position: 'absolute', top: interpolate(shrink, [0, 1], [300, 130]), left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: s}}>
       <div style={{font: `600 ${big}px/1 ${SERIF}`, color: '#fff8e1', textShadow: '0 4px 24px rgba(0,0,0,0.35)', letterSpacing: 2}}>{text}</div>
-      {tier && <div style={{marginTop: 18 - shrink * 10, font: `800 ${34 - shrink * 12}px ${SANS}`, letterSpacing: 6, color: '#fff3c9', textShadow: '0 2px 12px rgba(0,0,0,0.5)'}}>{TIER_LINE[tier] ?? ''}</div>}
+      {(sub || tier) && <div style={{marginTop: 18 - shrink * 10, font: `800 ${34 - shrink * 12}px ${SANS}`, letterSpacing: 6, color: '#fff3c9', textShadow: '0 2px 12px rgba(0,0,0,0.5)'}}>{sub ?? TIER_LINE[tier ?? ''] ?? ''}</div>}
     </div>
   );
 };

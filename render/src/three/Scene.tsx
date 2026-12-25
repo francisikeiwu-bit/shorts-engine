@@ -10,6 +10,7 @@ import {isInterior, SetModel, setFor, type SetName} from './Set';
 import {rng} from './style';
 import {Confetti, CrowdFill, HallBack, HERO_SEAT, SEAT_FWD, STAGE_TOP, STAND_FWD, StageBeams, stageSpot, venueCrowd, VenueLights} from './Venue';
 import {CameraRig, Environment, Lights, Sky} from './World';
+import {XmasDressing} from './Xmas';
 
 type Placed = {x: number; y?: number; z: number; rot: number; action: Action; seed: number; scale: number; id?: string};
 
@@ -42,6 +43,10 @@ const OfficeView: React.FC = () => {
 };
 
 const SIT = seats.seat_height + 0.17; // hip height when seated
+// a younger self is the same model, smaller: Sam at five, at sixteen, grown up
+const AGE_SCALE: Record<string, number> = {kid: 0.64, teen: 0.92, adult: 1};
+// a smaller sitter sinks below the seat unless lifted: hips sit at scale * SIT, the seat stays where it is
+const seatLift = (scale: number) => seats.seat_height * (1 - scale);
 const fromBlender = ([x, y, r]: number[]): {x: number; z: number; rot: number} => ({x, z: -y, rot: r});
 
 // Where extras stand in each set (the hero is at the origin; the camera sits at +z).
@@ -205,6 +210,7 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
   const onScreen = [...new Set([...speakers, ...(shot.cast ?? [])])];
   // Each named character keeps one look for the whole video (seeded by name), so the family at dinner stays the same family.
   const lookSeed = (id: string) => castSeed + [...id].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) % 9973;
+  const ageScale = (id: string) => AGE_SCALE[shot.ages?.[id] ?? 'adult'] ?? 1;
 
   // Who is on screen and where.
   const people: Person[] = [];
@@ -216,13 +222,19 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
   } else if (set?.name === 'dining') {
     // the same family in the same seats in every dinner shot; speakers not in the list take the free seats.
     // Sam faces the camera (back right), Mum sits at the end beside him, so a lie and her face share a shot.
-    const order = ['dad', 'hero', 'cousin', 'mum', 'aunt', 'kid'];
-    for (const w of speakers) if (!order.includes(w)) order[order.findIndex((n) => !speakers.includes(n) && n !== 'hero')] = w;
+    // A shot can seat people itself (years later, Sam sits where Mum sat and his daughter where he did).
+    const order: (string | null)[] = shot.seats ? [...shot.seats] : ['dad', 'hero', 'cousin', 'mum', 'aunt', 'kid'];
+    if (!shot.seats) for (const w of speakers) if (!order.includes(w)) order[order.findIndex((n) => !!n && !speakers.includes(n) && n !== 'hero')] = w;
     // sitcom staging: nobody sits with their back to the camera (the two near seats stay empty)
     seats.dining.slice(0, 4).forEach((s, i) => {
       const pos = fromBlender(s);
       const id = order[i];
-      people.push({id, x: pos.x, y: 0, z: pos.z, rot: pos.rot, action: 'sit', seed: lookSeed(id), scale: 1});
+      if (!id) return;
+      const scale = ageScale(id);
+      // the two end seats turn a little toward the camera (a sitcom cheat), so their faces read
+      const rot = pos.rot + (i === 2 ? -0.6 : i === 3 ? 0.6 : 0);
+      const act = (id === 'hero' ? shot.hero?.action : shot.acts?.[id]) ?? 'sit';
+      people.push({id, x: pos.x, y: seatLift(scale), z: pos.z, rot, action: (act.startsWith('sit') ? act : 'sit') as Action, seed: lookSeed(id), scale});
     });
   } else if (set?.name === 'stage') {
     // the debate venue: Sam in the front row (seated unless he's on his feet), candidates at the podiums
@@ -236,13 +248,15 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
     });
   } else {
     const heroPos: [number, number, number] = [0, 0, 0];
-    if (shot.hero) people.push({id: 'hero', x: heroPos[0], y: heroPos[1], z: heroPos[2], rot: 0, action: heroAction, seed: lookSeed('hero'), scale: 1.04});
+    if (shot.hero) people.push({id: 'hero', x: heroPos[0], y: heroPos[1], z: heroPos[2], rot: 0, action: heroAction, seed: lookSeed('hero'), scale: 1.04 * ageScale('hero')});
     const others = onScreen.filter((w) => w !== 'hero');
     others.forEach((w, i) => {
       const side = i % 2 === 0 ? 1 : -1;
-      people.push({id: w, x: side * (1.25 + Math.floor(i / 2) * 1.1), y: 0, z: 0.35, rot: -side * 1.1, action: (shot.acts?.[w] ?? 'idle') as Action, seed: lookSeed(w), scale: 1});
+      // a single partner stands close and the two face each other, both cheated toward the camera
+      const x = others.length === 1 ? 1.05 : side * (1.25 + Math.floor(i / 2) * 1.1);
+      people.push({id: w, x, y: 0, z: 0.3, rot: -side * (others.length === 1 ? 0.95 : 1.1), action: (shot.acts?.[w] ?? 'idle') as Action, seed: lookSeed(w), scale: ageScale(w)});
     });
-    if (shot.hero && others.length) people[0].rot = 0.55; // the hero turns towards whoever they're talking to
+    if (shot.hero && others.length) people[0].rot = others.length === 1 ? 0.75 : 0.55; // the hero turns towards whoever they're talking to
   }
   // extras never wear a lead's model, so nobody in a crowd is mistaken for Sam or a candidate
   const leads = new Set(['hero', 'leader', 'rival'].map((k) => models[k]).filter(Boolean));
@@ -286,14 +300,20 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
   const lead = (shot.focus ? people.find((m) => m.id === shot.focus) : undefined) ?? people.find((m) => m.id === 'hero') ?? people.find((m) => speakers.includes(m.id)) ?? people[0];
   // at dinner, close shots frame the lead with whoever they're talking to (Mum if nobody speaks); wide shots
   // take in the whole table
-  const partner = people.find((m) => m.id !== lead?.id && speakers.includes(m.id)) ?? people.find((m) => m.id === 'mum' && m.id !== lead?.id);
+  // at dinner a line said alone is framed alone; nobody speaking frames the lead with Mum
+  const soloLine = !!lead && speakers.length === 1 && speakers[0] === lead.id;
+  const partner = people.find((m) => m.id !== lead?.id && speakers.includes(m.id))
+    ?? (set?.name === 'dining' ? (soloLine ? undefined : people.find((m) => m.id === 'mum' && m.id !== lead?.id))
+      : people.find((m) => m.id !== lead?.id && shot.cast?.includes(m.id)));
+  const headAt = (m: Person) => m.y + (m.action.startsWith('sit') ? 1.45 : 1.8) * m.scale;
   const tight = ['close', 'push_in', 'low'].includes(shot.camera ?? 'push_in');
   const target: [number, number, number] =
     set?.name === 'dining' ? (tight && lead
       ? (partner ? [(lead.x + partner.x) / 2, 1.1, (lead.z + partner.z) / 2] : [lead.x, 1.1, lead.z])
       : [0, 1.1, -0.75])
     : set?.name === 'office' ? [(people[0].x + people[1].x) / 2, 1.15, (people[0].z + people[1].z) / 2]
-    : lead ? [lead.x, lead.y + (lead.action === 'sit' ? 1.45 : 1.8) * lead.scale, lead.z] : [0, 1.8, 0];
+    : set?.name !== 'stage' && tight && lead && partner ? [(lead.x + partner.x) / 2, headAt(lead) * 0.5 + headAt(partner) * 0.5 - 0.15, (lead.z + partner.z) / 2]
+    : lead ? [lead.x, headAt(lead), lead.z] : [0, 1.8, 0];
   // in the venue the camera turns round to face whoever it frames in the audience
   const reverse = set?.name === 'stage' && !!lead && lead.y < STAGE_TOP * 0.5 && Math.cos(lead.rot) < 0;
   const fx = shot.fx ?? [];
@@ -308,6 +328,7 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
       {house && <HallBack standing={house.standing} t={t} seed={seed} />}
       {set ? <SetModel name={set.name} offset={set.offset} /> : <Environment env={env} time={time} track={track} t={t} />}
       {set?.name === 'office' && <OfficeView />}
+      {set?.name === 'dining' && shot.props?.includes('xmas') && <XmasDressing t={t} />}
       {crowd.map((c, i) => {
         const id = `crowd${i}`;
         return (
@@ -317,10 +338,12 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
           </group>
         );
       })}
-      {people.map((m, i) => {
+      {people.map((m0, i) => {
+        const caught = pingAge(m0.id);
+        const m = caught >= 0 && caught < 1.8 ? {...m0, action: (m0.action.startsWith('sit') ? 'sit_cover' : 'cover_mouth') as Action} : m0;
         const talk = talkNow(m.id);
         const ev = events.talk.find((e) => e.who === m.id && local >= e.start - 0.05 && local <= e.end + 0.5);
-        const headY = (m.action === 'sit' ? 1.8 - SIT * 0 - 0.33 : 1.85) * m.scale;
+        const headY = (m.action.startsWith('sit') ? 1.8 - 0.33 : 1.85) * m.scale;
         // the bubble leans up to 0.5 m toward the shot's centre, turned into the speaker's own frame
         const wx = target[0] - m.x, wz = target[2] - m.z, wd = Math.hypot(wx, wz);
         const lean = wd > 0 ? Math.min(0.5, wd * 0.6) / wd : 0;

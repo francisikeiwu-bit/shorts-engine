@@ -11,8 +11,8 @@ Francis (2026-12-25): the first soundtrack was "generic and basic"; it should be
 follow the story beat by beat instead of looping:
   hook      a low drone and nothing else; the story's own sound (the ping) is the first note
   premise   a ticking clock and a pizzicato ostinato on a falling mystery line (A, G#, G, F# over A minor)
-  timeline  every stamp adds a layer: heartbeat sub (DAY 1), bell motif and an opening pad (WEEK 1), muted
-            drums and pulsing bass (MONTH 1), shaker and the motif an octave up (YEAR 1)
+  timeline  every stamp adds a layer: heartbeat sub (first stamp), bell motif and an opening pad (next), muted
+            drums and pulsing bass (third), shaker and the motif an octave up (the last stamp always peaks)
   twist     the harmony darkens (borrowed bII, a flat-nine dominant) and the motif turns upside down
   ending    thins out, and the logo beat ends on an unresolved sting: the motif stops on the tritone
 A beat can steer the score with "music": thin (the clock alone) | build (tension rising into the next beat) |
@@ -29,7 +29,6 @@ from scipy.signal import butter, lfilter, sosfilt
 SR = 24000
 NOTE = {n: i for i, n in enumerate(["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"])}
 CUES = ("thin", "build", "drop", "hit")
-STAMPS = ["DAY 1", "WEEK 1", "MONTH 1", "YEAR 1", "GENERATIONS"]
 HARMONIC_MINOR = [0, 2, 3, 5, 7, 8, 11]
 
 
@@ -224,10 +223,12 @@ def hook_motif(script: dict) -> list[tuple[int, int, int]] | None:
     up_paths = {1: [12], 2: [7, 12], 3: [7, 10, 12], 4: [5, 7, 10, 12], 5: [3, 5, 7, 10, 12], 6: [3, 5, 7, 8, 10, 12]}
     down_paths = {1: [12], 2: [15, 12], 3: [17, 15, 12], 4: [17, 15, 14, 12], 5: [19, 17, 15, 14, 12], 6: [20, 19, 17, 15, 14, 12]}
     motif: list[tuple[int, int, int]] = []
+    counts = [max(1, min(6, sum(_syllables(w) for w in re.findall(r"[A-Za-z']+", text)))) for text, _ in lines]
+    # eighth notes when the lines fit in a bar, sixteenths when they don't, so the lie's sour note is never cut off
+    short, long_ = (2, 3) if sum(2 * (n - 1) + 3 + 1 for n in counts) <= 16 else (1, 2)
     for rep in range(2):
         pos = rep * 16
-        for text, lie in lines:
-            n = max(1, min(6, sum(_syllables(w) for w in re.findall(r"[A-Za-z']+", text))))
+        for (text, lie), n in zip(lines, counts):
             notes = list((up_paths if text.strip().endswith("?") else down_paths)[n])
             if lie:
                 notes[-1] = 8 if rep == 0 else 11
@@ -235,8 +236,8 @@ def hook_motif(script: dict) -> list[tuple[int, int, int]] | None:
                 last = k == n - 1
                 if pos >= rep * 16 + 16:
                     break
-                motif.append((pos, semi, 3 if last else 2))
-                pos += 3 if last else 2
+                motif.append((pos, semi, long_ if last else short))
+                pos += long_ if last else short
             pos += 1
     return motif
 
@@ -258,17 +259,30 @@ def story_song(script: dict) -> dict:
     return {"bpm": int(rng.choice([92, 96, 100, 104])), "root": root, "motif": motif, "lead": "celesta"}
 
 
+def _stamp_levels(script: dict) -> dict:
+    """Timeline stamps in order of appearance, spread over levels 2..5 so the last one always peaks (four
+    stamps: 2, 3, 4, 5; two stamps: 2, 5). Works for any stamps: DAY 1 ... YEAR 1, or AGE 16, AGE 30."""
+    seen: list[str] = []
+    for b in script["beats"]:
+        st = (b.get("stamp") or "").upper()
+        if b.get("section") == "timeline" and st and st not in seen:
+            seen.append(st)
+    n = len(seen)
+    return {st: 2 + round(3 * k / (n - 1)) if n > 1 else 2 for k, st in enumerate(seen)}
+
+
 def plan(script: dict, timeline: dict) -> list[dict]:
     """Per beat: how many layers play (-1 = dead air), dark harmony or not, and the cue."""
     out, level, prev = [], 0, 0
+    levels = _stamp_levels(script)
     for b, tb in zip(script["beats"], timeline["beats"]):
         sec, stamp, cue = b.get("section"), (b.get("stamp") or "").upper(), b.get("music")
         if sec == "hook":
             level = 0
         elif sec == "premise":
             level = 1
-        elif sec == "timeline" and stamp in STAMPS:
-            level = min(5, 2 + STAMPS.index(stamp))
+        elif sec == "timeline" and stamp in levels:
+            level = levels[stamp]
         elif sec == "twist":
             level = 4
         elif sec == "ending":

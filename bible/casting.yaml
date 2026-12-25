@@ -26,7 +26,8 @@ roles:
   male_1: {voice: am_puck, lang: a}
   female_2: {voice: bf_emma, lang: b}
   male_2: {voice: am_michael, lang: a}
-  kid_1: {voice: af_sky, lang: a}
+  kid_1: {voice: af_sky, lang: a, pitch: 4}     # a young boy (Sam at five): pitched up locally, free
+  kid_2: {voice: af_bella, lang: a, pitch: 3}   # a young girl
   older_f: {voice: bf_isabella, lang: b}
   leader_1: {voice: am_onyx, lang: a}   # the politician: deep, calm, certain
 sample_candidates:

@@ -42,6 +42,25 @@ def _tempo(audio, rate: int, tempo: float):
     raise SystemExit("ffmpeg could not change the tempo; install ffmpeg on the voice runner")
 
 
+def _pitch(audio, rate: int, semitones: float):
+    """Raises (or lowers) a read's pitch without changing its length, with ffmpeg: Rubber Band if built in,
+    else resample-and-retempo (formants move too, which suits a child's voice). Free: no new read."""
+    import subprocess
+
+    import numpy as np
+
+    k = 2 ** (semitones / 12)
+    for filt in (f"rubberband=pitch={k:.5f}:pitchq=quality", f"asetrate={rate * k:.3f},aresample={rate},atempo={1 / k:.5f}"):
+        try:
+            out = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(rate), "-ac", "1", "-i", "-", "-af", filt,
+                                  "-f", "f32le", "-ar", str(rate), "-ac", "1", "-"],
+                                 input=np.asarray(audio, dtype="float32").tobytes(), capture_output=True, check=True).stdout
+            return np.frombuffer(out, dtype="float32").copy()
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            continue
+    raise SystemExit("ffmpeg could not change the pitch; install ffmpeg on the voice runner")
+
+
 def tighten(audio, words: list[dict], rate: int, tempo: float = 1.0, max_pause: float | None = None):
     """Speeds a finished read up without asking the voice service again: pauses between words longer
     than `max_pause` seconds are cut down to it (from their middle), then the tempo rises.
@@ -111,7 +130,10 @@ class Voicer:
             # Its own speed (default 1.0), never the Kokoro speed: every ElevenLabs call costs credits.
             return eleven.tts(text, role["voice_id"], role.get("model", "eleven_multilingual_v2"), role.get("speed", 1.0),
                               role.get("settings"), previous_text, next_text)
-        return self.say(text, role["voice"], role["lang"])
+        audio, words = self.say(text, role["voice"], role["lang"])
+        if role.get("pitch"):
+            audio = _pitch(audio, self.rate, role["pitch"])
+        return audio, words
 
     def say(self, text: str, voice: str, lang: str):
         """Returns (audio as float32 numpy array, list of word timings in seconds)."""
@@ -163,8 +185,14 @@ def normalise(script: dict) -> dict:
         if "lines" in b:
             continue
         narr = [{"speaker": "narrator", "text": b["vo"]}] if b.get("vo", "").strip() else []
-        before = [{"speaker": s["who"], "text": s["text"], "lie": bool(s.get("lie"))} for s in b.get("say", []) if s.get("before")]
-        after = [{"speaker": s["who"], "text": s["text"], "lie": bool(s.get("lie"))} for s in b.get("say", []) if not s.get("before")]
+        def line(s: dict) -> dict:
+            out = {"speaker": s["who"], "text": s["text"], "lie": bool(s.get("lie"))}
+            if s.get("voice"):
+                out["voice"] = s["voice"]
+            return out
+
+        before = [line(s) for s in b.get("say", []) if s.get("before")]
+        after = [line(s) for s in b.get("say", []) if not s.get("before")]
         b["lines"] = before + narr + after
     return script
 
@@ -206,11 +234,17 @@ def _roles(script: dict) -> dict:
     return roles
 
 
+def line_role(line: dict, roles: dict, casting: dict) -> dict:
+    """The casting role that voices a line: its own `voice` if it borrows one (Sam at five speaks with a
+    child's voice), else its speaker's."""
+    return casting["roles"][line.get("voice") or roles[line["speaker"]]]
+
+
 def eleven_chars(script: dict, casting: dict) -> int:
     """Characters this script would send to ElevenLabs (credits are billed per character)."""
     roles = _roles(script)
     return sum(len(l["text"]) for b in script["beats"] for l in b["lines"]
-               if casting["roles"][roles[l["speaker"]]].get("engine") == "elevenlabs")
+               if line_role(l, roles, casting).get("engine") == "elevenlabs")
 
 
 def _voice_all(script: dict, casting: dict, short_dir: Path, speed: float):
@@ -227,7 +261,7 @@ def _voice_all(script: dict, casting: dict, short_dir: Path, speed: float):
     k = 0
     for bi, beat in enumerate(script["beats"]):
         for li, line in enumerate(beat["lines"]):
-            role = casting["roles"][roles[line["speaker"]]]
+            role = line_role(line, roles, casting)
             prev_t = flat[k - 1] if k > 0 else None
             next_t = flat[k + 1] if k + 1 < len(flat) else None
             k += 1
@@ -270,7 +304,7 @@ def load_reuse(script: dict, casting: dict) -> dict:
     out = {}
     for bi, beat in enumerate(script["beats"]):
         for li, line in enumerate(beat["lines"]):
-            if casting["roles"][roles[line["speaker"]]].get("engine") != "elevenlabs":
+            if line_role(line, roles, casting).get("engine") != "elevenlabs":
                 continue
             r = raw.get(f"{bi}_{li}")
             if r and r["text"] == line["text"] and (d / f"audio/raw/b{bi:02d}_l{li}.wav").exists():

@@ -107,18 +107,28 @@ def check(script: dict, bible: Bible) -> Report:
             stamps.append(st)
     r.stats["stamps"] = stamps
     unit_order = fmt["timeline"]["stamp_order"]
+    life = fmt["timeline"].get("life_unit", "AGE")
     def unit(st: str) -> int:
         for k, u in enumerate(unit_order):
             if st.upper().startswith(u):
                 return k
         return -1
+    def age(st: str) -> float | None:
+        m = re.fullmatch(rf"{life}\s+(\d+(?:\.\d+)?)", st.strip().upper())
+        return float(m.group(1)) if m else None
     if len(stamps) < fmt["timeline"]["min_stamps"]:
-        r.fail(f"Only {len(stamps)} timeline stamps; need at least {fmt['timeline']['min_stamps']} (e.g. DAY 1, WEEK 1, MONTH 1, YEAR 1)")
-    units = [unit(s) for s in stamps]
-    if -1 in units:
-        r.fail(f"Unrecognised stamp in {stamps}; start each with one of {unit_order}")
-    elif units != sorted(units):
-        r.fail(f"Timeline stamps must escalate in time: {stamps}")
+        r.fail(f"Only {len(stamps)} timeline stamps; need at least {fmt['timeline']['min_stamps']} (e.g. DAY 1, WEEK 1, MONTH 1, YEAR 1, or AGE 5, AGE 16, AGE 30, AGE 36)")
+    ages = [age(s) for s in stamps]
+    if stamps and all(a is not None for a in ages):
+        # one life, followed stage by stage
+        if any(b <= a for a, b in zip(ages, ages[1:])):
+            r.fail(f"Ages must rise from stamp to stamp: {stamps}")
+    else:
+        units = [unit(s) for s in stamps]
+        if -1 in units:
+            r.fail(f"Unrecognised stamp in {stamps}; start each with one of {unit_order}, or use {life} <n> for every stamp")
+        elif units != sorted(units):
+            r.fail(f"Timeline stamps must escalate in time: {stamps}")
     for b in beats:
         if b.get("stamp") and not (b["shot"].get("overlay") or any(x.get("stamp") == b["stamp"] for x in beats[:beats.index(b)])):
             r.fail(f"Stamp '{b['stamp']}' first appears without an on-screen overlay")
@@ -138,7 +148,9 @@ def check(script: dict, bible: Bible) -> Report:
         r.fail(f"{n} spoken words; allowed {w['min']}-{w['max']}")
     elif not w["target_min"] <= n <= w["target_max"]:
         r.flag(f"{n} spoken words; target {w['target_min']}-{w['target_max']}")
-    wpm = n / max(prev, 1) * 60
+    # pace counts every spoken word: the narrator's and the characters' lines share the same seconds
+    said = sum(_words(x.get("text", "")) for b in beats for x in b.get("say", []))
+    wpm = (n + said) / max(prev, 1) * 60
     r.stats["wpm"] = round(wpm)
     aim = fmt["words_per_minute"]
     if wpm > aim + 35:
@@ -171,6 +183,17 @@ def check(script: dict, bible: Bible) -> Report:
     for c_id, role in cast.items():
         if c_id != "narrator" and role in roles and roles[role].get("voice") == narrator_voice:
             r.fail(f"Character '{c_id}' uses the narrator's voice; the narrator must stay distinct from every character")
+    # A line may borrow another voice for a younger self (Sam at 5 speaks with a child's voice): a real role, never
+    # a narrator's.
+    for i, b in enumerate(beats):
+        for x in b.get("say", []):
+            v = x.get("voice")
+            if v is None:
+                continue
+            if v not in roles:
+                r.fail(f"Beat {i}: line voice '{v}' is not a role in bible/casting.yaml")
+            elif v.startswith("narrator") or roles[v].get("voice") == narrator_voice:
+                r.fail(f"Beat {i}: a character line uses a narrator voice ('{v}')")
     # Score cues (engine/music.py): a known cue, and dead air sparingly or it stops meaning anything
     from engine.music import CUES
     for i, b in enumerate(beats):

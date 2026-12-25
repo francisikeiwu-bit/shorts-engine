@@ -27,16 +27,39 @@ def test_pilot_passes(s):
 
 def test_needs_four_escalating_stamps(s):
     for b in s["beats"]:
-        if b.get("stamp") in ("WEEK 1", "MONTH 1"):
+        if b.get("stamp") in ("AGE 16", "AGE 30"):
             b.pop("stamp")
     assert any("timeline stamps" in f for f in run(s).failures)
 
 
-def test_stamps_must_escalate(s):
+def test_ages_must_rise(s):
     for b in s["beats"]:
-        if b.get("stamp") == "DAY 1":
-            b["stamp"] = "YEAR 0"
+        if b.get("stamp") == "AGE 16":
+            b["stamp"] = "AGE 3"
+    assert any("Ages must rise" in f for f in run(s).failures)
+
+
+def _restamp(s, mapping):
+    for b in s["beats"]:
+        if b.get("stamp") in mapping:
+            if b["shot"].get("overlay", {}).get("kind") == "stamp":
+                b["shot"]["overlay"]["text"] = mapping[b["stamp"]]
+            b["stamp"] = mapping[b["stamp"]]
+
+
+def test_time_since_the_change_still_works(s):
+    _restamp(s, {"AGE 5": "DAY 1", "AGE 16": "WEEK 1", "AGE 30": "MONTH 1", "AGE 36": "YEAR 1"})
+    assert run(s).passed
+
+
+def test_stamps_must_escalate(s):
+    _restamp(s, {"AGE 5": "YEAR 1", "AGE 16": "WEEK 1", "AGE 30": "MONTH 1", "AGE 36": "DECADE 1"})
     assert any("escalate" in f for f in run(s).failures)
+
+
+def test_ages_and_time_units_dont_mix(s):
+    _restamp(s, {"AGE 30": "YEAR 1"})
+    assert any("Unrecognised stamp" in f for f in run(s).failures)
 
 
 def test_all_three_tiers_required(s):
@@ -87,6 +110,16 @@ def test_character_cannot_share_the_narrators_voice(s):
 def test_character_line_needs_a_cast_entry(s):
     s["beats"][4]["say"] = [{"who": "stranger", "text": "Hi."}]
     assert any("no cast entry" in f for f in run(s).failures)
+
+
+def test_a_younger_self_can_borrow_a_child_voice(s):
+    line = s["beats"][0]["say"][0]
+    assert line["who"] == "hero" and line["voice"] == "kid_1"
+    assert run(s).passed
+    line["voice"] = "nobody"
+    assert any("not a role" in f for f in run(s).failures)
+    line["voice"] = "narrator_liam"
+    assert any("narrator voice" in f for f in run(s).failures)
 
 
 def test_unknown_music_cue_fails(s):

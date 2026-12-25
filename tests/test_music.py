@@ -34,6 +34,15 @@ def test_layers_build_with_the_stamps_and_drop_to_dead_air():
 def test_story_motif_speaks_the_hook():
     s, _, _ = load()
     motif = music.hook_motif(s)
-    # "Like it?" climbs (2 syllables), "Mmm! Delicious!" (a lie, 4 syllables) lands on a sour note
-    assert [m[1] for m in motif[:6]] == [7, 12, 17, 15, 14, 8]
+    # "Is Santa real?" climbs (4 syllables); "Of course he is!" falls, and being a lie it lands on a sour note
+    assert [m[1] for m in motif[:8]] == [5, 7, 10, 12, 17, 15, 14, 8]
     assert motif[-1][1] == 11  # the second time it stops on the leading tone: unresolved
+    assert all(st < 16 for st, _, _ in motif[:8]) and all(16 <= st < 32 for st, _, _ in motif[8:])  # one bar each
+
+
+def test_a_long_hook_keeps_its_sour_note():
+    s = {"beats": [{"section": "hook", "say": [{"text": "Like it?"}, {"text": "Mmm! Delicious!", "lie": True}]}]}
+    assert [m[1] for m in music.hook_motif(s)[:6]] == [7, 12, 17, 15, 14, 8]  # fits in a bar: unchanged
+    s["beats"][0]["say"][0]["text"] = "Did you like the dinner?"
+    motif = music.hook_motif(s)
+    assert motif[len([m for m in motif if m[0] < 16]) - 1][1] == 8  # still lands on the sour note

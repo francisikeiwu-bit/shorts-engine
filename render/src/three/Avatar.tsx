@@ -11,7 +11,9 @@ import {rng} from './style';
 
 export type Action =
   | 'idle' | 'walk' | 'talk' | 'point' | 'cover_mouth' | 'shrug' | 'look_camera' | 'sit' | 'read'
-  | 'phone' | 'wave' | 'cheer' | 'dance' | 'freeze' | 'arms_crossed' | 'facepalm';
+  | 'phone' | 'wave' | 'cheer' | 'dance' | 'freeze' | 'arms_crossed' | 'facepalm' | 'slump' | 'think'
+  // seated reactions (the downloaded models keep their painted faces, so feelings show in the body)
+  | 'sit_sad' | 'sit_cross' | 'sit_cover' | 'sit_shock' | 'sit_cheer';
 export type Expression = 'neutral' | 'smile' | 'happy' | 'shock' | 'worried' | 'smug' | 'angry' | 'crying';
 export const EXPRESSIONS: Expression[] = ['neutral', 'smile', 'happy', 'shock', 'worried', 'smug', 'angry', 'crying'];
 // Painted outfits from blender/textures.py (torso / sleeve / pants templates).
@@ -118,6 +120,7 @@ const setBone = (rig: Rig, name: string, x = 0, y = 0, z = 0) => {
 
 type Pose = {
   armL: [number, number]; armR: [number, number]; foreL: number; foreR: number;
+  foreInL?: number; foreInR?: number; // forearm swung sideways toward the body's midline (folded arms)
   legL: number; legR: number; shinL: number; shinR: number;
   headYaw: number; headTilt: number; headNod: number; torsoYaw: number; torsoLean: number; bob: number; sway: number; sit: boolean;
 };
@@ -169,8 +172,8 @@ export const poseFor = (action: Action, t: number, seed: number, talking: number
     case 'freeze':
       p.headYaw = 0; p.bob = 0; p.armL = [0, 0.05]; p.armR = [0, -0.05];
       break;
-    case 'arms_crossed':
-      p.armL = [-0.75, -0.25]; p.armR = [-0.75, 0.25]; p.foreL = -1.9; p.foreR = -1.9;
+    case 'arms_crossed': // upper arms forward, forearms folded across the front (sideways, not up)
+      p.armL = [-0.55, -0.12]; p.armR = [-0.55, 0.12]; p.foreL = -0.35; p.foreR = -0.35; p.foreInL = 1.45; p.foreInR = 1.45;
       break;
     case 'facepalm':
       p.armR = [-2.2, 0.55]; p.foreR = -2.1; p.headNod = 0.35;
@@ -180,6 +183,35 @@ export const poseFor = (action: Action, t: number, seed: number, talking: number
       break;
     case 'sit':
       p.sit = true; p.legL = -1.5; p.legR = -1.5; p.shinL = 1.5; p.shinR = 1.5; p.armL = [-0.5, 0.05]; p.armR = [-0.5, -0.05]; p.foreL = -0.6; p.foreR = -0.6; p.headYaw *= 0.5;
+      break;
+    case 'sit_sad': // slumped, head down, hands in the lap
+      p.sit = true; p.legL = -1.5; p.legR = -1.5; p.shinL = 1.5; p.shinR = 1.5;
+      p.armL = [-0.38, 0.02]; p.armR = [-0.38, -0.02]; p.foreL = -0.35; p.foreR = -0.35; p.headNod = 0.42; p.headYaw = 0; p.torsoLean = 0.22; p.bob = 0;
+      break;
+    case 'sit_cross': // arms folded, chin up
+      p.sit = true; p.legL = -1.5; p.legR = -1.5; p.shinL = 1.5; p.shinR = 1.5;
+      p.armL = [-0.55, -0.12]; p.armR = [-0.55, 0.12]; p.foreL = -0.35; p.foreR = -0.35; p.foreInL = 1.45; p.foreInR = 1.45;
+      p.headNod = -0.1; p.headTilt = 0.12; p.headYaw *= 0.3;
+      break;
+    case 'sit_cover': // caught out: a hand to the mouth
+      p.sit = true; p.legL = -1.5; p.legR = -1.5; p.shinL = 1.5; p.shinR = 1.5;
+      p.armL = [-0.5, 0.05]; p.foreL = -0.6; p.armR = [-2.3, 0.35]; p.foreR = -1.9; p.headNod = 0.12; p.headTilt = 0.08;
+      break;
+    case 'sit_shock': // rocks back, hands up
+      p.sit = true; p.legL = -1.5; p.legR = -1.5; p.shinL = 1.5; p.shinR = 1.5;
+      p.armL = [-1.1, 0.55]; p.armR = [-1.1, -0.55]; p.foreL = -1.35; p.foreR = -1.35; p.torsoLean = -0.16; p.headNod = -0.14; p.headYaw = 0;
+      break;
+    case 'sit_cheer': { // bouncing in the seat, arms up
+      const k = Math.abs(Math.sin(t * 5 + ph));
+      p.sit = true; p.legL = -1.5; p.legR = -1.5; p.shinL = 1.5; p.shinR = 1.5;
+      p.armL = [-0.2, 2.6]; p.armR = [-0.2, -2.6]; p.bob = k * 0.04; p.headNod = -0.1;
+      break;
+    }
+    case 'slump': // standing, crushed: head down, arms hanging
+      p.armL = [0.05, 0.03]; p.armR = [-0.05, -0.03]; p.foreL = -0.05; p.foreR = -0.05; p.headNod = 0.42; p.headYaw = 0; p.torsoLean = 0.18; p.bob = 0;
+      break;
+    case 'think': // hand to the chin, the other arm across the waist
+      p.armR = [-1.9, 0.35]; p.foreR = -2.35; p.armL = [-0.7, -0.3]; p.foreL = -1.6; p.headTilt = 0.12; p.headNod = 0.06; p.headYaw *= 0.3;
       break;
     case 'read':
       p.armL = [-0.9, 0.2]; p.armR = [-0.9, -0.2]; p.foreL = -1.1; p.foreR = -1.1; p.headNod = 0.3; p.headYaw = 0;
@@ -204,8 +236,8 @@ export const poseFor = (action: Action, t: number, seed: number, talking: number
 const applyPose = (rig: Rig, p: Pose, sitHeight: number) => {
   setBone(rig, 'arm_L', p.armL[0], 0, p.armL[1]);
   setBone(rig, 'arm_R', p.armR[0], 0, p.armR[1]);
-  setBone(rig, 'forearm_L', p.foreL, 0, 0);
-  setBone(rig, 'forearm_R', p.foreR, 0, 0);
+  setBone(rig, 'forearm_L', p.foreL, 0, -(p.foreInL ?? 0));
+  setBone(rig, 'forearm_R', p.foreR, 0, p.foreInR ?? 0);
   setBone(rig, 'leg_L', p.legL, 0, 0);
   setBone(rig, 'leg_R', p.legR, 0, 0);
   setBone(rig, 'shin_L', p.shinL, 0, 0);

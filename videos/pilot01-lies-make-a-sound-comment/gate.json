@@ -2,18 +2,17 @@
   "passed": true,
   "failures": [],
   "flags": [
-    "114 spoken words; target 125-185",
-    "Pace 117 wpm feels slow (aim ~165)"
+    "Section 'premise' ends at 15.5s; aim to finish by 11s"
   ],
   "stats": {
-    "duration_s": 58.2,
+    "duration_s": 61.5,
     "stamps": [
-      "DAY 1",
-      "WEEK 1",
-      "MONTH 1",
-      "YEAR 1"
+      "AGE 5",
+      "AGE 16",
+      "AGE 30",
+      "AGE 36"
     ],
-    "words": 114,
-    "wpm": 117
+    "words": 83,
+    "wpm": 115
   }
 }
