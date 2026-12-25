@@ -14,16 +14,30 @@ import {CameraRig, Environment, Lights, Sky} from './World';
 type Placed = {x: number; y?: number; z: number; rot: number; action: Action; seed: number; scale: number; id?: string};
 
 // The city through the interview office's window (blender/window_art.py), laid over the window pane that
-// blender/world.py set_office builds on the back wall (5 m x 2 m, centre 1.6 m up, 4.31 m back).
+// blender/world.py set_office builds on the back wall (5 m x 2 m, centre 1.6 m up, 4.31 m back), and a
+// ceiling with light panels at the cornice (the set has walls only, so a level camera saw sky over them).
 const OFFICE_VIEW_VERSION = 1;
+const OFFICE_LIGHTS: [number, number][] = [[-1.6, -2.6], [1.6, -2.6], [-1.6, 0.6], [1.6, 0.6]];
 const OfficeView: React.FC = () => {
   const tex = useLoader(THREE.TextureLoader, `${staticFile('models/tex/office-view.jpg')}?v=${OFFICE_VIEW_VERSION}`);
   tex.colorSpace = THREE.SRGBColorSpace;
   return (
-    <mesh position={[0, 1.6, -4.3]}>
-      <planeGeometry args={[5, 2]} />
-      <meshBasicMaterial map={tex} toneMapped={false} />
-    </mesh>
+    <>
+      <mesh position={[0, 1.6, -4.3]}>
+        <planeGeometry args={[5, 2]} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
+      </mesh>
+      <mesh position={[0, 3.05, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[9, 9]} />
+        <meshStandardMaterial color="#e6e4df" roughness={0.95} side={THREE.DoubleSide} />
+      </mesh>
+      {OFFICE_LIGHTS.map(([x, z]) => (
+        <mesh key={`${x},${z}`} position={[x, 3.04, z]} rotation={[Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[1.2, 0.6]} />
+          <meshBasicMaterial color="#fbfaf4" side={THREE.DoubleSide} />
+        </mesh>
+      ))}
+    </>
   );
 };
 
@@ -99,7 +113,9 @@ const crowdLayout = (set: SetName | undefined, env: Env, count: number, behaviou
 };
 
 // A speech bubble over a speaker's head while they talk (block-game style chat bubble).
-const Bubble: React.FC<{text: string; y: number; age: number; dur: number}> = ({text, y, age, dur}) => {
+// x, z: a lean toward the middle of the shot (in the speaker's own frame) so the bubble stays on screen when
+// the speaker stands near the edge; tail: which side its pointer sits (-1 left, 0 middle, 1 right).
+const Bubble: React.FC<{text: string; y: number; age: number; dur: number; x?: number; z?: number; tail?: number}> = ({text, y, age, dur, x = 0, z = 0, tail = 0}) => {
   const tex = useMemo(() => {
     const c = document.createElement('canvas');
     const ctx = c.getContext('2d')!;
@@ -119,7 +135,8 @@ const Bubble: React.FC<{text: string; y: number; age: number; dur: number}> = ({
     ctx.fillStyle = 'rgba(255,255,255,0.96)';
     ctx.beginPath();
     ctx.roundRect(4, 4, c.width - 8, boxH, 34);
-    ctx.moveTo(c.width / 2 - 18, boxH + 2); ctx.lineTo(c.width / 2, boxH + 30); ctx.lineTo(c.width / 2 + 18, boxH + 2);
+    const tx0 = c.width / 2 + tail * (c.width / 2 - 70);
+    ctx.moveTo(tx0 - 18, boxH + 2); ctx.lineTo(tx0 + tail * 12, boxH + 30); ctx.lineTo(tx0 + 18, boxH + 2);
     ctx.fill();
     ctx.fillStyle = '#1b1b1f';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -127,12 +144,12 @@ const Bubble: React.FC<{text: string; y: number; age: number; dur: number}> = ({
     const tx = new THREE.CanvasTexture(c);
     tx.colorSpace = THREE.SRGBColorSpace;
     return {tx, aspect: c.width / c.height};
-  }, [text]);
+  }, [text, tail]);
   if (age < 0 || age > dur + 0.5) return null;
   const pop = Math.min(1, age / 0.12);
   const h = 0.24 * (tex.aspect < 3 ? 2.2 : 1.6) * pop;
   return (
-    <sprite position={[0, y + 0.35, 0]} scale={[h * tex.aspect, h, 1]} renderOrder={10}>
+    <sprite position={[x, y + 0.35, z]} scale={[h * tex.aspect, h, 1]} renderOrder={10}>
       <spriteMaterial map={tex.tx} transparent depthTest={false} opacity={age > dur + 0.3 ? Math.max(0, 1 - (age - dur - 0.3) / 0.2) : 1} />
     </sprite>
   );
@@ -304,16 +321,23 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
         const talk = talkNow(m.id);
         const ev = events.talk.find((e) => e.who === m.id && local >= e.start - 0.05 && local <= e.end + 0.5);
         const headY = (m.action === 'sit' ? 1.8 - SIT * 0 - 0.33 : 1.85) * m.scale;
+        // the bubble leans up to 0.5 m toward the shot's centre, turned into the speaker's own frame
+        const wx = target[0] - m.x, wz = target[2] - m.z, wd = Math.hypot(wx, wz);
+        const lean = wd > 0 ? Math.min(0.5, wd * 0.6) / wd : 0;
+        const bx = wx * lean, bz = wz * lean;
+        const sx = reverse ? -bx : bx; // screen right is world +x unless the camera looks back along +z
+        const tail = Math.abs(sx) < 0.15 ? 0 : sx > 0 ? -1 : 1;
         return (
           <group key={m.id} position={[m.x, m.y, m.z]} rotation={[0, m.rot, 0]}>
             <Avatar track={track} seed={m.seed} action={m.action} t={t} talking={talk ? 1 : 0} expression={expressionFor(m.id, i + 1)} scale={m.scale} sitDrop={0.16} model={models[m.id] ?? extraModel(m.seed)} />
             <Ping age={pingAge(m.id)} y={headY + 0.5} />
-            {ev && <Bubble text={ev.text} y={headY} age={local - ev.start} dur={ev.end - ev.start} />}
+            {ev && <Bubble text={ev.text} y={headY} age={local - ev.start} dur={ev.end - ev.start} tail={tail}
+              x={Math.cos(m.rot) * bx - Math.sin(m.rot) * bz} z={Math.sin(m.rot) * bx + Math.cos(m.rot) * bz} />}
             {m.id === 'hero' && (shot.fx ?? []).includes('memory_glow') && <MemoryGlow t={t} />}
           </group>
         );
       })}
-      <CameraRig move={shot.camera ?? 'push_in'} p={p} frame={frame} target={target} interior={interior} roomHalf={set?.name === 'dining' ? 1.7 : 3.2}
+      <CameraRig move={shot.camera ?? 'push_in'} p={p} frame={frame} target={target} interior={interior} roomHalf={set?.name === 'dining' ? 1.7 : 3.2} near={set?.name === 'office' ? 4.4 : 3.2}
         reverse={reverse} bounds={set?.name === 'stage' ? {yMax: 8.6, zMin: -12, zMax: 24} : undefined} profile={set?.name === 'stage' ? 'venue' : undefined} />
     </>
   );

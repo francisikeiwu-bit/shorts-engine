@@ -275,7 +275,8 @@ const TvCamera: React.FC<{pos: [number, number, number]; yaw: number; height?: n
 // The moderators' desk on the floor between the stage and the front row: a long desk with a glowing
 // front, two monitors facing the stage, two empty chairs (the moderators are off camera).
 const ModeratorDesk: React.FC = () => {
-  const x = AISLE_X, z = 2.7, w = 3.4;
+  // off to the side: on the aisle line its chairs and monitors stood right in front of the reverse shots of Sam
+  const x = AISLE_X + 3.9, z = 2.7, w = 3.4;
   return (
     <group position={[x, 0, z]}>
       <mesh position={[0, 0.76, 0]}>

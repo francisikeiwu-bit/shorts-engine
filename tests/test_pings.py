@@ -23,3 +23,16 @@ def test_ping_many_without_a_hero_is_a_crowd_burst_then_silence():
     out = ping_times(*beat(["ping_many"]))
     assert len(out) == 6 and all(e["who"] == "crowd" for e in out)
     assert max(e["at"] for e in out) <= 12.0  # the second half of the beat stays quiet
+
+
+def words(text, start=10.0):
+    return [{"word": w, "start": start + k * 0.3} for k, w in enumerate(text.split())]
+
+
+def test_a_spoken_ping_sentence_pings_but_the_noun_does_not():
+    sb, tb = beat([])
+    tb["lines"] = [{"speaker": "narrator", "start": 10.0, "duration": 3.0, "words": words("Ping. I'm five minutes away. Ping.")}]
+    assert [e["at"] for e in ping_times(sb, tb)] == [10.0, 11.5]
+    for text in ("Then one candidate speaks up. You brace for the ping.", "The ping doesn't know what's true.", "Fourteen pings by lunch."):
+        tb["lines"] = [{"speaker": "narrator", "start": 10.0, "duration": 3.0, "words": words(text)}]
+        assert ping_times(sb, tb) == [], text
