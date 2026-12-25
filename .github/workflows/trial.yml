@@ -17,9 +17,13 @@ on:
         required: true
         default: '["question","comment"]'
       narrator:
-        description: "Narrator engine: kokoro (fast, flat) or chatterbox (free, more expressive, slower)"
+        description: "Narrator: kokoro (free), chatterbox (free, expressive) or a casting.yaml role such as narrator_el_harry (ElevenLabs, costs credits)"
         required: true
         default: kokoro
+      soundtracks:
+        description: "Soundtracks to output (JSON list of theme, story)"
+        required: false
+        default: '["theme","story"]'
 permissions:
   contents: write
 jobs:
@@ -38,6 +42,8 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng
           pip install "torch==2.5.1" --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt -r requirements-voice.txt && python -m spacy download en_core_web_sm
+      - if: startsWith(inputs.narrator, 'narrator_')
+        run: echo "NARRATOR_ROLE=${{ inputs.narrator }}" >> $GITHUB_ENV
       - if: inputs.narrator == 'chatterbox'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
@@ -89,9 +95,9 @@ jobs:
         run: |
           sudo apt-get install -y -qq ffmpeg >/dev/null
           LOOK=$(echo "${{ matrix.track }}" | sed 's/A/A-blocky/;s/B/B-lowpoly/;s/C/C-highres/')
-          [ "${{ inputs.narrator }}" = chatterbox ] && LOOK="$LOOK-chatterbox"
+          N="${{ inputs.narrator }}"; [ "$N" != kokoro ] && LOOK="$LOOK-${N#narrator_}"
           mkdir -p final
-          for S in theme story; do
+          for S in $(echo '${{ inputs.soundtracks || '["theme","story"]' }}' | jq -r '.[]'); do
             ffmpeg -loglevel error -y -i render/out/pic.mp4 -i "videos/$ID/audio/mix-$S.wav" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest "final/trial-${{ inputs.pilot }}-$LOOK-$S-${{ matrix.ending }}.mp4"
           done
           gh release view previews >/dev/null 2>&1 || gh release create previews --title "Previews" --notes "Latest previews." --prerelease

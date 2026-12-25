@@ -125,7 +125,8 @@ def tts(text: str, voice_id: str, model: str = DEFAULT_MODEL, speed: float = 1.0
     except ElevenError as e:
         if e.status not in (400, 422):
             raise
-        body["voice_settings"] = {"stability": 0.5, "similarity_boost": 0.8}
+        print(f"  {model} rejected our settings ({e.status}: {e.body[:160]!r}); retrying plainer, speed kept")
+        body["voice_settings"] = {"stability": 0.5, "similarity_boost": 0.8, "speed": max(0.7, min(1.2, speed))}
         body.pop("previous_text", None), body.pop("next_text", None)
         try:
             res = _request("POST", path + "/with-timestamps", body, params)

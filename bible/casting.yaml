@@ -10,6 +10,11 @@ roles:
   narrator: {voice: bm_george, lang: b}   # The Archivist: dry British (best free male voice for the persona)
   # Same voice, more expressive: Chatterbox (free, MIT) cloned from a Kokoro clip. Trial with NARRATOR_ROLE=narrator_chatterbox.
   narrator_chatterbox: {engine: chatterbox, ref: bible/voice_ref/archivist-kokoro.wav, exaggeration: 0.6, cfg: 0.4}
+  # ElevenLabs narrator trial (Francis 2026-12-25: "sped up 1 and 8, normal 5 and 6"); voice ids from the audition.
+  narrator_el_george_fast: {engine: elevenlabs, voice_id: JBFqnCBsd6RMkjVDRZzb, model: eleven_v4, speed: 1.2}
+  narrator_el_david_fast: {engine: elevenlabs, voice_id: LTo9oDjTW1FdEgMfiXWQ, model: eleven_v4, speed: 1.2}
+  narrator_el_harry: {engine: elevenlabs, voice_id: SOYHLrjzK2X1ezoPC6cr, model: eleven_v4, speed: 1.0}
+  narrator_el_liam: {engine: elevenlabs, voice_id: TX3LPaxmHKxFdv7VOQHJ, model: eleven_v4, speed: 1.0}
   # On-screen characters. None may share the narrator's voice (gate checks): the narrator is never a character.
   female_1: {voice: af_heart, lang: a}
   male_1: {voice: am_puck, lang: a}

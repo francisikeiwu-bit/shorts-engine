@@ -52,7 +52,8 @@ class Voicer:
         if role.get("engine") == "elevenlabs":
             from engine import eleven
 
-            return eleven.tts(text, role["voice_id"], role.get("model", "eleven_multilingual_v2"), self.speed,
+            # Its own speed (default 1.0), never the Kokoro speed: every ElevenLabs call costs credits.
+            return eleven.tts(text, role["voice_id"], role.get("model", "eleven_multilingual_v2"), role.get("speed", 1.0),
                               role.get("settings"), previous_text, next_text)
         return self.say(text, role["voice"], role["lang"])
 
@@ -138,13 +139,28 @@ def build_timeline(script: dict, durations: dict) -> dict:
     return {"id": script["id"], "duration": round(t, 3), "beats": beats_out}
 
 
-def _voice_all(script: dict, casting: dict, short_dir: Path, speed: float):
-    import soundfile as sf
+ELEVEN_BUDGET = int(os.environ.get("ELEVEN_CHAR_BUDGET", "1300"))  # characters per run; a pilot's narration is ~900
 
+
+def _roles(script: dict) -> dict:
     roles = {c["id"]: c["voice"] for c in script["cast"]}
     override = os.environ.get("NARRATOR_ROLE")  # e.g. narrator_chatterbox, to trial another narrator engine
     if override:
         roles = {k: (override if r == "narrator" else r) for k, r in roles.items()}
+    return roles
+
+
+def eleven_chars(script: dict, casting: dict) -> int:
+    """Characters this script would send to ElevenLabs (credits are billed per character)."""
+    roles = _roles(script)
+    return sum(len(l["text"]) for b in script["beats"] for l in b["lines"]
+               if casting["roles"][roles[l["speaker"]]].get("engine") == "elevenlabs")
+
+
+def _voice_all(script: dict, casting: dict, short_dir: Path, speed: float):
+    import soundfile as sf
+
+    roles = _roles(script)
     v = Voicer(casting)
     v.speed = speed
     (short_dir / "audio").mkdir(exist_ok=True)
@@ -171,11 +187,19 @@ def voice_short(short_dir: Path) -> dict:
     casting = _casting()
     script = normalise(json.loads((short_dir / "script.json").read_text(encoding="utf-8")))
     speed = casting.get("speed", 1.0)
+    paid = eleven_chars(script, casting)
+    if paid:
+        print(f"ElevenLabs: {paid} characters (about {paid} credits) for this Short; budget {ELEVEN_BUDGET}")
+        if paid > ELEVEN_BUDGET:
+            raise SystemExit(f"{paid} ElevenLabs characters is over the {ELEVEN_BUDGET} budget (ELEVEN_CHAR_BUDGET)")
     v, durations, words = _voice_all(script, casting, short_dir, speed)
     timeline = build_timeline(script, durations)
     # Too long once voiced: speed the whole read up a little at a time (beats never shrink below
-    # their planned length, so the effect of speed is not linear).
-    while timeline["duration"] > MAX_SECONDS and speed < MAX_SPEED:
+    # their planned length, so the effect of speed is not linear). Never with ElevenLabs: each
+    # re-voice would bill the whole script again, so its role speed is final.
+    if paid and timeline["duration"] > MAX_SECONDS:
+        print(f"Voiced at {timeline['duration']:.1f}s, over {MAX_SECONDS}s; not re-voicing (ElevenLabs credits)")
+    while timeline["duration"] > MAX_SECONDS and speed < MAX_SPEED and not paid:
         speed = min(MAX_SPEED, speed * max(1.04, min(1.12, timeline["duration"] / MAX_SECONDS)))
         print(f"Voiced at {timeline['duration']:.1f}s, over {MAX_SECONDS}s; re-voicing at speed {speed:.2f}")
         v, durations, words = _voice_all(script, casting, short_dir, speed)
@@ -196,7 +220,9 @@ def voice_short(short_dir: Path) -> dict:
     track = track * (0.89 / peak)  # normalise to about -1 dBFS
     sf.write(short_dir / "audio/voice.wav", track, v.rate)
     (short_dir / "timeline.json").write_text(json.dumps(timeline, indent=2) + "\n", encoding="utf-8")
-    if timeline["duration"] > 78:
+    if timeline["duration"] > 78 and paid:
+        print(f"WARNING: voiced Short runs {timeline['duration']:.1f}s (over 78 s); kept, since the credits are spent")
+    elif timeline["duration"] > 78:
         raise SystemExit(f"Voiced Short runs {timeline['duration']:.1f}s even at speed {speed:.2f}; trim the script")
     return timeline
 
