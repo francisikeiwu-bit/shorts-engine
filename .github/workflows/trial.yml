@@ -28,6 +28,10 @@ on:
         description: "Optional run id whose ElevenLabs reads to reuse (no new credits for lines whose text is unchanged)"
         required: false
         default: ""
+      reuse_ending:
+        description: "Optional: take the earlier run's voice from this ending (question or comment); lines with the same text cost nothing"
+        required: false
+        default: ""
 permissions:
   contents: write
   actions: read
@@ -52,7 +56,7 @@ jobs:
       - if: inputs.voice_from_run != ''
         uses: actions/download-artifact@v4
         with:
-          name: voice-${{ matrix.ending }}
+          name: voice-${{ inputs.reuse_ending || matrix.ending }}
           path: reuse
           github-token: ${{ github.token }}
           run-id: ${{ inputs.voice_from_run }}
