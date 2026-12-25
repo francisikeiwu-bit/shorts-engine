@@ -28,7 +28,7 @@ class ElevenError(SystemExit):
 
     def __init__(self, method: str, path: str, code: int, body: bytes):
         super().__init__(f"ElevenLabs {method} {path} -> {code}: {body[:400]!r}")
-        self.code = code
+        self.status = code  # not .code: SystemExit uses that as the process exit status
         self.body = body
 
 
@@ -123,16 +123,16 @@ def tts(text: str, voice_id: str, model: str = DEFAULT_MODEL, speed: float = 1.0
     try:
         res = _request("POST", path + "/with-timestamps", body, params)
     except ElevenError as e:
-        if e.code not in (400, 422):
+        if e.status not in (400, 422):
             raise
         body["voice_settings"] = {"stability": 0.5, "similarity_boost": 0.8}
         body.pop("previous_text", None), body.pop("next_text", None)
         try:
             res = _request("POST", path + "/with-timestamps", body, params)
         except ElevenError as e2:
-            if e2.code not in (400, 422):
+            if e2.status not in (400, 422):
                 raise
-            print(f"  {model}: no timestamps ({e2.code}); spreading word timings evenly")
+            print(f"  {model}: no timestamps ({e2.status}); spreading word timings evenly")
             pcm = np.frombuffer(_raw("POST", path, body, params), dtype="<i2").astype("float32") / 32768.0
             return pcm, even_words(text, len(pcm) / RATE)
     pcm = np.frombuffer(base64.b64decode(res["audio_base64"]), dtype="<i2").astype("float32") / 32768.0
@@ -141,14 +141,23 @@ def tts(text: str, voice_id: str, model: str = DEFAULT_MODEL, speed: float = 1.0
 
 
 def credits() -> dict:
-    sub = _request("GET", "/v1/user/subscription")
+    """Plan and credit usage; {} if the key may not read the account (a restricted key)."""
+    try:
+        sub = _request("GET", "/v1/user/subscription")
+    except ElevenError as e:
+        print(f"  can't read the plan ({e.status}); the key may lack the User read permission")
+        return {}
     return {k: sub.get(k) for k in ("tier", "character_count", "character_limit", "next_character_count_reset_unix",
                                     "voice_slots_used", "voice_limit", "can_use_instant_voice_cloning")}
 
 
 def pick_model(preferred: tuple[str, ...] = ("eleven_v4", "eleven_v3", DEFAULT_MODEL)) -> str:
     """Newest expressive text-to-speech model this account can use; prints the list."""
-    models = _request("GET", "/v1/models")
+    try:
+        models = _request("GET", "/v1/models")
+    except ElevenError as e:
+        print(f"  can't list models ({e.status}); trying {preferred[0]}")
+        return preferred[0]
     have = []
     for m in models:
         if not m.get("can_do_text_to_speech"):
@@ -231,11 +240,22 @@ def audition(out_dir: Path, max_account: int = 7, max_library: int = 6) -> None:
                                    "age": v.get("age"), "notice_period": v.get("notice_period"),
                                    "cloned_by_count": v.get("cloned_by_count")})
 
+    def read(voice_id: str):
+        nonlocal model
+        try:
+            return tts(text, voice_id, model)
+        except ElevenError as e:
+            if model == DEFAULT_MODEL or e.status not in (400, 404, 422):
+                raise
+            print(f"  {model} failed ({e.status}); using {DEFAULT_MODEL} for every voice")
+            model = DEFAULT_MODEL
+            return tts(text, voice_id, model)
+
     reel, listing = [], []
     for c in candidates:
         n = len(listing) + 1
         try:
-            audio, words = tts(text, c["voice_id"], model)
+            audio, words = read(c["voice_id"])
         except ElevenError as e:
             if c["kind"] != "library" or not c.get("public_owner_id"):
                 print(f"  skip {c['name']}: {e}")
@@ -243,7 +263,7 @@ def audition(out_dir: Path, max_account: int = 7, max_library: int = 6) -> None:
             try:  # some library voices must be saved to the account first (no custom slot used)
                 c["voice_id"] = add_library_voice(c["public_owner_id"], c["voice_id"], c["name"][:40])
                 c["added_to_account"] = True
-                audio, words = tts(text, c["voice_id"], model)
+                audio, words = read(c["voice_id"])
             except ElevenError as e2:
                 print(f"  skip {c['name']}: {e2}")
                 continue
