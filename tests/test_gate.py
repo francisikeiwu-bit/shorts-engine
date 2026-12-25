@@ -87,3 +87,14 @@ def test_character_cannot_share_the_narrators_voice(s):
 def test_character_line_needs_a_cast_entry(s):
     s["beats"][4]["say"] = [{"who": "stranger", "text": "Hi."}]
     assert any("no cast entry" in f for f in run(s).failures)
+
+
+def test_unknown_music_cue_fails(s):
+    s["beats"][3]["music"] = "explode"
+    assert any("music cue" in f for f in run(s).failures)
+
+
+def test_known_music_cues_pass(s):
+    for i, cue in zip((2, 3, 4), ("thin", "build", "drop")):
+        s["beats"][i]["music"] = cue
+    assert run(s).passed

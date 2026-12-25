@@ -171,6 +171,13 @@ def check(script: dict, bible: Bible) -> Report:
     for c_id, role in cast.items():
         if c_id != "narrator" and role in roles and roles[role].get("voice") == narrator_voice:
             r.fail(f"Character '{c_id}' uses the narrator's voice; the narrator must stay distinct from every character")
+    # Score cues (engine/music.py): a known cue, and dead air sparingly or it stops meaning anything
+    from engine.music import CUES
+    for i, b in enumerate(beats):
+        if "music" in b and b["music"] not in CUES:
+            r.fail(f"Beat {i}: music cue '{b['music']}' must be one of {', '.join(CUES)}")
+    if sum(b.get("music") == "drop" for b in beats) > 2:
+        r.flag("More than two dead-air drops; keep silence for the moments that matter")
     for i, b in enumerate(beats):
         for line in b.get("say", []):
             if line.get("who") not in cast:

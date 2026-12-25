@@ -46,6 +46,13 @@ say: [{who, text, lie?, before?}] on-screen lines with speech bubbles, each in t
      with lie: true pings right after it. Cast members carry a model number (bible/visual3d.yaml cast sheet).
 Keep each character in one place: dinner seats, office desk, podiums and the front-row seat are fixed.
 
+## Score cues (optional beat field `music`)
+The score builds by itself (a drone under the hook, a ticking clock from the premise, a layer more at every
+stamp, darker at the twist, an unresolved sting on the logo). Steer the big moments with `music`:
+thin (the clock alone) | build (tension rising into the next beat) | drop (dead air: the score falls away, for
+a ping that never comes or a silence the line is about) | hit (an impact on the cut, e.g. after a drop).
+Use drop for one or two moments that matter; it only works because the rest isn't silent.
+
 ## Output
 Write `videos/<id>/script.json` with: id, concept, series, pillar, titles (3), cover_text (<=4 words),
 description, ending_type, beats [{t, section, vo, shot, stamp?, tier?}]. Then run

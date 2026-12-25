@@ -210,9 +210,10 @@ def mix(short_dir: Path, soundtrack: str | None = None) -> Path:
             s = sfx(kind, rng) * 0.6
             a = int((b["start"] + 0.05 + j * 0.25) * SR)
             out[a:a + len(s)] += s[: max(0, n - a)]
-        out_a = int(b["start"] * SR)  # a soft transition whoosh on every cut
-        w = sfx("whoosh", rng) * 0.08
-        out[out_a:out_a + len(w)] += w[: max(0, n - out_a)]
+        if sb.get("music") != "drop":  # a soft transition whoosh on every cut, except into dead air
+            out_a = int(b["start"] * SR)
+            w = sfx("whoosh", rng) * 0.08
+            out[out_a:out_a + len(w)] += w[: max(0, n - out_a)]
 
     peak = float(np.max(np.abs(out))) or 1.0
     out = out * min(1.0, 0.95 / peak)

@@ -287,7 +287,8 @@
         "notes": "Televised election debate: two candidates at podiums, lips sealed, a packed audience waiting. A clock ticks."
       },
       "stamp": "MONTH 1",
-      "tier": "niche"
+      "tier": "niche",
+      "music": "thin"
     },
     {
       "t": [
@@ -322,7 +323,8 @@
         "notes": "The leader steps up to the microphone; the rival stares; Sam watches from the front row."
       },
       "stamp": "MONTH 1",
-      "tier": "niche"
+      "tier": "niche",
+      "music": "build"
     },
     {
       "t": [
@@ -366,7 +368,8 @@
           "text": "No more traffic. Ever.",
           "before": true
         }
-      ]
+      ],
+      "music": "drop"
     },
     {
       "t": [
@@ -408,7 +411,8 @@
         "notes": "Victory rally on the same stage: huge crowd cheering the leader alone at the podium; Sam front and centre, waving hardest."
       },
       "stamp": "YEAR 1",
-      "tier": "societal"
+      "tier": "societal",
+      "music": "hit"
     },
     {
       "t": [
@@ -550,7 +554,8 @@
           "who": "hero",
           "text": "Mmm. Delicious."
         }
-      ]
+      ],
+      "music": "drop"
     },
     {
       "t": [
@@ -573,7 +578,8 @@
         "notes": "Push in on Sam's smile, held a beat too long."
       },
       "stamp": "YEAR 1",
-      "tier": "micro"
+      "tier": "micro",
+      "music": "hit"
     },
     {
       "t": [
