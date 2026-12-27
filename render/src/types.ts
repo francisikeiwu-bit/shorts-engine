@@ -1,5 +1,5 @@
 // REALITY, REWRITTEN script and render types (mirror of the Python engine's script.json).
-export type Line = {speaker: string; text: string; lie?: boolean};
+export type Line = {speaker: string; text: string; lie?: boolean; think?: boolean};
 export type CrowdBehaviour = 'idle' | 'walk' | 'dance' | 'freeze' | 'turn' | 'scatter' | 'cheer' | 'silent' | 'apart';
 export type HeroAction = 'idle' | 'walk' | 'talk' | 'point' | 'cover_mouth' | 'shrug' | 'look_camera' | 'sit' | 'read' | 'phone' | 'wave' | 'cheer' | 'arms_crossed' | 'facepalm'
   | 'slump' | 'think' | 'sit_sad' | 'sit_cross' | 'sit_cover' | 'sit_shock' | 'sit_cheer';
@@ -37,13 +37,13 @@ export type CastMember = {id: string; voice: string; model?: number; gear?: Gear
 export type Script = {id: string; titles: string[]; cover_text: string; pillar: string; series: string; beats: Beat[]; cast?: CastMember[]};
 
 export type Word = {word: string; start: number; end: number; lineId?: string};
-export type TimedLine = {speaker: string; text: string; start: number; duration: number; words?: Word[]; lie?: boolean};
+export type TimedLine = {speaker: string; text: string; start: number; duration: number; words?: Word[]; lie?: boolean; think?: boolean};
 export type TimedBeat = {index: number; start: number; end: number; lines: TimedLine[]};
 export type Timeline = {duration: number; beats: TimedBeat[]};
 
 export type Track = 'A' | 'B' | 'C';
 // Per-beat events in seconds from the beat start: who pings (engine/pings.py) and who speaks on screen.
 export type PingEv = {at: number; who: string};
-export type TalkEv = {who: string; start: number; end: number; text: string; lie?: boolean};
+export type TalkEv = {who: string; start: number; end: number; text: string; lie?: boolean; think?: boolean};
 export type BeatEvents = {pings: PingEv[]; talk: TalkEv[]};
 export type RealityProps = {script: Script; timeline?: Timeline | null; audioSrc?: string | null; track: Track; events?: BeatEvents[] | null};

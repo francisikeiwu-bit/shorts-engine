@@ -1,0 +1,415 @@
+{
+  "id": "pilot02-out-loud",
+  "concept": 8,
+  "series": "rewired",
+  "pillar": "consciousness",
+  "trial": false,
+  "titles": [
+    "What If Everyone Could Hear Your Thoughts?",
+    "She Got the Job. She Hasn't Had a Thought Since.",
+    "The Interviewer Had No Inner Voice"
+  ],
+  "cover_text": "THOUGHTS OUT LOUD",
+  "description": "In Nia's world every thought comes out loud. Then she meets an interviewer with no inner voice at all.\n\nA work of fiction.",
+  "ending_type": "lingering_question",
+  "cast": [
+    {
+      "id": "narrator",
+      "voice": "narrator"
+    },
+    {
+      "id": "hero",
+      "voice": "female_2",
+      "model": 4
+    },
+    {
+      "id": "interviewer",
+      "voice": "leader_1",
+      "model": 9
+    },
+    {
+      "id": "dater_m",
+      "voice": "male_2",
+      "model": 1
+    }
+  ],
+  "beats": [
+    {
+      "t": [
+        0.0,
+        3.0
+      ],
+      "section": "hook",
+      "vo": "",
+      "shot": {
+        "env": "office",
+        "time": "day",
+        "camera": "close",
+        "hero": {
+          "action": "sit"
+        },
+        "focus": "hero",
+        "notes": "A job interview. Nia smiles and answers politely, and then her thought plays out loud for the whole room in a lilac thought bubble."
+      },
+      "say": [
+        {
+          "who": "hero",
+          "text": "I love logistics."
+        },
+        {
+          "who": "hero",
+          "text": "I need rent money.",
+          "think": true
+        }
+      ]
+    },
+    {
+      "t": [
+        3.0,
+        7.25
+      ],
+      "section": "premise",
+      "vo": "In Nia's world, your thoughts come out loud.",
+      "shot": {
+        "env": "office",
+        "time": "day",
+        "camera": "push_in",
+        "hero": {
+          "action": "sit"
+        },
+        "focus": "hero",
+        "notes": "Push in on Nia, mortified. The interviewer writes something down."
+      },
+      "tier": "micro"
+    },
+    {
+      "t": [
+        7.25,
+        11.75
+      ],
+      "section": "premise",
+      "vo": "First dates last four minutes.",
+      "shot": {
+        "env": "promenade",
+        "time": "golden",
+        "camera": "push_in",
+        "hero": {
+          "action": "idle"
+        },
+        "cast": [
+          "dater_m"
+        ],
+        "crowd": {
+          "count": 10,
+          "behaviour": "walk"
+        },
+        "notes": "Nia's last first date. She compliments him; her thought does the real talking. He is already walking off."
+      },
+      "tier": "niche",
+      "say": [
+        {
+          "who": "hero",
+          "text": "You look like your photos!"
+        },
+        {
+          "who": "hero",
+          "text": "From 2015.",
+          "think": true
+        }
+      ]
+    },
+    {
+      "t": [
+        11.75,
+        16.25
+      ],
+      "section": "timeline",
+      "vo": "",
+      "shot": {
+        "env": "office",
+        "time": "day",
+        "camera": "push_in",
+        "hero": {
+          "action": "sit"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "9:03 AM",
+          "sub": "THE INTERVIEW"
+        },
+        "notes": "Back in the interview."
+      },
+      "stamp": "9:03 AM",
+      "tier": "micro",
+      "say": [
+        {
+          "who": "interviewer",
+          "text": "Biggest weakness?"
+        },
+        {
+          "who": "hero",
+          "text": "I work too hard."
+        },
+        {
+          "who": "hero",
+          "text": "I've been fired six times.",
+          "think": true
+        }
+      ]
+    },
+    {
+      "t": [
+        16.25,
+        20.75
+      ],
+      "section": "timeline",
+      "vo": "Forty-one interviews, blown. One more and she loses her flat.",
+      "shot": {
+        "env": "office",
+        "time": "day",
+        "camera": "low",
+        "hero": {
+          "action": "sit"
+        },
+        "focus": "hero",
+        "notes": "Low on Nia, bracing for the rejection."
+      },
+      "stamp": "9:03 AM",
+      "tier": "niche",
+      "music": "build"
+    },
+    {
+      "t": [
+        20.75,
+        23.5
+      ],
+      "section": "timeline",
+      "vo": "But this interviewer is different.",
+      "shot": {
+        "env": "office",
+        "time": "day",
+        "camera": "push_in",
+        "hero": {
+          "action": "sit"
+        },
+        "focus": "interviewer",
+        "overlay": {
+          "kind": "stamp",
+          "text": "9:05 AM",
+          "sub": "THE INTERVIEW"
+        },
+        "notes": "Push in on the man in the perfect suit. Calm. Blank."
+      },
+      "stamp": "9:05 AM",
+      "tier": "micro"
+    },
+    {
+      "t": [
+        23.5,
+        28.0
+      ],
+      "section": "timeline",
+      "vo": "",
+      "shot": {
+        "env": "office",
+        "time": "day",
+        "camera": "close",
+        "hero": {
+          "action": "sit"
+        },
+        "focus": "interviewer",
+        "notes": "He speaks. Then nothing: no thought bubble, no inner voice. Nia's own thought fills the silence."
+      },
+      "stamp": "9:05 AM",
+      "tier": "micro",
+      "music": "drop",
+      "say": [
+        {
+          "who": "interviewer",
+          "text": "Tell me about yourself."
+        },
+        {
+          "who": "hero",
+          "text": "Why can't I hear him?",
+          "think": true,
+          "hold": 0.8
+        }
+      ]
+    },
+    {
+      "t": [
+        28.0,
+        32.5
+      ],
+      "section": "twist",
+      "vo": "He doesn't have an inner voice. Not one thought anyone can hear.",
+      "shot": {
+        "env": "office",
+        "time": "day",
+        "camera": "close",
+        "hero": {
+          "action": "sit"
+        },
+        "focus": "interviewer",
+        "overlay": {
+          "kind": "stamp",
+          "text": "9:06 AM",
+          "sub": "THE INTERVIEW"
+        },
+        "notes": "Close on his unreadable face."
+      },
+      "stamp": "9:06 AM",
+      "tier": "micro",
+      "music": "thin"
+    },
+    {
+      "t": [
+        32.5,
+        35.75
+      ],
+      "section": "twist",
+      "vo": "People like him run everything now.",
+      "shot": {
+        "env": "town",
+        "time": "dusk",
+        "camera": "orbit",
+        "crowd": {
+          "count": 50,
+          "behaviour": "silent"
+        },
+        "notes": "A city street where everyone stands perfectly still and silent: the quiet ones."
+      },
+      "tier": "societal",
+      "music": "build"
+    },
+    {
+      "t": [
+        35.75,
+        40.0
+      ],
+      "section": "twist",
+      "vo": "Banks. Courts. Governments. Nobody knows what they're thinking.",
+      "shot": {
+        "env": "stage",
+        "time": "night",
+        "camera": "close",
+        "crowd": {
+          "count": 60,
+          "behaviour": "silent"
+        },
+        "cast": [
+          "interviewer"
+        ],
+        "focus": "interviewer",
+        "acts": {
+          "interviewer": "idle"
+        },
+        "notes": "A vast hall, a silent audience, a blank man at the podium."
+      },
+      "tier": "societal",
+      "music": "build"
+    },
+    {
+      "t": [
+        40.0,
+        44.5
+      ],
+      "section": "twist",
+      "vo": "",
+      "shot": {
+        "env": "office",
+        "time": "day",
+        "camera": "push_in",
+        "hero": {
+          "action": "sit"
+        },
+        "focus": "hero",
+        "notes": "He slides a contract across. Nia's thought starts, and she swallows it."
+      },
+      "stamp": "9:06 AM",
+      "tier": "micro",
+      "say": [
+        {
+          "who": "interviewer",
+          "text": "We only hire people who think quietly."
+        },
+        {
+          "who": "hero",
+          "text": "How do you think quiet-",
+          "think": true
+        },
+        {
+          "who": "hero",
+          "text": "I'll take it.",
+          "hold": 1.0
+        }
+      ]
+    },
+    {
+      "t": [
+        44.5,
+        49.0
+      ],
+      "section": "twist",
+      "vo": "Nia got the job. Nobody has heard her think since.",
+      "shot": {
+        "env": "office",
+        "time": "day",
+        "camera": "pull_out",
+        "hero": {
+          "action": "sit"
+        },
+        "overlay": {
+          "kind": "stamp",
+          "text": "9:07 AM",
+          "sub": "HIRED"
+        },
+        "notes": "Pull out on two silent people across a desk."
+      },
+      "stamp": "9:07 AM",
+      "tier": "micro",
+      "music": "hit"
+    },
+    {
+      "t": [
+        49.0,
+        53.5
+      ],
+      "section": "ending",
+      "vo": "What would you stop thinking... to get what you want?",
+      "shot": {
+        "env": "office",
+        "time": "day",
+        "camera": "close",
+        "hero": {
+          "action": "sit"
+        },
+        "focus": "hero",
+        "notes": "Close on Nia: no bubble, no sound. Hold."
+      }
+    },
+    {
+      "t": [
+        53.5,
+        55.0
+      ],
+      "section": "ending",
+      "vo": "Reality... rewritten.",
+      "shot": {
+        "env": "town",
+        "time": "dusk",
+        "camera": "pull_out",
+        "crowd": {
+          "count": 50,
+          "behaviour": "silent"
+        },
+        "overlay": {
+          "kind": "logo",
+          "text": "REALITY, REWRITTEN"
+        },
+        "notes": "The silent street."
+      },
+      "amb": "none"
+    }
+  ]
+}

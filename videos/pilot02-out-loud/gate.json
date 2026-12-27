@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "failures": [],
+  "flags": [
+    "Section 'premise' ends at 11.75s; aim to finish by 11s",
+    "77 spoken words; target 80-110"
+  ],
+  "stats": {
+    "duration_s": 55.0,
+    "stamps": [
+      "9:03 AM",
+      "9:05 AM",
+      "9:06 AM",
+      "9:07 AM"
+    ],
+    "words": 77,
+    "wpm": 137
+  }
+}

@@ -22,7 +22,7 @@ def events(script: dict, timeline: dict | None) -> list[dict] | None:
     for sb, tb in zip(script["beats"], timeline["beats"]):
         s0 = tb["start"]
         talk = [{"who": l["speaker"], "start": round(l["start"] - s0, 3), "end": round(l["start"] + l["duration"] - s0, 3),
-                 "text": l["text"], "lie": bool(l.get("lie"))} for l in tb["lines"] if l["speaker"] != "narrator"]
+                 "text": l["text"], "lie": bool(l.get("lie")), "think": bool(l.get("think"))} for l in tb["lines"] if l["speaker"] != "narrator"]
         pings = [{"at": round(e["at"] - s0, 3), "who": e["who"]} for e in ping_times(sb, tb)]
         out.append({"pings": pings, "talk": talk})
     return out

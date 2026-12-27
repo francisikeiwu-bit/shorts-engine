@@ -9,7 +9,7 @@ import type {Beat, BeatEvents, Gear, RealityProps, TimedBeat, Track} from './typ
 
 // Fallback when the props carry no events: same rule as engine/pings.py (a lie pings just after it's said).
 const eventsFor = (beat: Beat, tb: TimedBeat): BeatEvents => {
-  const talk = tb.lines.filter((l) => l.speaker !== 'narrator').map((l) => ({who: l.speaker, start: l.start - tb.start, end: l.start + l.duration - tb.start, text: l.text, lie: l.lie}));
+  const talk = tb.lines.filter((l) => l.speaker !== 'narrator').map((l) => ({who: l.speaker, start: l.start - tb.start, end: l.start + l.duration - tb.start, text: l.text, lie: l.lie, think: l.think}));
   const lies = talk.filter((l) => l.lie).map((l) => ({at: l.end + 0.08, who: l.who}));
   if (lies.length) return {pings: lies, talk};
   const fx = beat.shot.fx ?? [];

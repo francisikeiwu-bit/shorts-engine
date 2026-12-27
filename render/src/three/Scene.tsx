@@ -120,11 +120,11 @@ const crowdLayout = (set: SetName | undefined, env: Env, count: number, behaviou
 // A speech bubble over a speaker's head while they talk (block-game style chat bubble).
 // x, z: a lean toward the middle of the shot (in the speaker's own frame) so the bubble stays on screen when
 // the speaker stands near the edge; tail: which side its pointer sits (-1 left, 0 middle, 1 right).
-const Bubble: React.FC<{text: string; y: number; age: number; dur: number; x?: number; z?: number; tail?: number}> = ({text, y, age, dur, x = 0, z = 0, tail = 0}) => {
+const Bubble: React.FC<{text: string; y: number; age: number; dur: number; x?: number; z?: number; tail?: number; think?: boolean}> = ({text, y, age, dur, x = 0, z = 0, tail = 0, think = false}) => {
   const tex = useMemo(() => {
     const c = document.createElement('canvas');
     const ctx = c.getContext('2d')!;
-    const font = 'bold 46px Inter, Arial, sans-serif';
+    const font = think ? 'italic bold 46px Inter, Arial, sans-serif' : 'bold 46px Inter, Arial, sans-serif';
     ctx.font = font;
     // wrap to lines of at most ~16 characters so the bubble stays narrow on a vertical screen
     const lines: string[] = [];
@@ -137,19 +137,28 @@ const Bubble: React.FC<{text: string; y: number; age: number; dur: number; x?: n
     const boxH = 30 + lines.length * 56;
     c.width = Math.ceil(w); c.height = boxH + 34;
     ctx.font = font;
-    ctx.fillStyle = 'rgba(255,255,255,0.96)';
-    ctx.beginPath();
-    ctx.roundRect(4, 4, c.width - 8, boxH, 34);
     const tx0 = c.width / 2 + tail * (c.width / 2 - 70);
-    ctx.moveTo(tx0 - 18, boxH + 2); ctx.lineTo(tx0 + tail * 12, boxH + 30); ctx.lineTo(tx0 + 18, boxH + 2);
-    ctx.fill();
-    ctx.fillStyle = '#1b1b1f';
+    if (think) {
+      // a thought, heard out loud: a lilac cloud with a trail of dots instead of a pointer
+      ctx.fillStyle = 'rgba(226,214,255,0.96)';
+      ctx.beginPath(); ctx.roundRect(4, 4, c.width - 8, boxH, boxH / 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(tx0, boxH + 12, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(tx0 + tail * 14, boxH + 27, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#3a2a6a';
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.96)';
+      ctx.beginPath();
+      ctx.roundRect(4, 4, c.width - 8, boxH, 34);
+      ctx.moveTo(tx0 - 18, boxH + 2); ctx.lineTo(tx0 + tail * 12, boxH + 30); ctx.lineTo(tx0 + 18, boxH + 2);
+      ctx.fill();
+      ctx.fillStyle = '#1b1b1f';
+    }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     lines.forEach((l, i) => ctx.fillText(l, c.width / 2, 4 + 15 + 28 + i * 56));
     const tx = new THREE.CanvasTexture(c);
     tx.colorSpace = THREE.SRGBColorSpace;
     return {tx, aspect: c.width / c.height};
-  }, [text, tail]);
+  }, [text, tail, think]);
   if (age < 0 || age > dur + 0.5) return null;
   const pop = Math.min(1, age / 0.12);
   const h = 0.24 * (tex.aspect < 3 ? 2.2 : 1.6) * pop;
@@ -399,10 +408,10 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
         const tail = Math.abs(sx) < 0.15 ? 0 : sx > 0 ? -1 : 1;
         return (
           <group key={m.id} position={[m.x, m.y, m.z]} rotation={[0, m.rot, 0]}>
-            <Avatar track={track} seed={m.seed} action={m.action} t={t} talking={talk ? 1 : 0} expression={expressionFor(m.id, i + 1)} scale={m.scale} sitDrop={0.16} model={models[m.id] ?? extraModel(m.seed)} gear={gear[m.id]} />
+            <Avatar track={track} seed={m.seed} action={m.action} t={t} talking={talk && !talk.think ? 1 : 0} expression={expressionFor(m.id, i + 1)} scale={m.scale} sitDrop={0.16} model={models[m.id] ?? extraModel(m.seed)} gear={gear[m.id]} />
             <Ping age={pingAge(m.id)} y={headY + 0.5} />
             {countNow(shot.counts?.[m.id], m.seed, p) !== null && <CountTag value={countNow(shot.counts?.[m.id], m.seed, p)!} y={headY + 0.45} t={t} />}
-            {ev && <Bubble text={ev.text} y={headY} age={local - ev.start} dur={ev.end - ev.start} tail={tail}
+            {ev && <Bubble text={ev.text} y={headY} age={local - ev.start} dur={ev.end - ev.start} tail={tail} think={!!ev.think}
               x={Math.cos(m.rot) * bx - Math.sin(m.rot) * bz} z={Math.sin(m.rot) * bx + Math.cos(m.rot) * bz} />}
             {m.id === 'hero' && (shot.fx ?? []).includes('memory_glow') && <MemoryGlow t={t} />}
           </group>

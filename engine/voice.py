@@ -42,6 +42,23 @@ def _tempo(audio, rate: int, tempo: float):
     raise SystemExit("ffmpeg could not change the tempo; install ffmpeg on the voice runner")
 
 
+def inner_voice(audio, rate: int):
+    """An audible thought (Out Loud, 2026-12-27): band-limited and close, with a short echo tail, so it reads as
+    a voice inside a head rather than speech in the room. Same length plus a 0.35 s tail."""
+    import numpy as np
+    from scipy.signal import butter, sosfilt
+
+    x = np.asarray(audio, dtype=np.float64)
+    x = sosfilt(butter(2, [180, 4200], btype="band", fs=rate, output="sos"), x)
+    tail = int(0.35 * rate)
+    out = np.concatenate([x, np.zeros(tail)])
+    for delay, gain in ((0.09, 0.35), (0.19, 0.18), (0.31, 0.08)):
+        d = int(delay * rate)
+        out[d:d + len(x)] += x * gain
+    peak = float(np.max(np.abs(out))) or 1.0
+    return (out / peak * min(0.9, float(np.max(np.abs(audio))) or 0.9)).astype(np.float32)
+
+
 def _pitch(audio, rate: int, semitones: float):
     """Raises (or lowers) a read's pitch without changing its length, with ffmpeg: Rubber Band if built in,
     else resample-and-retempo (formants move too, which suits a child's voice). Free: no new read."""
@@ -175,7 +192,7 @@ def normalise(script: dict) -> dict:
     """Turns a REALITY, REWRITTEN script into voicer `lines`.
 
     `vo` is the narrator: an off-screen voice, never a character. `say` holds on-screen characters' lines
-    ({"who": cast id, "text", "lie": bool, "before": bool, "hold": seconds of dead air after it}); each character has its own voice, distinct from
+    ({"who": cast id, "text", "lie": bool, "before": bool, "hold": seconds of dead air after it, "think": an audible thought}); each character has its own voice, distinct from
     the narrator. Character lines follow the narrator in a beat unless `before` is set.
     """
     cast = script.setdefault("cast", [])
@@ -187,7 +204,7 @@ def normalise(script: dict) -> dict:
         narr = [{"speaker": "narrator", "text": b["vo"]}] if b.get("vo", "").strip() else []
         def line(s: dict) -> dict:
             out = {"speaker": s["who"], "text": s["text"], "lie": bool(s.get("lie"))}
-            for k in ("voice", "hold"):
+            for k in ("voice", "hold", "think"):
                 if s.get(k):
                     out[k] = s[k]
             return out
@@ -213,6 +230,8 @@ def build_timeline(script: dict, durations: dict) -> dict:
                      "file": f"audio/b{bi:02d}_l{li}.wav"}
             if line.get("lie"):
                 entry["lie"] = True
+            if line.get("think"):
+                entry["think"] = True
             lines.append(entry)
             # a lie gets room for its ping before the next line; a line with `hold` leaves that much dead air
             # after it, where the audience waits for a ping that never comes
@@ -283,6 +302,8 @@ def _voice_all(script: dict, casting: dict, short_dir: Path, speed: float):
                     audio, w = tighten(audio, w, v.rate, role.get("tempo", 1.0), role.get("max_pause"))
                 if role.get("pitch"):  # a child: the adult read pitched up, same length
                     audio = _pitch(audio, v.rate, role["pitch"])
+            if line.get("think"):  # a thought everyone can hear: the speaker's own voice, close and echoing
+                audio = inner_voice(audio, v.rate)
             sf.write(short_dir / f"audio/b{bi:02d}_l{li}.wav", audio, v.rate)
             durations[(bi, li)] = len(audio) / v.rate
             words[(bi, li)] = w
