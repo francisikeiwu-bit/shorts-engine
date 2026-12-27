@@ -181,6 +181,46 @@ const Ping: React.FC<{age: number; y: number}> = ({age, y}) => {
   );
 };
 
+// Days left, floating over a head: white digits on a dark tag, red and pulsing at zero.
+const CountTag: React.FC<{value: number; y: number; t: number}> = ({value, y, t}) => {
+  const label = value.toLocaleString('en-GB');
+  const zero = value === 0;
+  const tex = useMemo(() => {
+    const c = document.createElement('canvas');
+    const ctx = c.getContext('2d')!;
+    const font = 'bold 64px Inter, Arial, sans-serif';
+    ctx.font = font;
+    c.width = Math.ceil(ctx.measureText(label).width + 56); c.height = 92;
+    ctx.font = font;
+    ctx.fillStyle = zero ? 'rgba(200,16,30,0.92)' : 'rgba(10,12,20,0.72)';
+    ctx.beginPath(); ctx.roundRect(2, 2, c.width - 4, c.height - 4, 22); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, c.width / 2, c.height / 2 + 3);
+    const tx = new THREE.CanvasTexture(c);
+    tx.colorSpace = THREE.SRGBColorSpace;
+    return {tx, aspect: c.width / c.height};
+  }, [label, zero]);
+  const h = (zero ? 0.3 : 0.22) * (zero ? 1 + 0.08 * Math.sin(t * 9) : 1);
+  return (
+    <sprite position={[0, y, 0]} scale={[h * tex.aspect, h, 1]} renderOrder={9}>
+      <spriteMaterial map={tex.tx} transparent depthTest={false} />
+    </sprite>
+  );
+};
+
+const daysFor = (seed: number) => 400 + (Math.abs(Math.floor(seed * 7919)) % 23000);
+const countNow = (v: number | string | undefined, seed: number, p: number): number | null => {
+  if (v === undefined) return null;
+  if (typeof v === 'number') return v;
+  const base = daysFor(seed);
+  if (v === 'zero') return 0;
+  if (v === 'random') return base;
+  const k = Math.min(1, Math.max(0, (p - 0.15) / 0.6));
+  if (v === 'drop') return Math.round(base * (1 - k) ** 2);
+  if (v === 'rise') return p < 0.3 ? 0 : Math.round(base * Math.min(1, (p - 0.3) / 0.25)) + (p < 0.55 ? Math.floor((p * 977) % 9) : 0);
+  return null;
+};
+
 const MemoryGlow: React.FC<{t: number}> = ({t}) => (
   <group position={[0, 2.4, 0]}>
     {[...Array(9)].map((_, i) => {
@@ -341,6 +381,7 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
           <group key={id} position={[c.x, 0, c.z]} rotation={[0, c.rot, 0]}>
             <Avatar track={track} seed={c.seed} action={c.action} t={t} scale={c.scale} expression={expressionFor(id, i)} sitDrop={c.seated ? 0.16 : undefined} model={extraModel(c.seed)} />
             {crowdPings.has(id) && <Ping age={pingAge(id)} y={(c.seated ? 1.5 : 1.85) * c.scale + 0.5} />}
+            {countNow(shot.counts?.crowd, c.seed, p) !== null && <CountTag value={countNow(shot.counts?.crowd, c.seed, p)!} y={(c.seated ? 1.5 : 1.85) * c.scale + 0.45} t={t} />}
           </group>
         );
       })}
@@ -360,6 +401,7 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
           <group key={m.id} position={[m.x, m.y, m.z]} rotation={[0, m.rot, 0]}>
             <Avatar track={track} seed={m.seed} action={m.action} t={t} talking={talk ? 1 : 0} expression={expressionFor(m.id, i + 1)} scale={m.scale} sitDrop={0.16} model={models[m.id] ?? extraModel(m.seed)} gear={gear[m.id]} />
             <Ping age={pingAge(m.id)} y={headY + 0.5} />
+            {countNow(shot.counts?.[m.id], m.seed, p) !== null && <CountTag value={countNow(shot.counts?.[m.id], m.seed, p)!} y={headY + 0.45} t={t} />}
             {ev && <Bubble text={ev.text} y={headY} age={local - ev.start} dur={ev.end - ev.start} tail={tail}
               x={Math.cos(m.rot) * bx - Math.sin(m.rot) * bz} z={Math.sin(m.rot) * bx + Math.cos(m.rot) * bz} />}
             {m.id === 'hero' && (shot.fx ?? []).includes('memory_glow') && <MemoryGlow t={t} />}

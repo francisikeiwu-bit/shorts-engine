@@ -24,6 +24,9 @@ export type Shot = {
   seats?: (string | null)[]; // dining: who sits where, seat by seat (default: the family's usual places)
   props?: Prop[]; // set dressing for the shot, e.g. 'xmas' (tree, lights, presents)
   standing?: string[]; // dining: cast ids standing over the table (behind the back-left chair), e.g. the agent
+  // a number floating over heads (days left): a fixed number, 'zero' (red), 'drop' (ticks down to 0 over the shot),
+  // 'rise' (0 flickers up to a big number), 'random' (each person their own); key 'crowd' = every extra
+  counts?: Record<string, number | 'zero' | 'drop' | 'rise' | 'random'>;
   notes?: string;
 };
 export type Age = 'kid' | 'teen' | 'adult';

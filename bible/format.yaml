@@ -19,4 +19,8 @@ timeline:
   min_stamps: 4                        # e.g. DAY 1, WEEK 1, MONTH 1, YEAR 1, or AGE 5, AGE 16, AGE 30, AGE 36
   stamp_order: ['HOUR', 'DAY', 'WEEK', 'MONTH', 'YEAR', 'DECADE', 'GENERATION']
   life_unit: AGE                       # AGE <n> stamps: n must rise
+  # Francis 2026-12-27: every story must be starkly different in structure. A third shape: one day (or night) in
+  # real time, stamped with clock times (4:12 PM -> 7:30 PM -> 11:58 PM -> 12:00 AM). Times must still move
+  # forward; the clock may pass midnight once.
+  clock_stamps: true
 tidy_ending_patterns: ['\bthe lesson\b', '\bso remember\b', '\bat the end of the day\b', '\bmoral of\b', '\bthat''s why\b', '\bin conclusion\b']

@@ -145,3 +145,25 @@ def test_a_held_silence_is_planned_into_the_beat(s):
         x.pop("hold", None)
     retime.retime(s, BIBLE)
     assert held >= s["beats"][i]["t"][1] - s["beats"][i]["t"][0] + hold - 0.25  # planned on a quarter-second grid
+
+
+def _clock_script(stamps):
+    import json
+    s = json.load(open("tests/fixtures/pilot.json"))
+    seen = []
+    for b in s["beats"]:
+        if b.get("stamp"):
+            if b["stamp"] not in seen:
+                seen.append(b["stamp"])
+            b["stamp"] = stamps[min(seen.index(b["stamp"]), len(stamps) - 1)]
+    return s
+
+
+def test_a_story_in_real_time_can_be_stamped_with_clock_times():
+    s = _clock_script(["4:12 PM", "7:30 PM", "11:58 PM", "12:00 AM"])
+    assert not [f for f in run(s).failures if "stamp" in f.lower()]
+
+
+def test_clock_stamps_must_move_forward():
+    s = _clock_script(["7:30 PM", "4:12 PM", "11:58 PM", "12:00 AM"])
+    assert [f for f in run(s).failures if "forward" in f]

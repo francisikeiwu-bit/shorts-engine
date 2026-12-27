@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "failures": [],
+  "flags": [],
+  "stats": {
+    "duration_s": 46.0,
+    "stamps": [
+      "4:12 PM",
+      "7:30 PM",
+      "11:58 PM",
+      "12:00 AM"
+    ],
+    "words": 86,
+    "wpm": 124
+  }
+}

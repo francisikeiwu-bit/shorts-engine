@@ -118,8 +118,19 @@ def check(script: dict, bible: Bible) -> Report:
         return float(m.group(1)) if m else None
     if len(stamps) < fmt["timeline"]["min_stamps"]:
         r.fail(f"Only {len(stamps)} timeline stamps; need at least {fmt['timeline']['min_stamps']} (e.g. DAY 1, WEEK 1, MONTH 1, YEAR 1, or AGE 5, AGE 16, AGE 30, AGE 36)")
+    def clock(st: str) -> int | None:  # minutes after midnight
+        m = re.fullmatch(r"(\d{1,2}):(\d{2})\s*(AM|PM)", st.strip().upper())
+        if not m or not 1 <= int(m.group(1)) <= 12 or int(m.group(2)) > 59:
+            return None
+        return (int(m.group(1)) % 12 + (12 if m.group(3) == "PM" else 0)) * 60 + int(m.group(2))
     ages = [age(s) for s in stamps]
-    if stamps and all(a is not None for a in ages):
+    clocks = [clock(s) for s in stamps] if fmt["timeline"].get("clock_stamps") else [None]
+    if stamps and all(c is not None for c in clocks):
+        # one day in real time: forward, passing midnight at most once
+        wraps = sum(1 for a, b in zip(clocks, clocks[1:]) if b < a)
+        if wraps > 1 or any(b == a for a, b in zip(clocks, clocks[1:])):
+            r.fail(f"Clock stamps must move forward in time: {stamps}")
+    elif stamps and all(a is not None for a in ages):
         # one life, followed stage by stage
         if any(b <= a for a, b in zip(ages, ages[1:])):
             r.fail(f"Ages must rise from stamp to stamp: {stamps}")
