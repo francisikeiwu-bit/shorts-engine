@@ -140,6 +140,14 @@ def sfx(kind: str, rng: np.random.Generator) -> np.ndarray:
     if kind == "rewind":
         t = _t(0.7)
         return np.sin(2 * np.pi * (300 + 1500 * t ** 2) * t) * 0.12 * np.sin(np.pi * t / 0.7)
+    if kind == "nose":  # a liar's nose shooting out: a stretching wooden creak that rises, then a soft boing
+        t = _t(0.55)
+        f = 140 + 520 * np.clip(t / 0.4, 0, 1) ** 1.4
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        creak = (np.sign(np.sin(ph)) * 0.25 + np.sin(2 * ph) * 0.2) * (0.6 + 0.4 * np.sin(2 * np.pi * 38 * t) ** 2)
+        creak *= np.clip(t / 0.03, 0, 1) * np.exp(-np.clip(t - 0.4, 0, None) * 30)
+        boing = np.sin(2 * np.pi * (520 + 90 * np.sin(2 * np.pi * 9 * t)) * t) * np.exp(-np.clip(t - 0.38, 0, None) * 9) * (t > 0.38) * 0.35
+        return lowpass(creak, 3000) * 0.55 + boing
     if kind == "ping":  # the soft, clear lie ping
         t = _t(0.9)
         return (np.sin(2 * np.pi * 1760 * t) * 0.35 + np.sin(2 * np.pi * 3520 * t) * 0.08) * np.exp(-t * 6) * (1 - np.exp(-t * 400))
@@ -266,7 +274,7 @@ def mix(short_dir: Path, soundtrack: str | None = None) -> Path:
     rng = np.random.default_rng(3)
     for b, sb in zip(timeline["beats"], script["beats"]):
         for ev in ping_times(sb, b):  # same rule as the picture (engine/pings.py)
-            s = sfx("ping", rng) * 0.7
+            s = sfx("nose" if script.get("lie_effect") == "nose" else "ping", rng) * 0.7
             a = int(ev["at"] * SR)
             out[a:a + len(s)] += s[: max(0, n - a)]
         if (sb.get("shot") or {}).get("overlay", {}).get("kind") == "stamp":

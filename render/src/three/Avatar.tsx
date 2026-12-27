@@ -46,6 +46,7 @@ type Rig = {
   frame: Record<string, THREE.Quaternion>; // rest orientation in character space
   faces: Record<string, THREE.Object3D>;
   face?: THREE.MeshStandardMaterial;
+  nose?: THREE.Group; // a liar's nose, grown by z scale
 };
 
 const BONES = ['root', 'hips', 'torso', 'head', 'arm_L', 'forearm_L', 'arm_R', 'forearm_R', 'leg_L', 'shin_L', 'leg_R', 'shin_R'];
@@ -102,9 +103,35 @@ const build = (src: THREE.Object3D, look: Look, tex: Record<string, THREE.Textur
     const m = new THREE.Matrix4().multiplyMatrices(rootInv, b.matrixWorld);
     frame[n] = new THREE.Quaternion().setFromRotationMatrix(m);
   }
-  const rig = {root, bones, rest, frame, faces, face};
+  const rig: Rig = {root, bones, rest, frame, faces, face};
   if (gear) addGear(rig, gear, model, rootInv);
+  rig.nose = addNose(rig, model, rootInv);
   return rig;
+};
+
+// A liar's nose (Francis 2026-12-27: lies grow your nose, instead of a ping): a skin-coloured rod out of the middle
+// of the face, parented to the head bone, hidden until it has length. Its group's z scale is the length in metres.
+const addNose = (rig: Rig, model: number | undefined, rootInv: THREE.Matrix4): THREE.Group | undefined => {
+  const head = rig.bones.head;
+  if (!head) return undefined;
+  const f = HEAD_FIT[model ?? 0] ?? DEFAULT_FIT;
+  const g = new THREE.Group();
+  const grow = new THREE.Group();
+  grow.position.set(0, f.eye - 0.1, f.front - 0.02);
+  const mat = new THREE.MeshStandardMaterial({color: '#e9b98c', roughness: 0.75});
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.055, 1, 14), mat);
+  rod.rotation.x = Math.PI / 2;
+  rod.position.z = 0.5;
+  rod.castShadow = true;
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.04, 14, 10), mat);
+  tip.position.z = 1;
+  grow.add(rod, tip);
+  grow.visible = false;
+  g.add(grow);
+  const m = new THREE.Matrix4().multiplyMatrices(rootInv, head.matrixWorld).invert();
+  m.decompose(g.position, g.quaternion, g.scale);
+  head.add(g);
+  return grow;
 };
 
 // Gear worn over a cast model, built in character space (y up, +z = the way the model faces) and parented to the head
@@ -345,7 +372,8 @@ export const Avatar: React.FC<{
   track: Track; seed: number; action: Action; t: number; talking?: number; expression?: Expression; scale?: number; sitDrop?: number;
   model?: number; // 1-based cast model (c<model>.glb); default: picked by seed
   gear?: Gear; // worn over the model (an agent's cap and glasses)
-}> = ({track, seed, action, t, talking = 0, expression = 'smile', scale = 1, sitDrop = 0.3, model, gear}) => {
+  nose?: number; // a liar's nose, metres beyond the face (0 = none)
+}> = ({track, seed, action, t, talking = 0, expression = 'smile', scale = 1, sitDrop = 0.3, model, gear, nose = 0}) => {
   void URL[track];
   const all = useLoader(GLTFLoader, CAST.map((u) => `${staticFile(u)}?v=${CAST_VERSION}`));
   const gltf = all[model ? (model - 1) % all.length : Math.abs(Math.floor(seed)) % all.length];
@@ -365,7 +393,12 @@ export const Avatar: React.FC<{
     applyPose(rig, poseFor(action, t, seed, talking), sitDrop);
     for (const [k, o] of Object.entries(rig.faces)) o.visible = k === expression;
     if (rig.face) rig.face.map = tex[`models/tex/faces/${expression}.png`];
+    if (rig.nose) {
+      rig.nose.visible = nose > 0.005;
+      rig.nose.scale.set(1, 1, Math.max(0.005, nose)); // the rod is 1 m long along z: scale z = length
+      // keep the rod's thickness when it is short: x/y stay 1, so only length changes
+    }
     rig.root.updateMatrixWorld(true);
-  }, [rig, action, t, seed, talking, expression, sitDrop, tex]);
+  }, [rig, action, t, seed, talking, expression, sitDrop, tex, nose]);
   return <primitive object={rig.root} scale={scale} />;
 };

@@ -3,7 +3,7 @@ import {useLoader} from '@react-three/fiber';
 import React, {useMemo} from 'react';
 import {staticFile} from 'remotion';
 import * as THREE from 'three';
-import type {BeatEvents, Env, Gear, Shot, Track} from '../types';
+import type {BeatEvents, Env, Gear, LieEffect, Shot, Track} from '../types';
 import {Avatar, EXTRA_MODELS, type Action, type Expression} from './Avatar';
 import seats from './seats.json';
 import {isInterior, SetModel, setFor, type SetName} from './Set';
@@ -249,7 +249,7 @@ export type PingEvent = {who: string; at: number};
 
 type Person = {id: string; x: number; y: number; z: number; rot: number; action: Action; seed: number; scale: number};
 
-export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: number; p: number; frame: number; seed: number; events: BeatEvents; castSeed: number; models?: Record<string, number>; gear?: Record<string, Gear>}> = ({shot, track, t, local, p, frame, seed, events, castSeed, models = {}, gear = {}}) => {
+export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: number; p: number; frame: number; seed: number; events: BeatEvents; castSeed: number; models?: Record<string, number>; gear?: Record<string, Gear>; lieFx?: LieEffect}> = ({shot, track, t, local, p, frame, seed, events, castSeed, models = {}, gear = {}, lieFx = 'ping'}) => {
   const time = shot.time ?? 'golden';
   const env = shot.env ?? 'coast';
   const set = setFor(env);
@@ -341,6 +341,18 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
     return mine.length ? Math.min(...mine) : -1;
   };
   const anyPing = events.pings.some((e) => local >= e.at);
+  // lie_effect 'nose': each lie adds 0.45 m of nose, shooting out over 0.4 s with a little overshoot
+  const noseFor = (who: string) => {
+    if (lieFx !== 'nose') return 0;
+    const already = shot.noses?.[who] ?? 0;
+    const ats = who.startsWith('crowd') ? crowdPings.get(who) ?? [] : events.pings.filter((e) => e.who === who).map((e) => e.at);
+    return ats.reduce((len, at) => {
+      const a = local - at;
+      if (a < 0) return len;
+      const k = Math.min(1, a / 0.4);
+      return len + 0.45 * (1 - (1 - k) ** 3) * (1 + 0.12 * Math.sin(Math.min(a, 0.9) * 14) * Math.exp(-a * 5));
+    }, already);
+  };
   const talkNow = (who: string) => events.talk.find((e) => local >= e.start && local <= e.end && e.who === who);
   const expressionFor = (who: string, i: number): Expression => {
     const age = pingAge(who);
@@ -388,8 +400,8 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
         const id = `crowd${i}`;
         return (
           <group key={id} position={[c.x, 0, c.z]} rotation={[0, c.rot, 0]}>
-            <Avatar track={track} seed={c.seed} action={c.action} t={t} scale={c.scale} expression={expressionFor(id, i)} sitDrop={c.seated ? 0.16 : undefined} model={extraModel(c.seed)} />
-            {crowdPings.has(id) && <Ping age={pingAge(id)} y={(c.seated ? 1.5 : 1.85) * c.scale + 0.5} />}
+            <Avatar track={track} seed={c.seed} action={c.action} t={t} scale={c.scale} expression={expressionFor(id, i)} sitDrop={c.seated ? 0.16 : undefined} model={extraModel(c.seed)} nose={noseFor(id)} />
+            {crowdPings.has(id) && lieFx === 'ping' && <Ping age={pingAge(id)} y={(c.seated ? 1.5 : 1.85) * c.scale + 0.5} />}
             {countNow(shot.counts?.crowd, c.seed, p) !== null && <CountTag value={countNow(shot.counts?.crowd, c.seed, p)!} y={(c.seated ? 1.5 : 1.85) * c.scale + 0.45} t={t} />}
           </group>
         );
@@ -408,8 +420,8 @@ export const BeatScene: React.FC<{shot: Shot; track: Track; t: number; local: nu
         const tail = Math.abs(sx) < 0.15 ? 0 : sx > 0 ? -1 : 1;
         return (
           <group key={m.id} position={[m.x, m.y, m.z]} rotation={[0, m.rot, 0]}>
-            <Avatar track={track} seed={m.seed} action={m.action} t={t} talking={talk && !talk.think ? 1 : 0} expression={expressionFor(m.id, i + 1)} scale={m.scale} sitDrop={0.16} model={models[m.id] ?? extraModel(m.seed)} gear={gear[m.id]} />
-            <Ping age={pingAge(m.id)} y={headY + 0.5} />
+            <Avatar track={track} seed={m.seed} action={m.action} t={t} talking={talk && !talk.think ? 1 : 0} expression={expressionFor(m.id, i + 1)} scale={m.scale} sitDrop={0.16} model={models[m.id] ?? extraModel(m.seed)} gear={gear[m.id]} nose={noseFor(m.id)} />
+            {lieFx === 'ping' && <Ping age={pingAge(m.id)} y={headY + 0.5} />}
             {countNow(shot.counts?.[m.id], m.seed, p) !== null && <CountTag value={countNow(shot.counts?.[m.id], m.seed, p)!} y={headY + 0.45} t={t} />}
             {ev && <Bubble text={ev.text} y={headY} age={local - ev.start} dur={ev.end - ev.start} tail={tail} think={!!ev.think}
               x={Math.cos(m.rot) * bx - Math.sin(m.rot) * bz} z={Math.sin(m.rot) * bx + Math.cos(m.rot) * bz} />}

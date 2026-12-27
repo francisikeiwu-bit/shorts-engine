@@ -5,7 +5,7 @@ import {Captions} from './components/Captions';
 import {Logo, Question, Stamp, Title} from './components/Overlays';
 import {BeatScene, type PingEvent} from './three/Scene';
 import {allWords, estimateTimeline} from './timing';
-import type {Beat, BeatEvents, Gear, RealityProps, TimedBeat, Track} from './types';
+import type {Beat, BeatEvents, Gear, LieEffect, RealityProps, TimedBeat, Track} from './types';
 
 // Fallback when the props carry no events: same rule as engine/pings.py (a lie pings just after it's said).
 const eventsFor = (beat: Beat, tb: TimedBeat): BeatEvents => {
@@ -22,7 +22,7 @@ const eventsFor = (beat: Beat, tb: TimedBeat): BeatEvents => {
   return {pings, talk};
 };
 
-const BeatView: React.FC<{beat: Beat; tb: TimedBeat; track: Track; index: number; frames: number; firstStamp: boolean; stampSub?: string; events: BeatEvents; castSeed: number; models: Record<string, number>; gear: Record<string, Gear>}> = ({beat, tb, track, index, frames, firstStamp, stampSub, events, castSeed, models, gear}) => {
+const BeatView: React.FC<{beat: Beat; tb: TimedBeat; track: Track; index: number; frames: number; firstStamp: boolean; stampSub?: string; events: BeatEvents; castSeed: number; models: Record<string, number>; gear: Record<string, Gear>; lieFx: LieEffect}> = ({beat, tb, track, index, frames, firstStamp, stampSub, events, castSeed, models, gear, lieFx}) => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const t = frame / fps;
@@ -32,7 +32,7 @@ const BeatView: React.FC<{beat: Beat; tb: TimedBeat; track: Track; index: number
   return (
     <AbsoluteFill style={{opacity: fade}}>
       <ThreeCanvas width={width} height={height} shadows camera={{fov: 50, near: 0.1, far: 600, position: [0, 3, 10]}} gl={{antialias: true}}>
-        <BeatScene shot={beat.shot} track={track} t={t + index * 0.37} local={t} p={p} frame={frame} seed={index * 13 + 5} events={events} castSeed={castSeed} models={models} gear={gear} />
+        <BeatScene shot={beat.shot} track={track} t={t + index * 0.37} local={t} p={p} frame={frame} seed={index * 13 + 5} events={events} castSeed={castSeed} models={models} gear={gear} lieFx={lieFx} />
       </ThreeCanvas>
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.3) 100%)'}} />
       {ov?.kind === 'title' && <Title text={ov.text} />}
@@ -64,7 +64,7 @@ export const Reality: React.FC<RealityProps> = ({script, timeline, audioSrc, tra
         const firstStamp = !!beat.stamp && script.beats[i - 1]?.stamp !== beat.stamp;
         return (
           <Sequence key={i} from={from} durationInFrames={frames}>
-            <BeatView beat={beat} tb={b} track={track} index={i} frames={frames} firstStamp={firstStamp} stampSub={beat.stamp ? stampSubs[beat.stamp] : undefined} events={events?.[i] ?? eventsFor(beat, b)} castSeed={[...script.id].reduce((a, c) => a + c.charCodeAt(0), 0)} models={models} gear={gear} />
+            <BeatView beat={beat} tb={b} track={track} index={i} frames={frames} firstStamp={firstStamp} stampSub={beat.stamp ? stampSubs[beat.stamp] : undefined} events={events?.[i] ?? eventsFor(beat, b)} castSeed={[...script.id].reduce((a, c) => a + c.charCodeAt(0), 0)} models={models} gear={gear} lieFx={(script as {lie_effect?: LieEffect}).lie_effect ?? 'ping'} />
           </Sequence>
         );
       })}

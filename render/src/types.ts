@@ -27,6 +27,7 @@ export type Shot = {
   // a number floating over heads (days left): a fixed number, 'zero' (red), 'drop' (ticks down to 0 over the shot),
   // 'rise' (0 flickers up to a big number), 'random' (each person their own); key 'crowd' = every extra
   counts?: Record<string, number | 'zero' | 'drop' | 'rise' | 'random'>;
+  noses?: Record<string, number>; // lie_effect nose: a nose already grown when the shot starts (metres), e.g. after a cut
   notes?: string;
 };
 export type Age = 'kid' | 'teen' | 'adult';
@@ -34,7 +35,8 @@ export type Prop = 'xmas';
 export type Beat = {t: [number, number]; section: string; vo: string; shot: Shot; stamp?: string; tier?: string; claims?: string[]; lines: Line[]};
 export type Gear = 'agent'; // worn over a cast model: 'agent' = a dark peaked cap and black glasses
 export type CastMember = {id: string; voice: string; model?: number; gear?: Gear};
-export type Script = {id: string; titles: string[]; cover_text: string; pillar: string; series: string; beats: Beat[]; cast?: CastMember[]};
+export type Script = {id: string; titles: string[]; cover_text: string; pillar: string; series: string; beats: Beat[]; cast?: CastMember[]; lie_effect?: LieEffect};
+export type LieEffect = 'ping' | 'nose'; // what a lie does on screen: rings over the head, or the liar's nose grows
 
 export type Word = {word: string; start: number; end: number; lineId?: string};
 export type TimedLine = {speaker: string; text: string; start: number; duration: number; words?: Word[]; lie?: boolean; think?: boolean};
