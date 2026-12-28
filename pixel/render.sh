@@ -8,5 +8,5 @@ for ((i = 0; i < ${#cuts[@]} - 1; i++)); do
   node "$here/$name.mjs" --part "${cuts[i]}" "${cuts[i + 1]}" "$tmp/$i.mp4" & pids+=($!); echo "file $tmp/$i.mp4" >> "$tmp/list"
 done
 for p in "${pids[@]}"; do wait "$p"; done
-ffmpeg -v error -y -f concat -safe 0 -i "$tmp/list" -i "$tmp/s.wav" -c:v copy -c:a aac -b:a 256k -shortest -movflags +faststart "$out"
+ffmpeg -v error -y -f concat -safe 0 -i "$tmp/list" -i "$tmp/s.wav" -c:v copy -c:a aac -b:a 256k -aac_tns 0 -aac_pns 0 -shortest -movflags +faststart "$out"
 rm -r "$tmp"
