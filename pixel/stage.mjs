@@ -1,0 +1,76 @@
+// Camera, labels, time stamps and video output shared by every episode.
+import { spawn } from 'node:child_process';
+import { Buf, clamp, lerp, smooth, text, textW } from './lib.mjs';
+import { P } from './palette.mjs';
+
+export const FPS = 30, OW = 1080, OH = 1920, S = 3;
+export const out = new Buf(OW, OH);
+
+/** Camera keys: [time, x, y, zoom], eased between keys and kept inside a w x h scene. */
+export function cam(keys, t, w = 440, h = 740) {
+  let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
+  const [a, b] = [keys[i], keys[i + 1]], k = smooth(a[0], b[0], t), z = Math.exp(lerp(Math.log(a[3]), Math.log(b[3]), k)), hw = 180 / z, hh = 320 / z;
+  return { x: clamp(lerp(a[1], b[1], k), hw + 3, w - hw - 3), y: clamp(lerp(a[2], b[2], k), hh + 4, h - hh - 4), z };
+}
+export const toScreen = (c, x, y) => [(x - c.x) * c.z + 180, (y - c.y) * c.z + 320];
+
+/** Enlarge a scene with sharp pixels; tissue breathes by whole pixels. Only columns x0..x1 are written. */
+export function project(src, c, t, { x0 = 0, x1 = OW, sway = 1.4 } = {}) {
+  const k = c.z * S, d = out.d, s = src.d, xs = new Int32Array(OW), dy = new Float32Array(OW);
+  for (let x = x0; x < x1; x++) { const w = Math.floor((x - OW / 2 + 0.5) / k + c.x); xs[x] = clamp(w, 0, src.w - 1); dy[x] = sway * Math.sin(w * 0.021 + t * 1.9); }
+  for (let y = 0; y < OH; y++) {
+    const wy = (y - OH / 2 + 0.5) / k + c.y;
+    for (let x = x0; x < x1; x++) { const i = (clamp(Math.floor(wy + dy[x]), 0, src.h - 1) * src.w + xs[x]) * 3, o = (y * OW + x) * 3; d[o] = s[i]; d[o + 1] = s[i + 1]; d[o + 2] = s[i + 2]; }
+  }
+}
+/** Split-open wipe: draws the next scene from the centre outwards with bright edges. k runs 0..1. */
+export function wipe(k, drawNext) {
+  const hw = Math.round((OW / 2) * k); drawNext({ x0: OW / 2 - hw, x1: OW / 2 + hw });
+  if (hw < OW / 2 - 6) for (const x of [OW / 2 - hw - 6, OW / 2 + hw]) { out.rect(x - 9, 0, 24, OH, P.ice, 0.3); out.rect(x, 0, 6, OH, P.cream); }
+}
+
+const hud = { rect: (x, y, w, h, c, a = 1) => out.rect(Math.round(x * S), Math.round(y * S), Math.round(w * S), Math.round(h * S), c, a) };
+const small = { rect: (x, y, w, h, c) => out.rect(x, y, w, h, c) }; // glyph pixels of 4 device pixels
+function hline(x0, y0, x1, y1, c) { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1)); for (let i = 0; i <= n; i++) hud.rect(Math.round(lerp(x0, x1, i / n)) + 1, Math.round(lerp(y0, y1, i / n)) + 1, 1, 1, P.dark, 0.7); for (let i = 0; i <= n; i++) hud.rect(Math.round(lerp(x0, x1, i / n)), Math.round(lerp(y0, y1, i / n)), 1, 1, c); }
+
+export function stamp(t, from, str, icon) {
+  const n = Math.min(str.length, Math.floor((t - from) * 34)), x = 20, y = 44, w = 34 + textW(str, 2);
+  hud.rect(x - 7, y - 6, w, 26, P.dark, 0.78); hud.rect(x - 7, y + 20, w, 2, P.amber);
+  const tri = (ox) => { for (let i = 0; i < 7; i++) hud.rect(x + ox + i, y + i, 1, 14 - 2 * i, P.amber); };
+  if (icon === 'slow') tri(4); else if (icon === 'fast') { tri(0); tri(7); } else for (const o of [2, 9]) hud.rect(x + o, y, 4, 14, P.amber);
+  text(hud, str.slice(0, n), x + 21, y, P.cream, 2);
+}
+/** What is happening: large typed label with a line to a moving target. */
+export function event(t, a, b, str, tx, ty, lx, ly, tab) {
+  if (t < a || t > b - 0.05) return;
+  const g = smooth(a, a + 0.16, t), n = Math.floor((t - a - 0.1) * 34), w = textW(str, 2) + 20, px = clamp(tx, lx + 6, lx + w - 6), py = ty > ly ? ly + 20 : ly - 6;
+  hline(tx, ty, lerp(tx, px, g), lerp(ty, py, g), P.cream);
+  hud.rect(tx - 3, ty - 3, 7, 7, P.dark); hud.rect(tx - 2, ty - 2, 5, 5, tab); hud.rect(tx - 1, ty - 1, 2, 2, P.cream);
+  if (n < 0) return;
+  hud.rect(lx, ly - 6, w, 26, P.dark, 0.88); hud.rect(lx, ly - 6, 4, 26, tab);
+  text(hud, str.slice(0, n), lx + 12, ly, P.cream, 2); if (n < str.length) hud.rect(lx + 12 + n * 12, ly, 8, 14, P.cream);
+}
+/** What it is: smaller anatomy tag. side 'l' or 'r' pins it to that margin at height ly. */
+export function tag(t, a, b, str, [tx, ty], side, ly) {
+  if (t < a || t > b) return;
+  const g = smooth(a, a + 0.2, t), n = Math.floor((t - a - 0.12) * 38), w = str.length * 8 + 9, lx = side === 'l' ? 13 : 347 - w, ex = side === 'l' ? lx + w : lx;
+  hline(tx, ty, lerp(tx, ex, g), lerp(ty, ly + 8, g), P.cream);
+  hud.rect(tx - 2, ty - 2, 5, 5, P.dark); hud.rect(tx - 1, ty - 1, 3, 3, P.cream);
+  if (n < 0) return;
+  hud.rect(lx, ly, w, 16, P.dark, 0.86); hud.rect(side === 'l' ? lx : lx + w - 1, ly, 1, 16, P.cream);
+  text(small, str.slice(0, n), Math.round((lx + 5) * S), Math.round((ly + 3.5) * S), P.cream, 4);
+}
+export function brackets(x, y, r, c = P.cream) { for (const [g, col] of [[1, P.dark], [0, c]]) for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const px = x + sx * r, py = y + sy * r; hud.rect((sx < 0 ? px : px - 13) - g, (sy < 0 ? py : py - 2) - g, 14 + 2 * g, 3 + 2 * g, col); hud.rect((sx < 0 ? px : px - 2) - g, (sy < 0 ? py : py - 13) - g, 3 + 2 * g, 14 + 2 * g, col); } }
+
+const encode = (args) => spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `${OW}x${OH}`, '-r', `${FPS}`, '-i', '-', ...args], { stdio: ['pipe', 'inherit', 'inherit'] });
+/** --still 1.2,4 prefix | --part a b out.mp4 (seconds) */
+export async function run(frame, dur, argv) {
+  if (argv[0] === '--still') {
+    for (const s of argv[1].split(',').map(Number)) { const p = encode(['-frames:v', '1', `${argv[2]}${s}.png`]); frame(s); p.stdin.end(Buffer.from(out.d)); await new Promise((r) => p.on('close', r)); }
+    return;
+  }
+  const a = Math.round(Number(argv[1]) * FPS), b = Math.min(Math.round(dur * FPS), Math.round(Number(argv[2]) * FPS));
+  const p = encode(['-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-threads', '2', '-vf', 'scale=out_color_matrix=bt709', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', argv[3]]);
+  for (let f = a; f < b; f++) { frame(f / FPS); if (!p.stdin.write(Buffer.from(out.d))) await new Promise((r) => p.stdin.once('drain', r)); }
+  p.stdin.end(); await new Promise((r) => p.on('close', r));
+}

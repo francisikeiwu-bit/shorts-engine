@@ -215,7 +215,7 @@ export function makeNose() {
     caps.forEach((c, i) => {
       vessel(c, capR, lerp(2.2, 1.6, squeeze), t * 40);
       const n = Math.round(lerp(24, 8, squeeze));
-      if (squeeze < 0.75) for (let j = 0; j < n; j++) { const p = c.at((((j / n) * c.len + t * lerp(70, 8, squeeze) + i * 9) % c.len)); b.blit(PLTR, p.x, p.y); }
+      if (squeeze < 0.75) for (let j = 0; j < n; j++) { const p = c.at(((j / n) * c.len + (t + 60) * lerp(70, 8, squeeze) + i * 9) % c.len); b.blit(PLTR, p.x, p.y); }
     });
     const bigR = lerp(33, 14, squeeze) * pulseR, wt = lerp(8, 8.5, squeeze), lum = bigR - wt;
     vessel(big, bigR, wt, t * 60);
@@ -224,7 +224,7 @@ export function makeNose() {
       if (c.rank > lerp(1, 0.34, squeeze)) continue;
       const p = big.at(((c.s + travel * lerp(1, 0.82, 0) * 1) % big.len + big.len) % big.len);
       const room = Math.max(0, lum - 6), n = c.n * room + Math.sin(t * 3 + c.s) * 0.8 * (1 - squeeze);
-      b.blit(c.type === 1 ? WBC : c.type === 2 ? PLT : RBC[(c.k + Math.floor(t * 2 + c.s)) % 4], p.x + p.nx * n, p.y + p.ny * n);
+      b.blit(c.type === 1 ? WBC : c.type === 2 ? PLT : RBC[(c.k + Math.floor((t + 60) * 2 + c.s)) % 4], p.x + p.nx * n, p.y + p.ny * n);
     }
 
     // cilia beat in travelling waves
@@ -269,7 +269,7 @@ export function makeNose() {
     }
     return b;
   }
-  return { W, H, draw, bigY: 520, mt: surf, still };
+  return { W, H, draw, mt: surf, base, goblets: COLS.filter((c) => c.goblet).map((c) => (c.l + c.r) / 2) };
 }
 const PLTR = sprite(10, 9, oval(4.6, 3.8, 0.4), P.rbc, { base: 0.55 });
 export function shrink(b, s, cx, cy, k) {

@@ -207,6 +207,6 @@ export function makeSynapse() {
     }
     return b;
   }
-  return { W, H, step, draw, dopa, SITE: SITES, DATS, RECS, BOT, spineTop, still };
+  return { W, H, step, draw, dopa, SITE: SITES, ves: ves.reduce((p, q) => (Math.hypot(q.x - 300, q.y - 180) < Math.hypot(p.x - 300, p.y - 180) ? q : p)), DATS, RECS, BOT, spineTop, still };
 }
 const BIG = sprite(17, 17, (x, y) => { const q = 1 - (Math.abs(x) + Math.abs(y)) / 8.4; return q > 0 ? q * 1.4 : 0; }, P.cocaine, { base: 0.7, gain: 0.9, outline: P.cocaine[0] });
