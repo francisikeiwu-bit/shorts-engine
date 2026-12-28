@@ -3,7 +3,7 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); name=$1; out=$2; tmp=$(mktemp -d)
 python3 "$here/sound_$name.py" "$tmp/s.wav" & pids=($!)
-cuts=(${CUTS:-0 1.9 3.8 12.8 22.2 24.4 99})
+cuts=(${CUTS:-0 3.8 13 22.2 31.8 38.4 46.6 52 99})
 for ((i = 0; i < ${#cuts[@]} - 1; i++)); do
   node "$here/$name.mjs" --part "${cuts[i]}" "${cuts[i + 1]}" "$tmp/$i.mp4" & pids+=($!); echo "file $tmp/$i.mp4" >> "$tmp/list"
 done

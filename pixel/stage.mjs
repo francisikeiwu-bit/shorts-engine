@@ -10,7 +10,7 @@ export const out = new Buf(OW, OH);
 export function cam(keys, t, w = 440, h = 740) {
   let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
   const [a, b] = [keys[i], keys[i + 1]], k = smooth(a[0], b[0], t), z = Math.exp(lerp(Math.log(a[3]), Math.log(b[3]), k)), hw = 180 / z, hh = 320 / z;
-  return { x: clamp(lerp(a[1], b[1], k), hw + 3, w - hw - 3), y: clamp(lerp(a[2], b[2], k), hh + 4, h - hh - 4), z };
+  return { x: clamp(lerp(a[1], b[1], k), Math.min(w / 2, hw + 3), Math.max(w / 2, w - hw - 3)), y: clamp(lerp(a[2], b[2], k), Math.min(h / 2, hh + 4), Math.max(h / 2, h - hh - 4)), z };
 }
 export const toScreen = (c, x, y) => [(x - c.x) * c.z + 180, (y - c.y) * c.z + 320];
 

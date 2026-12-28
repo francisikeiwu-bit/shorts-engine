@@ -114,6 +114,38 @@ export function amoeba(r, seed, wob = 0.25, n = 5, squash = 1) {
   };
 }
 
+/** Signed distance (positive inside) to a closed polygon, sampled on a coarse grid and interpolated. */
+export function polyField(pts, W, H, Q = 5) {
+  const GW = Math.ceil(W / Q) + 2, GH = Math.ceil(H / Q) + 2, g = new Float32Array(GW * GH);
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+    const x = i * Q, y = j * Q; let ins = false, d = 1e9;
+    for (let a = 0, c = pts.length - 1; a < pts.length; c = a++) {
+      const [ax, ay] = pts[a], [bx, by] = pts[c], vx = bx - ax, vy = by - ay, t = clamp(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy || 1));
+      d = Math.min(d, (x - ax - vx * t) ** 2 + (y - ay - vy * t) ** 2);
+      if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) ins = !ins;
+    }
+    g[j * GW + i] = Math.sqrt(d) * (ins ? 1 : -1);
+  }
+  return (x, y) => {
+    x = clamp(x, 0, W); y = clamp(y, 0, H); const i = Math.floor(x / Q), j = Math.floor(y / Q), u = x / Q - i, v = y / Q - j, k = j * GW + i;
+    return lerp(lerp(g[k], g[k + 1], u), lerp(g[k + GW], g[k + GW + 1], u), v);
+  };
+}
+/** Open smooth curve through points: returns f(0..1) for curve(). */
+export function path(p) {
+  const n = p.length - 1;
+  return (k) => {
+    const f = clamp(k) * n, i = Math.min(n - 1, Math.floor(f)), t = f - i, a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(n, i + 2)];
+    return [0, 1].map((q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t));
+  };
+}
+/** Distance to a capsule that tapers from radius r0 to r1 (negative inside). */
+export function capsule(x, y, ax, ay, bx, by, r0, r1) {
+  const vx = bx - ax, vy = by - ay, t = clamp(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy || 1));
+  return Math.hypot(x - ax - vx * t, y - ay - vy * t) - lerp(r0, r1, t);
+}
+export const smin = (a, b, k) => { const h = clamp(0.5 + (0.5 * (b - a)) / k); return lerp(b, a, h) - k * h * (1 - h); };
+
 /** Pixels around a curve with distance along it (s) and signed distance from it (d), for tubes that can change width. */
 export function curve(fn, n, maxR, W, H) {
   const pts = []; let len = 0;

@@ -4,13 +4,13 @@ Everything is drawn by code: no image files, no paid services.
 
 - `lib.mjs`: sprites from height fields, colour ramps, dithering, tubes, pixel font
 - `palette.mjs`: one fixed colour set per molecule, cell and tissue
-- `nose.mjs`, `synapse.mjs`, `club.mjs`: reusable scenes (club has the neon bathroom and the person in profile)
+- `club.mjs`, `nose.mjs`, `body.mjs`, `brain.mjs`, `synapse.mjs`, `heart.mjs`, `eye.mjs`: reusable scenes
 - `stage.mjs`: camera, wipe, time stamps, event labels, anatomy tags, brackets, video output
-- `cocaine.mjs`: timing, camera and labels of the cocaine episode so far (bathroom, nose, synapse, bathroom)
+- `cocaine.mjs`: the single-use cocaine episode: scenario, route, whole body, brain, systemic effects, back to the person
 - `sound_cocaine.py`: its soundtrack and effects, synthesised (numpy, scipy)
 
 ```
-pixel/render.sh cocaine /tmp/out.mp4                         # parallel render with sound, about a minute
+pixel/render.sh cocaine /tmp/out.mp4                         # parallel render with sound, a few minutes
 node pixel/cocaine.mjs --still 1.2,6.5,25 /tmp/still_        # check single moments
 ```
 

@@ -15,9 +15,9 @@ function shade(alb, m, c, w, x, y, steps = 9, dith = 0.5) {
 }
 
 // ---- the head, facing left, as height + material maps at twice the drawing size ----
-const PROFILE = [[-58, -138], [-78, -110], [-86, -84], [-92, -64], [-91, -54], [-85, -43], [-88, -28], [-95, -10], [-105, 7], [-114, 17], [-115, 25], [-108, 31], [-98, 34], [-94, 41], [-100, 52], [-107, 59], [-106, 65], [-97, 68], [-104, 73], [-104, 81], [-94, 87], [-93, 93], [-98, 102], [-96, 114], [-84, 122], [-62, 121], [-30, 112], [-2, 104], [8, 118], [18, 150], [20, 220], [10, 380], [150, 380], [112, 200], [104, 100], [118, 46], [128, -20], [120, -84], [84, -138], [24, -164], [-30, -158]];
+export const PROFILE = [[-58, -138], [-78, -110], [-86, -84], [-92, -64], [-91, -54], [-85, -43], [-88, -28], [-95, -10], [-105, 7], [-114, 17], [-115, 25], [-108, 31], [-98, 34], [-94, 41], [-100, 52], [-107, 59], [-106, 65], [-97, 68], [-104, 73], [-104, 81], [-94, 87], [-93, 93], [-98, 102], [-96, 114], [-84, 122], [-62, 121], [-30, 112], [-2, 104], [8, 118], [18, 150], [20, 220], [10, 380], [150, 380], [112, 200], [104, 100], [118, 46], [128, -20], [120, -84], [84, -138], [24, -164], [-30, -158]];
 const MX = 175, MY = 205, MS = 2, MW = 350 * MS, MH = 575 * MS;
-function spline(p, n = 6) {
+export function spline(p, n = 6) {
   const out = [], N = p.length;
   for (let i = 0; i < N; i++) { const a = p[(i + N - 1) % N], b = p[i], c = p[(i + 1) % N], d = p[(i + 2) % N]; for (let j = 0; j < n; j++) { const t = j / n, t2 = t * t, t3 = t2 * t; out.push([0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t3))); } }
   return out;
@@ -26,7 +26,7 @@ const SKIN = 1, HAIR = 2, LIP = 3, WHITE = 4, IRIS = 5, DARK = 6, GOLD = 7, TOOT
 const ALB = { [SKIN]: [0.74, 0.5, 0.4], [HAIR]: [0.33, 0.2, 0.27], [LIP]: [0.8, 0.26, 0.32], [WHITE]: [1, 0.97, 0.95], [IRIS]: [0.5, 0.3, 0.1], [DARK]: [0.09, 0.04, 0.09], [GOLD]: [1.2, 0.85, 0.3], [TOOTH]: [1.15, 1.1, 1.05], [GLIT]: [1.6, 1.5, 1.6] };
 const g2 = (x, y, cx, cy, rx, ry = rx) => Math.exp(-(((x - cx) / rx) ** 2) - ((y - cy) / ry) ** 2);
 
-function headMap(high) {
+function headMap(high, talk = false) {
   let prof = PROFILE.map((p) => p.slice());
   if (high) prof = prof.map(([x, y]) => (y > 50 && y < 66 && x < -94 ? [x + 5, y - 4] : y > 66 && y < 90 && x < -90 ? [x + 3, y + 4] : [x, y])); // lips drawn back in a grin
   const pl = spline(prof), h = new Float32Array(MW * MH), mat = new Uint8Array(MW * MH), occ = new Float32Array(MW * MH).fill(1);
@@ -62,8 +62,8 @@ function headMap(high) {
         // lips
         const mx = high ? -70 : -82, my = high ? 58 + (x + 97) * -0.35 + 8 : 68 + (x + 97) * 0.06;
         const lt = clamp((mx - x) / 18), up = my - y, dn = y - my;
-        if (x < mx && ((up >= 0 && up < 10 * lt + 1) || (dn >= 0 && dn < 12 * lt + 1))) { m = LIP; z += 5 * Math.sqrt(lt) * (1 - Math.abs(up >= 0 ? up / 10 - 0.5 : dn / 12 - 0.5)); }
-        if (high && x < mx - 1 && y > my - 3.5 * lt && y < my + 6.5 * lt) m = y < my + 4.2 * lt && (x + 200) % 6 > 0.7 ? TOOTH : DARK;
+        if (x < mx && ((up >= 0 && up < 10 * lt + 1) || (dn >= 0 && dn < (talk ? 17 : 12) * lt + 1))) { m = LIP; z += 5 * Math.sqrt(lt) * (1 - Math.abs(up >= 0 ? up / 10 - 0.5 : dn / 12 - 0.5)); }
+        if (high && x < mx - 1 && y > my - 3.5 * lt && y < my + (talk ? 12.5 : 6.5) * lt) m = y < my + 4.2 * lt && (x + 200) % 6 > 0.7 ? TOOTH : DARK;
         else if (x < mx + 3 && Math.abs(y - my) < 1.1) m = DARK;
         // nostril
         if (((x + 100) / 6.5) ** 2 + ((y - 28.8 - (x + 100) * 0.1) / 2.7) ** 2 < 1) m = DARK;
@@ -101,7 +101,7 @@ function headMap(high) {
 const BOTTLE = (w, h, neck, rp) => sprite(w + 3, h + 3, (x, y) => { const t = (y + h / 2) / h, hw = t < neck ? w * 0.18 : lerp(w * 0.2, w / 2, smooth(neck, neck + 0.16, t)); return Math.abs(x) < hw && t >= 0 && t <= 1 ? Math.sqrt(1 - (x / hw) ** 2) * 0.9 : 0; }, rp, { base: 0.4, gain: 0.7, cf: (x, y) => (y / h > 0.05 && y / h < 0.32 && Math.abs(x) < w * 0.42 ? (Math.abs(y / h - 0.18) < 0.03 ? P.red : P.cream) : null) });
 
 export function makeClub() {
-  const heads = [headMap(false), headMap(true)], b = new Buf(W, H), layers = [];
+  const heads = [headMap(false), headMap(true), headMap(true, true)], b = new Buf(W, H), layers = [];
   const R = rng(3), tileTone = Array.from({ length: 900 }, () => 0.82 + R() * 0.3);
   // static surface colours and slopes, relit every frame by lamp level
   const alb = new Float32Array(W * H * 3), slope = new Float32Array(W * H), emit = new Float32Array(W * H);
@@ -131,8 +131,8 @@ export function makeClub() {
 
   const jacket = (x, y) => { const top = 520 - 74 * Math.exp(-(((x - 372) / 74) ** 2)) + Math.pow(Math.max(0, 300 - x) / 60, 2) * 26; return y - top; };
 
-  /** pose: { x, y, rot, high }; mood: { vivid 0..1, beat 0..1 }; powder: [{x, y, r}]. */
-  function draw(t, pose, { vivid = 0, beat = 0, flick = 1, lines = 0, dust = [] } = {}) {
+  /** pose: { x, y, rot, high, talk }; mood: { vivid 0..1, beat 0..1 }; powder: [{x, y, r}]. */
+  function draw(t, pose, { vivid = 0, beat = 0, flick = 1, lines = 0, dust = [], fade = 0 } = {}) {
     const mg = (0.8 + 0.35 * beat) * flick * (1 + vivid * 0.32), cy = 0.75 + 0.25 * beat + vivid * 0.4, wa = 0.32 + vivid * 0.12;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const i = y * W + x, dm = Math.hypot(x - 112, (y - 168) * 0.85), dc = Math.hypot(x - 440, (y - 470) * 0.8);
@@ -159,7 +159,7 @@ export function makeClub() {
     }
 
     // head
-    const { h, mat, occ } = heads[pose.high ? 1 : 0], ca = Math.cos(pose.rot), sa = Math.sin(pose.rot), at = (i, j) => (i < 0 || j < 0 || i >= MW || j >= MH ? 0 : h[j * MW + i]);
+    const { h, mat, occ } = heads[pose.talk ? 2 : pose.high ? 1 : 0], ca = Math.cos(pose.rot), sa = Math.sin(pose.rot), at = (i, j) => (i < 0 || j < 0 || i >= MW || j >= MH ? 0 : h[j * MW + i]);
     const idx = new Int32Array(W * H).fill(-1);
     for (let y = 40; y < H; y++) for (let x = 40; x < W; x++) {
       const dx = x - pose.x, dy = y - pose.y, lx = dx * ca + dy * sa, ly = -dx * sa + dy * ca, i = Math.round((lx + MX) * MS), j = Math.round((ly + MY) * MS);
@@ -183,6 +183,7 @@ export function makeClub() {
     for (const d of dust) { if (d.r > 1) b.rect(Math.round(d.x), Math.round(d.y), 2, 2, P.cocaine[3]); else b.set(d.x, d.y, P.cocaine[2]); if (d.r > 1.6) b.glow(d.x, d.y, 6, [90, 130, 170], 0.5, 2); }
     // mood: contrast and colour surge
     if (vivid > 0) for (let i = 0; i < b.d.length; i += 3) { const g = b.d[i] * 0.3 + b.d[i + 1] * 0.55 + b.d[i + 2] * 0.15, s = 1 + vivid * 0.3; b.d[i] = g + (b.d[i] - g) * s + vivid * 8; b.d[i + 1] = g + (b.d[i + 1] - g) * s; b.d[i + 2] = g + (b.d[i + 2] - g) * s + vivid * 6; }
+    if (fade > 0) for (let i = 0; i < b.d.length; i += 3) { const g = b.d[i] * 0.3 + b.d[i + 1] * 0.55 + b.d[i + 2] * 0.15; b.d[i] += (g * 0.8 - b.d[i]) * fade * 0.8; b.d[i + 1] += (g * 0.92 - b.d[i + 1]) * fade * 0.8; b.d[i + 2] += (g * 1.15 - b.d[i + 2]) * fade * 0.8; }
     return b;
   }
   /** Screen position of a point given in head coordinates. */
