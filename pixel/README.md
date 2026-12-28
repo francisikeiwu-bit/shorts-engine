@@ -4,9 +4,11 @@ Everything is drawn by code: no image files, no paid services.
 
 - `lib.mjs`: sprites from height fields, colour ramps, dithering, tubes, pixel font
 - `palette.mjs`: one fixed colour set per molecule, cell and tissue
-- `club.mjs`, `nose.mjs`, `body.mjs`, `brain.mjs`, `synapse.mjs`, `heart.mjs`, `eye.mjs`: reusable scenes
+- `club.mjs`, `nose.mjs`, `body.mjs`, `brain.mjs`, `synapse.mjs`, `heart.mjs`, `eye.mjs`, `artery.mjs`: reusable scenes
 - `stage.mjs`: camera, wipe, time stamps, event labels, anatomy tags, brackets, video output
 - `cocaine.mjs`: the single-use cocaine episode: scenario, route, whole body, brain, systemic effects, back to the person
+- `chronic.mjs`: the same episode carried on into weeks, months and years of use, ending in a heart attack
+- `synth.py`: shared synth kit; `sound_chronic.py`: the chronic soundtrack
 - `sound_cocaine.py`: its soundtrack and effects, synthesised (numpy, scipy)
 
 ```

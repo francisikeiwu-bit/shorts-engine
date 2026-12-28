@@ -146,6 +146,7 @@ function eyeShot(t, opt) {
   event(u, 0.75, BACK - EYE - W, 'PUPILS WIDEN', ...toScreen(c, ...eye.pupil(lerp(21, 55, open), -1.2)), 170, 112, P.amber);
 }
 
+const scenes = { club: () => (club ??= makeClub()), nose: () => (nose ??= makeNose()), syn: () => (syn ??= makeSynapse()), heart: () => (heart ??= makeHeart()) };
 const SHOTS = [[0, clubShot], [NOSE, noseShot], [BODY, bodyShot], [BRAIN, brainShot], [SYN, synShot], [LIT, brainShot], [SYS, bodyShot], [HEART, heartShot], [EYE, eyeShot], [BACK, clubShot]];
 function frame(t) {
   let i = SHOTS.length - 1; while (t < SHOTS[i][0]) i--;
@@ -153,4 +154,5 @@ function frame(t) {
   if (i === SHOTS.length - 1) { if (t < CRASH) stamp(t, COKE, '20 MINUTES', 'fast'); else if (t < DUR - 0.75) stamp(t, CRASH, '90 MINUTES', 'fast'); return; }
   const [at, next] = SHOTS[i + 1]; if (t > at - W) wipe(smooth(at - W, at, t), (o) => next(t, o)); // finishes exactly on the bar
 }
-await run(frame, DUR, process.argv.slice(2));
+if (process.argv[1].endsWith('cocaine.mjs')) await run(frame, DUR, process.argv.slice(2));
+export { frame, BAR, BEAT, DUR, pulse, scenes };

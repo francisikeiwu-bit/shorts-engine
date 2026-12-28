@@ -131,9 +131,9 @@ export function makeClub() {
 
   const jacket = (x, y) => { const top = 520 - 74 * Math.exp(-(((x - 372) / 74) ** 2)) + Math.pow(Math.max(0, 300 - x) / 60, 2) * 26; return y - top; };
 
-  /** pose: { x, y, rot, high, talk }; mood: { vivid 0..1, beat 0..1 }; powder: [{x, y, r}]. */
-  function draw(t, pose, { vivid = 0, beat = 0, flick = 1, lines = 0, dust = [], fade = 0 } = {}) {
-    const mg = (0.8 + 0.35 * beat) * flick * (1 + vivid * 0.32), cy = 0.75 + 0.25 * beat + vivid * 0.4, wa = 0.32 + vivid * 0.12;
+  /** pose: { x, y, rot, high, talk }; mood: { vivid, beat, fade, worn, bleed, neon: 0..1 }; dust: [{x, y, r}]. */
+  function draw(t, pose, { vivid = 0, beat = 0, flick = 1, lines = 0, dust = [], fade = 0, worn = 0, neon = 1, bleed = 0, body = true } = {}) {
+    const mg = (0.8 + 0.35 * beat) * flick * lerp(0.12, 1, neon) * (1 + vivid * 0.32), cy = 0.75 + 0.25 * beat + vivid * 0.4, wa = 0.32 + vivid * 0.12;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const i = y * W + x, dm = Math.hypot(x - 112, (y - 168) * 0.85), dc = Math.hypot(x - 440, (y - 470) * 0.8);
       const s = 1 + slope[i] * 1.1; let m = (1.25 / (1 + (dm / 105) ** 2)) * mg * s, c = (1.0 / (1 + (dc / 135) ** 2)) * cy * s, w = wa * 0.55 * s * smooth(-80, 330, y);
@@ -146,12 +146,12 @@ export function makeClub() {
     // bulbs round the mirror
     for (let y = M[1] + 26; y < M[1] + M[3]; y += 38) { b.glow(M[0] + 4, y, 22, [255, 170, 80], 0.4 + vivid * 0.2, 4); b.blit(BULB, M[0] + 4, y); }
     // neon heart: glow, coloured tube, white core
-    for (let i = 0; i < 90; i += 3) b.glow(HEART[i][0], HEART[i][1], 24, [255, 30, 130], 0.15 * mg, 4);
-    for (const [r, c] of [[3.4, [122, 10, 72]], [2.5, [255, 56, 150]], [1.1, [255, 214, 236]]]) for (let i = 0; i < 90; i++) for (let k = 0; k < 3; k++) { const x = lerp(HEART[i][0], HEART[i + 1][0], k / 3), y = lerp(HEART[i][1], HEART[i + 1][1], k / 3); for (let q = -4; q <= 4; q++) for (let p = -4; p <= 4; p++) if (Math.hypot(p, q) <= r) b.mix(Math.round(x) + p, Math.round(y) + q, c, flick); }
+    for (let i = 0; i < 90; i += 3) b.glow(HEART[i][0], HEART[i][1], 24, [255, 30, 130], 0.15 * mg * neon, 4);
+    for (const [r, c] of [[3.4, [122, 10, 72]], [2.5, [255, 56, 150]], [1.1, [255, 214, 236]]]) for (let i = 0; i < 90; i++) for (let k = 0; k < 3; k++) { const x = lerp(HEART[i][0], HEART[i + 1][0], k / 3), y = lerp(HEART[i][1], HEART[i + 1][1], k / 3); for (let q = -4; q <= 4; q++) for (let p = -4; p <= 4; p++) if (Math.hypot(p, q) <= r) b.mix(Math.round(x) + p, Math.round(y) + q, neon < 1 ? [lerp(58, c[0], neon), lerp(40, c[1], neon), lerp(64, c[2], neon)] : c, flick); }
     for (const [s, x, y] of props) { b.blit(s, x, y); for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) if (s.px[j * s.w + i] && bayer(i, j) < 0.4) b.mix(Math.round(x - s.w / 2) + i, Math.round(y - s.h / 2) + j, [50, 12, 60], 0.5); }
 
     // jacket: satin bomber with fold lines and a ribbed collar
-    for (let y = 420; y < H; y++) for (let x = 150; x < W; x++) {
+    if (body) for (let y = 420; y < H; y++) for (let x = 150; x < W; x++) {
       const dx = pose.x * 0.35 - 95, dd = jacket(x - dx, y - (pose.y - 340) * 0.35); if (dd < 0) continue;
       const col = dd < 24, fold = Math.sin((x - dx) * 0.09 + y * 0.035 + 2.2 * noise(x * 0.018, y * 0.024)) , n = col ? ((x + Math.floor(dd * 0.2)) % 6 < 3 ? 0.55 : -0.15) : fold * 0.55;
       const ed = dd < 1.4 || Math.abs(dd - 24) < 0.8; const lit = clamp(0.38 - n * 0.42), lc = clamp(0.3 + n * 0.5) * smooth(230, 440, x);
@@ -161,7 +161,7 @@ export function makeClub() {
     // head
     const { h, mat, occ } = heads[pose.talk ? 2 : pose.high ? 1 : 0], ca = Math.cos(pose.rot), sa = Math.sin(pose.rot), at = (i, j) => (i < 0 || j < 0 || i >= MW || j >= MH ? 0 : h[j * MW + i]);
     const idx = new Int32Array(W * H).fill(-1);
-    for (let y = 40; y < H; y++) for (let x = 40; x < W; x++) {
+    if (body) for (let y = 40; y < H; y++) for (let x = 40; x < W; x++) {
       const dx = x - pose.x, dy = y - pose.y, lx = dx * ca + dy * sa, ly = -dx * sa + dy * ca, i = Math.round((lx + MX) * MS), j = Math.round((ly + MY) * MS);
       if (i < 2 || j < 2 || i >= MW - 2 || j >= MH - 2 || !mat[j * MW + i]) continue;
       if (ly > 126 && jacket(x - (pose.x * 0.35 - 95), y - (pose.y - 340) * 0.35) > 0) continue;
@@ -175,7 +175,14 @@ export function makeClub() {
       const sx = gx * ca - gy * sa, sy = gx * sa + gy * ca, l = Math.sqrt(sx * sx + sy * sy + 1), nx = -sx / l, ny = -sy / l, nz = 1 / l, o = occ[k];
       const km = Math.max(0, nx * -0.74 + ny * -0.42 + nz * 0.36), kc = Math.max(0, nx * 0.86 + ny * 0.22 + nz * 0.08), kw = Math.max(0, nx * -0.35 + ny * -0.5 + nz * 0.72);
       const spec = m === HAIR ? Math.pow(km, 5) * 1.3 : m === GOLD ? Math.pow(kw, 4) * 1.5 : m === LIP ? Math.pow(kw, 14) * 0.8 : Math.pow(kw, 26) * 0.22;
-      b.set(x, y, shade(ALB[m], (km * 0.72 + spec) * mg * o, kc * 1.15 * cy * o + spec * 0.2, (kw * 0.95 + 0.1) * (0.62 + vivid * 0.2) * o, x, y, 8, 0.35));
+      let al = ALB[m], dk = 1;
+      if (worn > 0 && (m === SKIN || m === LIP)) { // grey skin, hollow cheek, dark ring under the eye, sweat
+        const hx = i / MS - MX, hy = j / MS - MY; al = [lerp(al[0], 0.56, worn * 0.6), lerp(al[1], 0.5, worn * 0.6), lerp(al[2], 0.5, worn * 0.6)];
+        dk = 1 - worn * (0.55 * g2(hx, hy, -68, -27, 15, 7) + 0.45 * g2(hx, hy, -44, 52, 26, 20) + 0.3 * g2(hx, hy, -58, -44, 24, 8)); if (hy < 90 && noise(Math.floor(hx / 2) * 5.3, Math.floor(hy / 2) * 3.7) > 1 - 0.05 * worn) dk = 2.1;
+        if (bleed > 0 && Math.abs(hx + 95 - 1.5 * Math.sin(hy * 0.3)) < 2.4 && hy > 29 && hy < 29 + 34 * bleed) { al = [0.95, 0.04, 0.07]; dk = 1.25; }
+      }
+      if (dk !== 1) al = [al[0] * dk, al[1] * dk, al[2] * dk];
+      b.set(x, y, shade(al, (km * 0.72 + spec) * mg * o, kc * 1.15 * cy * o + spec * 0.2, (kw * 0.95 + 0.1) * (0.62 + vivid * 0.2) * o, x, y, 8, 0.35));
       if (m === GLIT && (x * 7 + y * 13 + Math.floor(t * 9)) % 5 === 0) b.set(x, y, [255, 244, 255]);
     }
     // powder on the counter, then in the air

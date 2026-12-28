@@ -128,6 +128,10 @@ export function makeSynapse() {
   for (let i = 0; i < 26; i++) coke.push({ x0: -20 - S() * 160, y0: 398 + S() * 44, d: i < 4 ? i : -1, v: 230 + S() * 120, ph: S() * TAU });
   let glow = 0;
 
+  /** Receptors the cell has pulled in after repeated flooding: ev.lost = how many of the nine. */
+  const lost = (i, ev) => [4, 1, 7, 2, 6, 0, 8, 3, 5].indexOf(i) < (ev.lost || 0);
+  const reset = () => { dopa.length = 0; msgs.length = 0; owed = 0; glow = 0; recLit.fill(0); datBusy.fill(0); };
+
   /** Advance the chemistry by dt. ev: { rate: molecules per second, coke: seconds since cocaine arrived (or -1) }. */
   function step(t, dt, ev) {
     const blocked = (i) => ev.coke > 0.42 + i * 0.09;
@@ -147,7 +151,7 @@ export function makeSynapse() {
       for (let gx = -1; gx <= 1; gx++) for (let gy = -1; gy <= 1; gy++) for (const q of grid.get(key(p.x + gx * 8, p.y + gy * 8)) || []) {
         if (q === p) continue; const dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy); if (d < 7.6) { const f = (7.6 - d) * 0.28, ux = d > 0.01 ? dx / d : S() - 0.5, uy = d > 0.01 ? dy / d : S() - 0.5; p.x += ux * f; p.y += uy * f; p.vx += ux * f * 5; p.vy += uy * f * 5; }
       }
-      if (p.age > 0.25) for (let i = 0; i < RECS.length; i++) if (!taken[i] && Math.hypot(p.x - RECS[i], p.y - spineTop(RECS[i]) + 19) < 13) { p.rec = i; taken[i] = p; recLit[i] = 1; msgs.push({ x: RECS[i], y: spineTop(RECS[i]) + 14, v: 60 + S() * 60, ph: S() * TAU, t: 0 }); break; }
+      if (p.age > 0.25) for (let i = 0; i < RECS.length; i++) if (!taken[i] && !lost(i, ev) && Math.hypot(p.x - RECS[i], p.y - spineTop(RECS[i]) + 19) < 13) { p.rec = i; taken[i] = p; recLit[i] = 1; msgs.push({ x: RECS[i], y: spineTop(RECS[i]) + 14, v: 60 + S() * 60, ph: S() * TAU, t: 0 }); break; }
       if (p.rec < 0 && p.age > 0.85) for (let i = 0; i < 4; i++) { if (blocked(i)) continue; const dx = DATS[i] - p.x, dy = BOT + 12 - p.y, d = Math.hypot(dx, dy); if (d < 110) { p.vx += (dx / d) * 900 * dt; p.vy += (dy / d) * 900 * dt; } if (d < 11 && datBusy[i] <= 0) { p.up = i; datBusy[i] = 0.2; break; } }
       p.x += p.vx * dt; p.y += p.vy * dt;
       if (p.x < 5) { p.x = 5; p.vx *= -0.4; p.vy -= 30 * dt * 30; } else if (p.x > W - 5) { p.x = W - 5; p.vx *= -0.4; p.vy -= 30 * dt * 30; }
@@ -195,7 +199,7 @@ export function makeSynapse() {
       b.rect(x - 15, BOT - 8, 31, 15, P.axonLipid[0]);
       b.blit(DAT[datBusy[i] > 0.1 && !block ? 1 : 0], x, BOT - 1, { to: block ? (hit > 0 ? [255, 255, 255] : [58, 62, 92]) : null, lit: block ? (hit > 0 ? hit : 0.55) : 0 });
     });
-    RECS.forEach((x, i) => { const y = spineTop(x); b.rect(x - 11, Math.round(y) - 7, 23, 14, P.spineLipid[0]); b.blit(REC, x, y - 1, { to: [255, 214, 120], lit: recLit[i] * 0.5 }); if (recLit[i] > 0.1) b.glow(x, y - 4, 25, [255, 150, 50], recLit[i] * 0.42, 4); });
+    RECS.forEach((x, i) => { const y = spineTop(x); if (lost(i, ev)) { b.blit(REC, x, y + 62 + 3 * Math.sin(t * 2 + i), { a: 0.5, to: [40, 14, 50], lit: 0.6 }); return; } b.rect(x - 11, Math.round(y) - 7, 23, 14, P.spineLipid[0]); b.blit(REC, x, y - 1, { to: [255, 214, 120], lit: recLit[i] * 0.5 }); if (recLit[i] > 0.1) b.glow(x, y - 4, 25, [255, 150, 50], recLit[i] * 0.42, 4); });
     for (const m of msgs) { const a = clamp(1.6 - m.t); b.glow(m.x, m.y, 8, [255, 130, 40], 0.5 * a, 3); b.rect(Math.round(m.x) - 1, Math.round(m.y) - 1, 3, 3, P.dopamine[3], a); }
     for (const p of dopa) b.blit(DOPA[p.k], p.x, p.y);
     if (hot > 0.35) for (let i = 0; i < 26; i++) { const p = dopa[(i * 37 + Math.floor(t * 7)) % dopa.length]; if (p) { b.set(p.x - 1, p.y - 6, P.cream); b.line(p.x - 4, p.y - 2, p.x + 2, p.y - 2, P.cream); b.line(p.x - 1, p.y - 5, p.x - 1, p.y + 1, P.cream); } }
@@ -207,6 +211,6 @@ export function makeSynapse() {
     }
     return b;
   }
-  return { W, H, step, draw, dopa, SITE: SITES, ves: ves.reduce((p, q) => (Math.hypot(q.x - 300, q.y - 180) < Math.hypot(p.x - 300, p.y - 180) ? q : p)), DATS, RECS, BOT, spineTop, still };
+  return { W, H, step, draw, reset, dopa, SITE: SITES, ves: ves.reduce((p, q) => (Math.hypot(q.x - 300, q.y - 180) < Math.hypot(p.x - 300, p.y - 180) ? q : p)), DATS, RECS, BOT, spineTop, still };
 }
 const BIG = sprite(17, 17, (x, y) => { const q = 1 - (Math.abs(x) + Math.abs(y)) / 8.4; return q > 0 ? q * 1.4 : 0; }, P.cocaine, { base: 0.7, gain: 0.9, outline: P.cocaine[0] });

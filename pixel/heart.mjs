@@ -1,5 +1,5 @@
 // The beating heart from the front, with its great vessels and coronary arteries, between the lungs.
-import { Buf, sprite, amoeba, curve, path, capsule, smin, rng, noise, fbm, tone, clamp, lerp, smooth, TAU } from './lib.mjs';
+import { Buf, sprite, amoeba, curve, path, capsule, smin, rng, noise, fbm, tone, bayer, clamp, lerp, smooth, TAU } from './lib.mjs';
 import { P } from './palette.mjs';
 
 export const W = 440, H = 740;
@@ -38,16 +38,22 @@ export function makeHeart() {
   const fat = (pts, w) => { const c = curve(path(pts), 300, w + 8, W, H); for (const [x, y, s, d] of c.cells) { const e = w * (1 - 0.45 * s / c.len) + (noise(x * 0.22, y * 0.22) - 0.5) * 13 - Math.abs(d); if (e > 0 && mask[y * W + x]) front.set(x, y, e < 1.3 ? P.fat[0] : tone(P.fat, 0.55 - d * 0.02 + (noise(x * 0.28, y * 0.28) - 0.5) * 0.9, x, y)); } };
   fat(LAD, 11); fat(RCA, 13); fat([[120, 330], [170, 344], [236, 346], [310, 356]], 8);
 
-  const cor = [[LAD, 5.2], [RCA, 5.2], [[[252, 382], [286, 408], [312, 452], [326, 500]], 3.8], [[[260, 440], [288, 468], [306, 512]], 3], [[[258, 420], [234, 448], [222, 492]], 3], [[[268, 486], [250, 512], [246, 548]], 2.6], [[[157, 420], [184, 440], [206, 482]], 3], [[[160, 462], [140, 470], [130, 450]], 2.4], [[[290, 414], [318, 418], [338, 440]], 2.6], [[[206, 482], [220, 500], [226, 530]], 2.2], [[[312, 452], [334, 466], [342, 490]], 2.2]].map(([p, w]) => [curve(path(p), 260, Math.ceil(w + 2), W, H), w]);
+  const cor = [[LAD, 5.2, 0.33], [RCA, 5.2], [[[252, 382], [286, 408], [312, 452], [326, 500]], 3.8], [[[260, 440], [288, 468], [306, 512]], 3, 0], [[[258, 420], [234, 448], [222, 492]], 3], [[[268, 486], [250, 512], [246, 548]], 2.6, 0], [[[157, 420], [184, 440], [206, 482]], 3], [[[160, 462], [140, 470], [130, 450]], 2.4], [[[290, 414], [318, 418], [338, 440]], 2.6], [[[206, 482], [220, 500], [226, 530]], 2.2], [[[312, 452], [334, 466], [342, 490]], 2.2]].map(([p, w, below]) => [curve(path(p), 260, Math.ceil(w + 2), W, H), w, below]);
   const veins = [[[272, 380], [282, 440], [296, 500], [318, 552]], [[178, 400], [196, 430], [232, 470], [240, 520]]].map((p) => curve(path(p), 240, 4, W, H));
   for (const c of veins) for (const [x, y, , d] of c.cells) if (Math.abs(d) < 2.6) front.set(x, y, Math.abs(d) > 1.7 ? P.vein[0] : tone(P.vein, 0.6 - d * 0.15, x, y));
 
-  /** beat 0..1 squeezes the heart, tight 0..1 narrows the coronary arteries, pale 0..1 is muscle short of blood */
-  function draw(t, { beat = 0, tight = 0, pale = 0 } = {}) {
+  /** beat 0..1 squeezes the heart, tight 0..1 narrows the coronary arteries, pale 0..1 is muscle short of blood,
+   *  clot 0..1 blocks the main artery, dead 0..1 is how far the muscle below it has died */
+  function draw(t, { beat = 0, tight = 0, pale = 0, dead = 0, clot = 0 } = {}) {
     b.copy(back);
     layer.copy(front);
     if (pale > 0) for (let y = 400; y < 610; y++) for (let x = 190; x < 380; x++) { const k = Math.exp(-(((x - 300) / 42) ** 2) - ((y - 510) / 56) ** 2) * pale; if (k > 0.05 && mask[y * W + x]) layer.mix(x, y, [120, 92, 140], Math.round(k * 5) / 5 * 0.75); }
-    for (const [c, w0] of cor) { const w = w0 * (1 - 0.5 * tight) + 0.5 * beat; for (const [x, y, s, d] of c.cells) { const q = Math.abs(d); if (q > w + 1) continue; const fl = Math.pow(0.5 + 0.5 * Math.sin(s * 0.13 - t * 10), 6) * (1 - tight * 0.6); layer.set(x, y, q > w ? P.wall[0] : tone(P.wall, 0.62 - d * 0.1 + fl * 0.35 + (tight > 0.3 && Math.floor(s) % 7 < 1 ? -0.25 : 0), x, y)); } }
+    if (dead > 0) for (let y = 380; y < 620; y++) for (let x = 170; x < 390; x++) { // damage spreads out from below the block
+      if (!mask[y * W + x]) continue; const r = Math.hypot((x - 292) / 82, (y - 516) / 96) + (noise(x * 0.07, y * 0.07) - 0.5) * 0.5, k = dead * 1.25 - r; if (k <= 0) continue;
+      const e = Math.min(1, k * 5); layer.mix(x, y, k < 0.07 ? [250, 190, 90] : tone([[26, 10, 30], [52, 24, 52], [84, 46, 78], [118, 78, 104]], 0.3 + noise(x * 0.25, y * 0.09) * 0.6, x, y), e * 0.86);
+    }
+    for (const [c, w0, below] of cor) { const w = w0 * (1 - 0.5 * tight) + 0.5 * beat; for (const [x, y, s, d] of c.cells) { const dry = clot > 0 && below !== undefined && s / c.len > below ? clot : 0, q = Math.abs(d); if (q > w + 1) continue; const fl = Math.pow(0.5 + 0.5 * Math.sin(s * 0.13 - t * 10), 6) * (1 - tight * 0.6); layer.set(x, y, q > w ? P.wall[0] : dry > bayer(x, y) ? tone([[40, 26, 50], [76, 56, 84], [116, 92, 120]], 0.6 - d * 0.1, x, y) : tone(P.wall, 0.62 - d * 0.1 + fl * 0.35 + (tight > 0.3 && Math.floor(s) % 7 < 1 ? -0.25 : 0), x, y)); } }
+    if (clot > 0) for (let q = -7; q <= 7; q++) for (let p = -7; p <= 7; p++) if (Math.hypot(p, q) < 6.5 * clot) layer.set(259 + p, 424 + q, Math.hypot(p, q) > 6.5 * clot - 1.3 ? [20, 4, 14] : P.rbc[p + q < -3 ? 2 : 1]);
     const s = 1 + 0.075 * beat, sv = 1 + 0.045 * beat;
     for (let y = 0; y < H; y++) { const grip = smooth(250, 420, y); for (let x = 20; x < 430; x++) { const X = Math.round(C[0] + (x - C[0]) * lerp(1 - 0.02 * beat, s, grip) + beat * 3 * grip * Math.sin(y * 0.03)), Y = Math.round(C[1] - 60 + (y - C[1] + 60) * lerp(1, sv, grip)); if (X < 0 || Y < 0 || X >= W || Y >= H || !mask[Y * W + X]) continue; const i = (Y * W + X) * 3; b.set(x, y, [layer.d[i] + beat * 16, layer.d[i + 1] + beat * 6, layer.d[i + 2] + beat * 4]); } }
     return b;

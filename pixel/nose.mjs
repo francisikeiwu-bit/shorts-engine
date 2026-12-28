@@ -132,10 +132,10 @@ function airway(b) {
   }
 }
 
-const RBC = [0, 0.4, 0.9, 1.4].map((r, i) => sprite(17, 17, oval(7.6, 7.6 - i * 1.35, r), P.rbc, {
+export const RBC = [0, 0.4, 0.9, 1.4].map((r, i) => sprite(17, 17, oval(7.6, 7.6 - i * 1.35, r), P.rbc, {
   cf: (a, d, v) => { const q = Math.hypot(a, d * (1 + i * 0.25)); return q < 3 ? tone(P.rbc, 0.62 - v * 0.45, a + 9 | 0, d + 9 | 0) : null; } }));
-const WBC = sprite(23, 23, (x, y) => { const a = Math.atan2(y, x), r = 10 + 0.9 * Math.sin(a * 11), q = 1 - Math.hypot(x, y) / r; return q > 0 ? Math.sqrt(q) : 0; }, P.white, { cf: (a, d, v) => ([[-3, -2], [2, -3], [2, 3]].some(([p, q]) => Math.hypot(a - p, d - q) < 3) ? tone(P.gland, v * 0.8 + 0.1, a + 9 | 0, d + 9 | 0) : null) });
-const PLT = sprite(7, 7, amoeba(3.4, 3, 0.4), P.nerve, { outline: P.nerve[1] });
+export const WBC = sprite(23, 23, (x, y) => { const a = Math.atan2(y, x), r = 10 + 0.9 * Math.sin(a * 11), q = 1 - Math.hypot(x, y) / r; return q > 0 ? Math.sqrt(q) : 0; }, P.white, { cf: (a, d, v) => ([[-3, -2], [2, -3], [2, 3]].some(([p, q]) => Math.hypot(a - p, d - q) < 3) ? tone(P.gland, v * 0.8 + 0.1, a + 9 | 0, d + 9 | 0) : null) });
+export const PLT = sprite(7, 7, amoeba(3.4, 3, 0.4), P.nerve, { outline: P.nerve[1] });
 const CRYST = Array.from({ length: 14 }, (_, i) => {
   const R = rng(300 + i), r = 3 + (i % 7) * 0.95, n = 5 + (i % 3), ph = R() * TAU, vs = Array.from({ length: n }, (_, j) => r * (0.72 + R() * 0.45));
   const rad = (a) => { const f = (((a + ph) / TAU) * n % n + n) % n, j = Math.floor(f); return lerp(vs[j], vs[(j + 1) % n], f - j); };
@@ -173,8 +173,27 @@ export function makeNose() {
   for (const g of grains) for (let j = 0; j < 2; j++) mols.push({ x: g.tx + R() * 10 - 5, t0: g.land + 0.35 + R() * g.melt, v: 95 + R() * 75, a: 3 + R() * 7, f: 2 + R() * 4, ph: R() * TAU, end: 500 + R() * 38 });
   const motes = Array.from({ length: 40 }, () => [R() * W, 60 + R() * 170, 0.5 + R()]);
 
-  /** t in seconds. clampAmt 0..1 squeezes the vessels. */
-  function draw(t, { squeeze = 0, sniff = 1, numb = 0 } = {}) {
+  /** How far the surface has been eaten away at x, for wear 0..1; at 1 it goes right through the septum. */
+  const hole = (x, w) => (w <= 0 ? 0 : (600 * Math.pow(w, 1.5) * Math.exp(-(((x - 222) / (52 + 30 * w)) ** 4)) + 30 * w * Math.exp(-(((x - 222) / 190) ** 2))) * (0.86 + 0.28 * noise(x * 0.07, 3)) + 7 * w * noise(x * 0.3, 8));
+  const SCAB = [[24, 6, 14], [70, 14, 22], [128, 26, 30], [178, 52, 42]];
+  function erode(t, w) {
+    for (let x = 0; x < W; x++) {
+      const e = hole(x, w), s0 = Math.round(surf(x)), cut = s0 + e, thin = e > 6;
+      for (let y = s0 - (thin ? 26 : 0); y < H; y++) {
+        const d = y - cut;
+        if (d < 0) { if (thin) b.set(x, y, tone(P.cavity, 0.3 + 0.12 * noise(x * 0.05, y * 0.05) + 0.25 * Math.exp(d / 14), x, y, 1)); continue; }
+        if (thin && d < 2) b.set(x, y, SCAB[0]); else if (thin && d < 7 + 8 * noise(x * 0.12, y * 0.12)) b.set(x, y, tone(SCAB, 0.35 + 0.6 * noise(x * 0.4, y * 0.4), x, y));
+        else if (d < 95) b.mix(x, y, d < 36 && thin ? [86, 62, 92] : [214, 30, 44], (1 - d / 95) * w * (d < 36 && thin ? 0.62 : 0.4));
+        else if (d > 130) break;
+      }
+    }
+    // blood wells from the edge, defence cells crowd the wound
+    for (let i = 0; i < 26 * w; i++) { const x = 60 + noise(i * 4.1, 2) * 320, y = surf(x) + hole(x, w) + 4, k = (t * 0.7 + noise(i, 5)) % 1; b.rect(Math.round(x), Math.round(y), 2, Math.round(3 + k * 13), P.rbc[2 + (i & 1)]); b.set(x, y + 4 + k * 13, P.rbc[4]); }
+    for (let i = 0; i < 20 * w; i++) { const x = 30 + noise(i * 7.7, 6) * 380, y = surf(x) + hole(x, w) + 34 + noise(i * 2.2, 1) * 60; if (y < H + 10) b.blit(WBC, x + 3 * Math.sin(t * 2 + i), y + 2 * Math.cos(t * 1.7 + i)); }
+  }
+
+  /** t in seconds. squeeze 0..1 narrows the vessels; wear 0..1 is damage from repeated use. */
+  function draw(t, { squeeze = 0, sniff = 1, numb = 0, wear = 0 } = {}) {
     b.copy(still);
     if (squeeze > 0) for (let y = 250; y < 632; y++) for (let x = 0; x < W; x++) {
       if (squeeze * 1.05 > bayer(x, y)) { const i = (y * W + x) * 3; b.d[i] = pale.d[i]; b.d[i + 1] = pale.d[i + 1]; b.d[i + 2] = pale.d[i + 2]; }
@@ -229,18 +248,20 @@ export function makeNose() {
 
     // cilia beat in travelling waves
     for (const c of COLS) {
-      if (c.goblet) continue;
+      if (c.goblet || noise(c.l * 1.7, 4) < wear * 1.7 - 0.05) continue;
       for (let i = 0; i < 6; i++) {
         const x = c.l + 2.5 + i * 2.9; if (x < 1 || x > W - 2) continue;
         const ph = x * 0.055 - t * 9, sw = Math.sin(ph) * 6 * (1 - numb * 0.55), len = 17 + (i % 2) * 2, y0 = surf(x);
         for (let k = 0; k <= len; k++) { const f = k / len; b.set(x + sw * f * f, y0 - k, P.cilia[f > 0.86 ? 3 : f > 0.45 ? 2 : (i % 2)]); }
       }
     }
-    for (const c of COLS) if (c.goblet) { const x = (c.l + c.r) / 2, y = surf(x), r = 5 + 1.5 * Math.sin(t * 2 + c.ph); for (let j = -r | 0; j <= r; j++) for (let k = 0; k < Math.sqrt(r * r - j * j); k++) b.set(x + j, y - k, P.goblet[k > 3 ? 5 : 4]); }
+    if (wear > 0) erode(t, wear);
+    if (wear < 0.12) for (const c of COLS) if (c.goblet) { const x = (c.l + c.r) / 2, y = surf(x), r = 5 + 1.5 * Math.sin(t * 2 + c.ph); for (let j = -r | 0; j <= r; j++) for (let k = 0; k < Math.sqrt(r * r - j * j); k++) b.set(x + j, y - k, P.goblet[k > 3 ? 5 : 4]); }
 
     // mucus sheet on top of the cilia
     const mt = (x) => surf(x) - 22 - 2 * Math.sin(x * 0.05 - t * 3) - 1.5 * Math.sin(x * 0.11 + t * 2);
     for (let x = 0; x < W; x++) {
+      if (hole(x, wear) > 6 || noise(x * 0.03, 9) < wear * 1.2) continue;
       const m = Math.round(mt(x));
       for (let y = m; y < m + 11; y++) b.mix(x, y, P.mucus[y - m < 2 ? 1 : 0], y === m ? 0.95 : 0.34 + (bayer(x, y) < 0.35 ? 0.12 : 0));
       if ((x + Math.floor(t * 40)) % 46 < 9) b.set(x, m + 2, P.mucus[2]);
@@ -248,7 +269,7 @@ export function makeNose() {
 
     // powder
     for (const g of grains) {
-      const y1 = mt(g.tx) + g.dep; let x, y, sc = 1;
+      const y1 = mt(g.tx) + g.dep + hole(g.tx, wear) + (wear > 0.2 ? 16 : 0); let x, y, sc = 1;
       if (t < g.land - g.fly) continue;
       if (t < g.land) { const k = (t - g.land + g.fly) / g.fly; x = lerp(g.sx, g.tx, k); y = lerp(-20, y1, Math.pow(k, 1.25)) - g.bend * Math.sin(k * Math.PI); for (let q = 1; q < 5; q++) b.mix(x + q * 3, y - q * 5, P.cocaine[2], 0.5 - q * 0.1); } else {
         const k = (t - g.land) / (0.4 + g.melt); if (k > 1) continue;
@@ -260,7 +281,7 @@ export function makeNose() {
     // dissolved molecules sink between the cells into the vessels
     for (const m of mols) {
       if (t < m.t0) continue;
-      let y = surf(m.x) - 14 + (t - m.t0) * m.v; const deep = y > m.end;
+      let y = surf(m.x) - 14 + hole(m.x, wear) + (t - m.t0) * m.v; const deep = y > m.end;
       let x = m.x + m.a * Math.sin((t - m.t0) * m.f + m.ph);
       if (deep && m.v < 150 && squeeze > 0.2) continue;
       if (deep) { const late = (y - m.end) / m.v; y = m.end + (520 - m.end) * smooth(14, 5, lum) ; x += late * 78; }
@@ -269,7 +290,7 @@ export function makeNose() {
     }
     return b;
   }
-  return { W, H, draw, mt: surf, base, goblets: COLS.filter((c) => c.goblet).map((c) => (c.l + c.r) / 2) };
+  return { W, H, draw, hole, mt: surf, base, goblets: COLS.filter((c) => c.goblet).map((c) => (c.l + c.r) / 2) };
 }
 const PLTR = sprite(10, 9, oval(4.6, 3.8, 0.4), P.rbc, { base: 0.55 });
 export function shrink(b, s, cx, cy, k) {
