@@ -184,4 +184,5 @@ mix = flt(mix, "high", 28)
 mix = np.tanh(mix * 0.95 / np.percentile(np.abs(mix), 99.5)) * 0.6
 k = int(0.35 * SR)
 mix[-k:] *= np.linspace(1, 0, k)[:, None] ** 1.5
+mix = flt(mix, "low", 13000)  # harsh top end makes AAC overshoot into clipping
 wavfile.write(sys.argv[1], SR, (mix * 32767).astype(np.int16))
