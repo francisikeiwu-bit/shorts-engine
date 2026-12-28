@@ -83,13 +83,18 @@ export function makeBrain() {
   const fib = []; for (let i = 0; i < 11; i++) { const o = (i - 5) * 1.5, j = () => (R() - 0.5) * 3; fib.push(curve(path(m([[31, -40 + o * 0.4], [14 + j(), -44 + o * 0.7 + j()], [-4 + j(), -50 + o], [-19 + j(), -54 + o * 0.9]])), 200, 2, W, H)); fib.push(curve(path(m([[-19, -54 + o * 0.5], [-38 + j(), -58 + o], [-52 + j(), -74 + o * 1.4], [-60 + o * 1.4, -94 + j() * 2 - Math.abs(o)]])), 200, 2, W, H)); }
   // alert system: noradrenaline fibres fanning from the locus coeruleus up through the whole cortex
   const wake = [[-56, -110], [-34, -128], [-4, -138], [28, -138], [60, -128], [88, -104], [100, -72], [-62, -84]].map(([x, y]) => curve(path(m([[37, -6], [36, -32], [lerp(34, x, 0.45), lerp(-70, y, 0.35)], [x, y]])), 260, 2, W, H));
+  // two networks that take turns: the task network and the daydream network
+  const NET = { task: [[-50, -112], [-26, -130], [62, -122], [84, -98]], drift: [[-64, -80], [-46, -84], [48, -96], [70, -84]] }, web = {};
+  for (const [k, p] of Object.entries(NET)) { const q = p.map(([x, y]) => at(x, y)); web[k] = { q, w: [[0, 1], [1, 2], [2, 3], [0, 3]].map(([i, j]) => curve(path([q[i], [(q[i][0] + q[j][0]) / 2, Math.min(q[i][1], q[j][1]) - (k === 'task' ? 16 : 6)], q[j]]), 240, 2, W, H)) }; }
+  const HUE = { task: [[20, 90, 80], [60, 210, 170], [190, 255, 225]], drift: [[90, 24, 90], [240, 100, 190], [255, 215, 240]] };
+  const sight = path(m([[-84, -40], [-48, -46], [6, -44], [24, -58], [66, -56], [100, -62]]));
   const COLD = ['#12305a', '#2f7fc4', '#6fd0ff', '#e2f8ff'].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
   const NEU = sprite(15, 15, ball(4.4), P.dopamine, { base: 0.6, gain: 0.7 });
 
   const signal = path([[78, 280], [52, 74], [40, 26], [31, 0], [28, -14], [31, -36]]);
 
   /** o: path 0..1 how far the pathway has lit, flood 0..1, ice 0..1 cocaine arriving in the arteries, beat 0..1, dim darkens everything else */
-  function draw(t, { path: pw = 0, flood = 0, ice = 0, beat = 0, dim = 0, alert = 0, fast = 0 } = {}) {
+  function draw(t, { path: pw = 0, flood = 0, ice = 0, beat = 0, dim = 0, alert = 0, fast = 0, eyes = 0, task = 0, drift = 0 } = {}) {
     b.copy(still);
     if (dim > 0) for (let i = 0; i < b.d.length; i += 3) { b.d[i] *= 1 - 0.5 * dim; b.d[i + 1] *= 1 - 0.52 * dim; b.d[i + 2] *= 1 - 0.36 * dim; }
     arteries.forEach((c, q) => { const w0 = q ? 2.2 : 3.2; for (const [x, y, s, d] of c.cells) { const hit = surge(s + q * 40, t, 150), w = w0 * (1 + 0.8 * hit); if (Math.abs(d) < w && head(x, y) > 8) b.set(x, y, Math.abs(d) > w - 1 ? P.wall[0] : tone(P.wall, 0.55 + d * 0.12 + 0.4 * hit, x, y)); }
@@ -101,6 +106,12 @@ export function makeBrain() {
     fib.forEach((c, i) => { const seg = i & 1, lit = clamp(pw * 2 - seg); for (let q = 0; q < c.pts.length; q++) { const [x, y, s] = c.pts[q], k = s / c.len; if (pw <= 0 || k > lit) continue; const pulse = Math.pow(0.5 + 0.5 * Math.sin(s * 0.16 - t * (9 + flood * 9) + i * 0.7), 5); b.mix(x, y, P.dopamine[pulse > 0.55 ? 4 : pulse > 0.15 ? 3 : 2], 0.95); if (flood > 0.2 && pulse > 0.7 && q % 6 === 0) b.glow(x, y, 6, [255, 150, 30], 0.28 * flood, 2); } });
     const node = ([x, y], k, r, seed) => { if (k <= 0) return; b.glow(x, y, r * (1.5 + flood * 1.6 + beat * 1.1), [255, 140, 30], (0.4 + flood * 0.45 + beat * 0.35) * k, 5); for (let i = 0; i < 13; i++) { const a = i * 2.4 + seed, q = Math.sqrt(i / 13) * r * 0.62; b.blit(NEU, x + Math.cos(a) * q, y + Math.sin(a) * q * 0.8, { a: k, to: P.dopamine[4], lit: clamp(0.5 * Math.sin(t * 7 + i * 2) + flood * 0.3) }); } };
     node(VTA, smooth(0, 0.12, pw), 13, 1); node(NAC, smooth(0.42, 0.55, pw), 16, 2); node(PFC, smooth(0.86, 1, pw), 24, 3);
+    if (eyes > 0) for (let i = 0; i < 46; i++) { const k = (t * 0.55 + i / 46) % 1; if (k > eyes) continue; const [x, y] = sight(k); b.glow(x, y, 8, [255, 220, 150], 0.5, 2); b.rect(Math.round(x) - 1, Math.round(y) - 1, 3, 3, [255, 246, 214]); }
+    for (const [k, v] of [['task', task], ['drift', drift]]) if (v > 0) {
+      const c = HUE[k], { q, w } = web[k];
+      w.forEach((l, i) => { for (let j = 0; j < l.pts.length; j++) { const [x, y, s] = l.pts[j], hit = surge(s + i * 30, t, 90) * v; b.mix(x, y, c[hit > 0.4 ? 2 : 1], 0.35 + 0.6 * v); b.mix(x, y + 1, c[0], 0.6 * v); } });
+      q.forEach(([x, y], i) => { const z = 0.6 + 0.4 * v, r = 12 * z + 7 * beat * v; b.glow(x, y, r * 2.3, c[1], 0.7 * v, 4); for (let j = -r; j <= r; j++) for (let p = -r; p <= r; p++) { const d = Math.hypot(p, j); if (d < r * 0.72) b.mix(x + p, y + j, d > r * 0.72 - 1.5 ? c[0] : c[p + j < 0 ? 2 : 1], 0.35 + 0.65 * v); } });
+    }
     if (alert > 0) { // cold light climbs out of the brainstem on every beat
       wake.forEach((c, i) => { for (let q = 0; q < c.pts.length; q++) { const [x, y, s] = c.pts[q]; if (s / c.len > alert) continue; const hit = surge(s, t, 120); b.mix(x, y, COLD[hit > 0.6 ? 3 : hit > 0.2 ? 2 : 1], 0.95); if (hit > 0.35) b.mix(x + 1, y, COLD[2], 0.8); if (hit > 0.7 && q % 9 === 0) b.glow(x, y, 9, [60, 150, 255], 0.4, 2); } if (alert > 0.95) b.glow(...c.pts[c.pts.length - 1].slice(0, 2), 15 + beat * 9, [60, 150, 255], 0.35 + 0.35 * beat, 3); });
       b.glow(...LC, 16 + beat * 12, [60, 150, 255], 0.6 + 0.4 * beat, 4); b.rect(Math.round(LC[0]) - 3, Math.round(LC[1]) - 5, 6, 10, COLD[2]); b.rect(Math.round(LC[0]) - 1, Math.round(LC[1]) - 3, 3, 6, COLD[3]);
@@ -114,5 +125,5 @@ export function makeBrain() {
     if (flood > 0) for (let i = 0; i < 700 * flood; i++) { const a = noise(i * 5.3, 1) * 13, r = noise(i * 2.9, 4) * 230 * flood, x = NAC[0] + Math.cos(a) * r * 1.25 + 4 * Math.sin(t * 3 + i), y = NAC[1] - 18 + Math.sin(a) * r * 0.8; if (cer(x, y) > 3) { b.set(x, y, P.dopamine[3 + (i & 1)]); if (i % 4 === 0) b.glow(x, y, 7, [255, 140, 20], 0.5, 2); } }
     return b;
   }
-  return { draw, at };
+  return { draw, at, web };
 }

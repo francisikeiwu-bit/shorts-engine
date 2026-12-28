@@ -81,7 +81,7 @@ export function makeBody() {
   const hs = sprite(33, 35, (x, y) => { const q = Math.max(1 - ((x + 3) / 11) ** 2 - ((y + 3) / 11) ** 2, 1 - ((x * 0.8 + y * -0.55 - 0) / 9) ** 2 - ((x * 0.55 + y * 0.8 - 3) / 13) ** 2); return q > 0 ? Math.sqrt(q) : 0; }, P.heart, { base: 0.55, gain: 1.6, cf: (x, y) => (Math.abs(x + 1 - y * 0.35) < 0.8 && y > -5 ? P.fat[2] : null) });
 
   /** o: beat 0..1, clamp 0..1 narrows vessels, heat 0..1, dose 0..1 how far along the journey, spread 0..1 brain fills with ice */
-  function draw(t, { beat = 0, clamp: cl = 0, heat = 0, dose = -1, spread = 0, phase = t } = {}) {
+  function draw(t, { beat = 0, clamp: cl = 0, heat = 0, dose = -1, spread = 0, phase = t, nerves = 0 } = {}) {
     b.copy(still);
     if (heat > 0) for (let y = 34; y < 650; y++) for (let x = 110; x < 330; x++) { const d = at(x, y); if (d <= 0) continue; const core = Math.exp(-Math.hypot((x - 220) / 90, (y - 200) / 210)), k = heat * (0.25 + 0.75 * core) * (0.8 + 0.2 * Math.sin(y * 0.09 - t * 6)); b.mix(x, y, d < 1.4 ? [255, 220, 130] : tone([[70, 8, 30], [150, 24, 36], [230, 84, 40], [255, 176, 70]], core * 1.05 + (bayer(x, y) - 0.5) * 0.15, x, y), k * 0.62); }
     for (const [cells, w, art, s0] of vess) {
@@ -92,6 +92,7 @@ export function makeBody() {
         if (w > 1) b.set(x, y, Math.abs(d) > ww - 0.9 ? rp[0] : tone(rp, 0.48 - d * 0.1 + wave * 0.5, x, y)); else b.mix(x, y, rp[wave > 0.5 ? 4 : 2], (cl > 0.5 && (x + y) & 1 ? 0.35 : 0.8) * (0.55 + wave * 0.45));
       }
     }
+    if (nerves > 0) for (const pts of [[[220, 70], [220, 180], [220, 300], [200, 330], [194, 450], [190, 610]], [[220, 70], [220, 180], [220, 300], [240, 330], [246, 450], [250, 610]], [[220, 130], [176, 160], [150, 236], [136, 320]], [[220, 130], [264, 160], [290, 236], [304, 320]]]) { const f = path(pts); for (let i = 0; i < 260; i++) { const k = i / 260; if (k > nerves) break; const [x, y] = f(k), hit = surge(k * 300, t, 100); b.mix(x, y, [120, 240, 200], 0.7); b.mix(x + 1, y, [40, 150, 130], 0.7); if (hit > 0.6 && i % 5 === 0) { b.glow(x, y, 9, [90, 255, 200], 0.55, 2); b.rect(Math.round(x) - 1, Math.round(y) - 1, 3, 3, [230, 255, 244]); } } }
     b.glow(...HEART, 26, [255, 60, 50], 0.35 * beat + heat * 0.2);
     b.blit(hs, HEART[0], HEART[1], { to: [255, 200, 160], lit: beat * 0.35 }); if (beat > 0.55) b.blit(hs, HEART[0] + 1, HEART[1] + 1, { a: 0.5, to: [255, 200, 160], lit: 0.3 });
     if (dose >= 0) for (let i = 0; i < 70; i++) {
