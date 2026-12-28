@@ -13,15 +13,16 @@ export function cam(keys, t, w = 440, h = 740) {
   return { x: clamp(lerp(a[1], b[1], k), Math.min(w / 2, hw + 3), Math.max(w / 2, w - hw - 3)), y: clamp(lerp(a[2], b[2], k), Math.min(h / 2, hh + 4), Math.max(h / 2, h - hh - 4)), z };
 }
 /** Beat punch: the frame sets this and every camera leans in with it. */
-export const rig = { pump: 0 };
+export const rig = { pump: 0, bulge: 0 }; // bulge swells the middle of the picture like a chest
 export const toScreen = (c, x, y) => [(x - c.x) * c.z + 180, (y - c.y) * c.z + 320];
 
 /** Enlarge a scene with sharp pixels; tissue breathes by whole pixels. Only columns x0..x1 are written. */
+const swell = (d) => 1 - rig.bulge * Math.exp(-((d / 150) ** 2));
 export function project(src, c, t, { x0 = 0, x1 = OW, sway = 1.4 } = {}) {
   const k = c.z * S, d = out.d, s = src.d, xs = new Int32Array(OW), dy = new Float32Array(OW);
-  for (let x = x0; x < x1; x++) { const w = Math.floor((x - OW / 2 + 0.5) / k + c.x); xs[x] = clamp(w, 0, src.w - 1); dy[x] = sway * Math.sin(w * 0.021 + t * 1.9); }
+  for (let x = x0; x < x1; x++) { const o = (x - OW / 2 + 0.5) / k, w = Math.floor(o * swell(o * c.z) + c.x); xs[x] = clamp(w, 0, src.w - 1); dy[x] = sway * Math.sin(w * 0.021 + t * 1.9); }
   for (let y = 0; y < OH; y++) {
-    const wy = (y - OH / 2 + 0.5) / k + c.y;
+    const o = (y - OH / 2 + 0.5) / k, wy = o * swell(o * c.z * 0.8) + c.y;
     for (let x = x0; x < x1; x++) { const i = (clamp(Math.floor(wy + dy[x]), 0, src.h - 1) * src.w + xs[x]) * 3, o = (y * OW + x) * 3; d[o] = s[i]; d[o + 1] = s[i + 1]; d[o + 2] = s[i + 2]; }
   }
 }
@@ -77,6 +78,17 @@ export function tag(t, a, b, str, [tx, ty], side, ly) {
   if (n < 0) return;
   hud.rect(lx, ly, w, 16, P.dark, 0.86); hud.rect(side === 'l' ? lx : lx + w - 1, ly, 1, 16, P.cream);
   text(small, str.slice(0, n), Math.round((lx + 5) * S), Math.round((ly + 3.5) * S), P.cream, 4);
+}
+/** Window onto the organ behind what the person is feeling: scene point (cx, cy) shown in a framed square, with a line to the body. */
+export function inset(t, a, b, src, [cx, cy], zoom, [tx, ty], bx = 14, by = 146, size = 104) {
+  if (t < a || t > b - 0.05) return;
+  const g = smooth(a, a + 0.2, t), h = Math.round(size * g * S), x0 = Math.round(bx * S), y0 = Math.round((by + (size * (1 - g)) / 2) * S);
+  hline(bx + size, by + size / 2, tx, ty, P.ice);
+  out.rect(x0 - 9, y0 - 9, size * S + 18, h + 18, P.dark); out.rect(x0 - 6, y0 - 6, size * S + 12, h + 12, P.ice);
+  for (let y = 0; y < h; y++) for (let x = 0; x < size * S; x++) {
+    const i = (clamp(Math.floor(cy + (y - h / 2) / (S * zoom)), 0, src.h - 1) * src.w + clamp(Math.floor(cx + (x - (size * S) / 2) / (S * zoom)), 0, src.w - 1)) * 3, o = ((y0 + y) * OW + x0 + x) * 3;
+    out.d[o] = src.d[i]; out.d[o + 1] = src.d[i + 1]; out.d[o + 2] = src.d[i + 2];
+  }
 }
 export function brackets(x, y, r, c = P.cream) { for (const [g, col] of [[1, P.dark], [0, c]]) for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const px = x + sx * r, py = y + sy * r; hud.rect((sx < 0 ? px : px - 13) - g, (sy < 0 ? py : py - 2) - g, 14 + 2 * g, 3 + 2 * g, col); hud.rect((sx < 0 ? px : px - 2) - g, (sy < 0 ? py : py - 13) - g, 3 + 2 * g, 14 + 2 * g, col); } }
 

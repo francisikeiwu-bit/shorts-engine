@@ -3,9 +3,9 @@ import { BEAT, clamp, lerp, smooth, noise } from './lib.mjs';
 import { P } from './palette.mjs';
 import { frame as once, BAR, DUR as ONCE, pulse, scenes } from './cocaine.mjs';
 import { makeArtery } from './artery.mjs';
-import { FPS, rig, place, motes, cam, toScreen, project, wipe, stamp, event, tag, brackets, run } from './stage.mjs';
+import { FPS, rig, place, motes, cam, toScreen, project, wipe, stamp, event, tag, brackets, inset, run } from './stage.mjs';
 
-const START = ONCE, TONIGHT = START + 13 * BAR, HEART = START + 17 * BAR, FALL = START + 20 * BAR, DARK = START + 22 * BAR, DUR = START + 23 * BAR, W = 0.33;
+const MAP = ONCE, INTO = MAP + 1.25 * BAR, INSIDE = MAP + 2.75 * BAR, START = MAP + 4 * BAR, TONIGHT = START + 13 * BAR, HEART = START + 17 * BAR, FALL = START + 20 * BAR, DARK = START + 22 * BAR, DUR = START + 23 * BAR, W = 0.33;
 let artery, simKey = -1, simT = 0;
 
 // [scene, beats]; the shots shrink from a bar to half a beat
@@ -44,7 +44,8 @@ function arteryShot(t, s, a) {
   artery ??= makeArtery();
   const p = lerp(0.05, 0.8, smooth(0.3, 1, a)) + (t - s.at) * 0.05, c = cam([[s.at, 226, 390, 1.12], [s.end, 230, 400, 1.24]], t), A = (x, y) => toScreen(c, x, y), u = t - s.at;
   project(artery.draw(t, { plaque: p, beat: pulse(t) }), c, t, { sway: 1 });
-  if (s.at < ERA[2] && s.len > 0.9) { event(u, 0.02, s.len + 0.05, 'PLAQUE BUILDS', ...A(artery.XP, artery.bot(artery.XP, p) + 10), 120, 500, P.amber, 'FAT FILLS THE WALL'); tag(u, 0.2, s.len, 'CORONARY ARTERY', A(120, 236), 'l', 110); }
+  locate(t);
+  if (s.at < ERA[2] && s.len > 0.9) { event(u, 0.02, s.len + 0.05, 'PLAQUE BUILDS', ...A(artery.XP, artery.bot(artery.XP, p) + 10), 120, 500, P.amber, 'FAT FILLS THE WALL'); }
   else if (s.len > 0.9) event(u, 0.02, s.len + 0.05, 'ARTERY NARROWS', ...A(artery.XP, artery.bot(artery.XP, p)), 150, 500, P.red);
 }
 function face(t, s, a) {
@@ -52,7 +53,35 @@ function face(t, s, a) {
   const p = { x: 266, y: lerp(320, 350, a) + bob, rot: lerp(0.08, -0.18, a), high: high && u < s.len * lerp(0.75, 0.5, a) }, c = cam([[s.at, 200, 322, 1.2 + a * 0.3], [s.end, 196, 326, 1.3 + a * 0.4]], t);
   project(club.draw(t, p, { vivid: 0.55 * (1 - a) * (p.high ? 1 : 0.2), beat: pulse(t) * 0.7, worn: a, bleed: smooth(0.55, 0.7, a), fade: p.high ? 0.1 : 0.5 }), c, t, { sway: 0 });
   const H = (x, y) => toScreen(c, ...club.point(p, x, y));
-  if (s.len > 1.7) event(u, 0.15, s.len, 'SHORTER HIGH', ...H(-20, -110), 24, 100, P.amber); else if (s.len > 0.9) event(u, 0.02, s.len + 0.05, 'NEEDING IT', ...H(-20, -110), 36, 100, P.vein[3]);
+  if (s.len > 1.7) event(u, 0.15, s.len, 'SHORTER HIGH', ...H(-20, -110), 24, 118, P.amber, 'FEWER RECEPTORS LEFT TO FEEL IT'); else if (s.len > 0.9) event(u, 0.02, s.len + 0.05, 'NEEDING IT', ...H(-20, -110), 24, 118, P.vein[3], 'NORMAL NOW FEELS EMPTY');
+}
+
+const CAMM = [[MAP, 220, 350, 0.95], [MAP + 1.5, 220, 340, 1.0], [INTO, 226, 190, 6.5]], CAMI = [[INTO - W, 226, 380, 1.1], [INTO + 1.2, 226, 390, 1.18], [INTO + 1.9, 262, 430, 2.0], [INSIDE, 262, 424, 7]], CAMO = [[INSIDE - W, 226, 372, 1.0], [START, 226, 380, 1.08]];
+/** Before the montage: where in the body the damage is about to happen, ending inside a healthy coronary artery. */
+function mapShot(t, opt) {
+  const body = scenes.body(), u = t - MAP, c = cam(CAMM, t), A = (x, y) => toScreen(c, x, y);
+  project(body.draw(t, { beat: pulse(t), phase: t }), c, t, { ...opt, sway: 0 }); if (opt.x1 !== undefined) return;
+  stamp(t, MAP, 'BEFORE THE DAMAGE', 'pause'); place(t, MAP + 0.05, 'WHERE IT WILL HIT');
+  tag(u, 0.2, INTO - MAP - 0.45, 'NOSE LINING', A(220, 92), 'l', 150); tag(u, 0.55, INTO - MAP - 0.45, 'REWARD PATHWAY', A(222, 60), 'r', 118); tag(u, 0.9, INTO - MAP - 0.45, 'CORONARY ARTERIES', A(...body.HEART), 'r', 250);
+  if (u > 0.9) brackets(...A(...body.HEART), lerp(60, 24, smooth(0.9, 1.2, u)) * (1 + 3 * smooth(1.8, 2.3, u)), P.red);
+}
+function coronaryShot(t, opt) {
+  const u = t - INTO, c = cam(CAMI, t), A = (x, y) => toScreen(c, x, y);
+  project(scenes.heart().draw(t, { beat: pulse(t) }), c, t, { ...opt, sway: 0.6 }); if (opt.x1 !== undefined) return;
+  stamp(t, MAP, 'BEFORE THE DAMAGE', 'pause'); place(t, INTO + 0.05, 'THE HEART');
+  event(u, 0.15, INSIDE - INTO - W, 'CORONARY ARTERIES', ...A(256, 400), 60, 118, P.red, 'THEY FEED THE HEART MUSCLE'); tag(u, 0.4, 1.75, 'RIGHT CORONARY ARTERY', A(158, 420), 'l', 500); tag(u, 0.65, 1.75, 'LEFT CORONARY ARTERY', A(272, 496), 'r', 530);
+  if (u > 1.2) brackets(...A(259, 424), lerp(70, 30, smooth(1.2, 1.5, u)) * (1 + 3 * smooth(2.2, 2.8, u)));
+}
+function healthyShot(t, opt) {
+  artery ??= makeArtery(); const u = t - INSIDE, c = cam(CAMO, t), A = (x, y) => toScreen(c, x, y), z = START - INSIDE;
+  project(artery.draw(t, { plaque: 0, beat: pulse(t) }), c, t, { ...opt, sway: 1 }); if (opt.x1 !== undefined) return;
+  stamp(t, MAP, 'BEFORE THE DAMAGE', 'pause'); place(t, INSIDE + 0.05, 'CORONARY ARTERY'); locate(t);
+  event(u, 0.15, z, 'WIDE OPEN', ...A(artery.XP, 372), 60, 540, P.ice, 'BLOOD REACHES THE HEART EASILY'); tag(u, 0.45, z, 'ARTERY WALL', A(130, artery.top(130) - 20), 'l', 150);
+}
+/** Small beating heart in the corner with the artery on show marked, so it is always clear which vessel this is. */
+function locate(t) {
+  const size = 84, x = 262, y = 104; inset(1, 0, 9, scenes.heart().draw(t, { beat: pulse(t) }), [228, 404], size / 400, [262, 146], x, y, size);
+  brackets(x + size / 2 + (31 * size) / 400, y + size / 2 + (20 * size) / 400, 9 + 2 * pulse(t), P.amber);
 }
 
 const CAMA = [[TONIGHT + BAR - W, 226, 380, 1.1], [TONIGHT + 2 * BAR, 214, 380, 1.3], [HEART - 0.6, 214, 370, 1.42], [HEART, 206, 330, 5]];
@@ -62,7 +91,7 @@ function clotShot(t, opt) {
   project(artery.draw(t, { plaque: 0.9, tear, clot, flow: t - smooth(2.6, 4.6, u) * Math.max(0, u - 2.6) * 0.92, beat: pulse(t) * (1 - clot) }), c, t, { ...opt, sway: 1 });
   if (opt.x1 !== undefined) return;
   stamp(t, TONIGHT, 'TONIGHT', 'slow');
-  motes(t, P.wall[3], smooth(0, 0.6, u)); place(t, TONIGHT + BAR + 0.1, 'HEART ARTERY');
+  motes(t, P.wall[3], smooth(0, 0.6, u)); place(t, TONIGHT + BAR + 0.1, 'CORONARY ARTERY');
   tag(u, 0.1, 1.9, 'PLAQUE', A(270, 440), 'r', 520); tag(u, 0.25, 1.9, 'RED BLOOD CELL', A(110, 372), 'l', 200);
   event(u, 0.85, 2.0, 'PLAQUE TEARS', ...A(X, artery.bot(X, 0.9)), 40, 118, P.amber, 'PRESSURE SPLITS THE CAP');
   tag(u, 2.15, 4.2, 'PLATELETS', A(X - 30, 300), 'l', 190); event(u, 2.1, 3.7, 'CLOT FORMS', ...A(X + 8, 290), 40, 118, P.red, 'PLATELETS PLUG THE TEAR');
@@ -87,7 +116,8 @@ function fallShot(t, opt) {
   project(club.draw(t, p, { worn: 1, bleed: 1, body: !gone, fade: 0.35 + 0.4 * smooth(1.8, 3.4, u), beat: th * 0.6, flick, neon }), c, t, { ...opt, sway: 0 });
   if (opt.x1 !== undefined) return;
   if (t < DARK) stamp(t, TONIGHT, 'TONIGHT', 'slow');
-  if (!gone) event(u, 0.35, 1.85, 'CHEST PAIN', ...toScreen(c, 300, 560), 24, 540, P.red, 'BLOOD STOPS REACHING THE BRAIN');
+  if (u < 1.9) inset(u, 0.1, 1.9, scenes.heart().draw(t, { beat: th, tight: 0.7, clot: 1, dead: 1, flow: 0 }), [228, 400], 0.32, toScreen(c, 290, 540));
+  event(u, 0.2, 1.85, 'CHEST PAIN', ...toScreen(c, 290, 550), 14, 112, P.red, 'THE STARVED HEART MUSCLE IS DYING'); event(u, 1.95, DARK - FALL - 0.1, 'COLLAPSE', ...toScreen(c, 290, 560), 14, 112, P.red, 'NO PULSE SO NO BLOOD TO THE BRAIN');
 }
 function lastSniff(t) {
   const s = { at: TONIGHT, len: BAR, end: TONIGHT + BAR }; sniff(t, s, 1); stamp(t, TONIGHT, 'TONIGHT', 'slow');
@@ -95,13 +125,17 @@ function lastSniff(t) {
 }
 
 function frame(t) {
-  if (t < START) return once(t);
-  rig.pump = t < TONIGHT ? pulse(t) * lerp(0.012, 0.035, age(t)) : 0;
+  if (t < MAP) return once(t);
+  if (t < START) {
+    rig.pump = 0.03 * pulse(t); rig.bulge = (t < INTO ? 0.04 : 0.1) * pulse(t); const seq = [[MAP, mapShot], [INTO, coronaryShot], [INSIDE, healthyShot], [START]]; let i = 0; while (t >= seq[i + 1][0]) i++;
+    seq[i][1](t, {}); if (i < 2 && t > seq[i + 1][0] - W) wipe(smooth(seq[i + 1][0] - W, seq[i + 1][0], t), (o) => seq[i + 1][1](t, o)); return;
+  }
+  rig.pump = t < TONIGHT ? pulse(t) * lerp(0.016, 0.035, age(t)) : 0; rig.bulge = t < TONIGHT ? pulse(t) * 0.05 : t >= HEART && t < FALL ? 0.14 * thump(t) : 0;
   if (t < TONIGHT) {
     const i = SHOTS.findIndex((s) => t < s.end - 1e-6), s = SHOTS[i], a = age(t);
     ({ sniff, nose: noseShot, syn: synShot, artery: arteryShot, face })[s.kind](t, s, a, i);
     const e = t >= ERA[2] ? 2 : t >= ERA[1] ? 1 : 0; stamp(t, ERA[e], ['WEEKS', 'MONTHS', 'YEARS'][e], 'fast');
-    const where = { nose: 'INSIDE THE NOSE', syn: 'BETWEEN BRAIN CELLS', artery: 'HEART ARTERY' }[s.kind]; if (where) place(t, s.len > 1 ? s.at - 0.1 : s.at - 1, where); return;
+    const where = { nose: 'INSIDE THE NOSE', syn: 'BETWEEN BRAIN CELLS', artery: 'CORONARY ARTERY' }[s.kind]; if (where) place(t, s.len > 1 ? s.at - 0.1 : s.at - 1, where); return;
   }
   const next = [[TONIGHT, lastSniff], [TONIGHT + BAR, clotShot], [HEART, heartShot], [FALL, fallShot], [1e9]]; let i = 0; while (t >= next[i + 1][0]) i++;
   next[i][1](t, {}); const at = next[i + 1][0]; if (t > at - W) wipe(smooth(at - W, at, t), (o) => next[i + 1][1](t, o));

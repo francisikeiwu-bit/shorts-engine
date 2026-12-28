@@ -1,5 +1,5 @@
 // A dopamine synapse in cross-section: axon terminal, gap, transporters, receptors and the receiving spine.
-import { Buf, sprite, ball, oval, amoeba, curve, rng, noise, fbm, tone, clamp, lerp, smooth, bayer, TAU } from './lib.mjs';
+import { BEAT, Buf, sprite, ball, oval, amoeba, curve, rng, noise, fbm, tone, clamp, lerp, smooth, bayer, TAU } from './lib.mjs';
 import { P } from './palette.mjs';
 import { MOL } from './nose.mjs';
 
@@ -134,16 +134,17 @@ export function makeSynapse() {
 
   /** Advance the chemistry by dt. ev: { rate: molecules per second, coke: seconds since cocaine arrived (or -1) }. */
   function step(t, dt, ev) {
-    const blocked = (i) => ev.coke > 0.42 + i * 0.09;
+    const blocked = (i) => ev.coke > 0.42 + i * 0.09 && !(ev.leave > 0.25 + i * 0.12), kick = ev.rate > 200 && Math.floor(t / BEAT) !== Math.floor((t - dt) / BEAT);
     ev.acc = 0;
     fuse.t = t; fuse.rate = ev.rate;
-    owed += ev.rate * dt;
+    owed += ev.rate * dt * 3.41 * Math.exp(-7 * ((t % BEAT) / BEAT)); // released in bursts, on the beat
     while (owed >= 1 && dopa.length < 2600) { owed--; const s = SITES[Math.floor(S() * 3)]; dopa.push({ x: s + S() * 12 - 6, y: BOT + 8, vx: S() * 90 - 45, vy: 40 + S() * 90, k: Math.floor(S() * 3), rec: -1, up: -1, age: 0 }); }
     const grid = new Map(), key = (x, y) => Math.floor(x / 8) * 1000 + Math.floor(y / 8);
     for (const p of dopa) { const k = key(p.x, p.y); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(p); }
     const taken = RECS.map(() => null); for (const p of dopa) if (p.rec >= 0) taken[p.rec] = p;
     for (const p of dopa) {
-      p.age += dt;
+      p.age += dt; if (ev.leave > 0.4 && p.rec < 0 && p.up < 0 && S() < dt * 1.1) p.up = Math.floor(S() * 4); // the pumps catch up
+      if (kick) { p.vy += 110; p.vx += (p.x - CX) * 0.9; }
       if (p.up >= 0) { p.y -= 62 * dt; p.x = lerp(p.x, DATS[p.up], 0.3); if (p.y < BOT - 30) p.dead = true; continue; }
       if (p.rec >= 0) { const rx = RECS[p.rec]; p.x = lerp(p.x, rx, 0.35); p.y = lerp(p.y, spineTop(rx) - 19, 0.35); if (S() < dt * (ev.rate > 200 ? 0.7 : 1.5)) { taken[p.rec] = null; p.rec = -1; p.vy = -70; p.age = 0.2; } continue; }
       p.vx += (S() - 0.5) * 1500 * dt; p.vy += (S() - 0.5) * 1500 * dt;
@@ -170,21 +171,21 @@ export function makeSynapse() {
 
   function draw(t, ev) {
     b.copy(still);
-    const hot = glow;
+    const hot = glow, bt = Math.exp(-7 * ((t % BEAT) / BEAT)) * (ev.throb ?? 1);
     // the gap and the receiving cell warm up as dopamine builds
     if (hot > 0.02) for (let y = 300; y < H; y++) for (let x = 0; x < W; x++) {
       if (y < BOT && inAxon(x, y)) continue;
-      const i = (y * W + x) * 3, a = SPINE[y * W + x] ? hot * 0.4 * smooth(H + 40, TOP, y) * (0.75 + 0.25 * Math.sin(y * 0.09 - t * 11)) : hot * 0.42 * clamp(1 - Math.hypot(Math.max(0, Math.abs(x - CX) - 170) / 75, (y - 417) / 130));
+      const i = (y * W + x) * 3, a = SPINE[y * W + x] ? hot * smooth(H + 40, TOP, y) * (0.26 + 0.42 * Math.exp(-((((y - TOP) / 230 - (t % BEAT) / BEAT) / 0.16) ** 2)) + 0.12 * bt) : hot * 0.42 * clamp(1 - Math.hypot(Math.max(0, Math.abs(x - CX) - 170) / 75, (y - 417) / 130));
       const k = Math.ceil(a * 10 - bayer(x, y)) / 10; if (k <= 0) continue;
       b.d[i] += (255 - b.d[i]) * k; b.d[i + 1] += (140 - b.d[i + 1]) * k * 0.8; b.d[i + 2] += (40 - b.d[i + 2]) * k * 0.35;
     }
     const busy = clamp(fuse.rate / 260);
-    for (const v of ves) b.blit(VES[v.k], v.x + 3.4 * Math.sin(t * 2.6 + v.ph), v.y + 3 * Math.cos(t * 2.2 + v.ph));
+    for (const v of ves) b.blit(VES[v.k], v.x + 3.4 * Math.sin(t * 2.6 + v.ph) + (v.x - CX) * 0.03 * bt, v.y + 3 * Math.cos(t * 2.2 + v.ph) + 7 * bt);
     // vesicles riding down the tracks
     for (let i = 0; i < 4; i++) { const y = ((t * 46 + i * 61) % 215) - 14, o = [-27, -9, 11, 28][i], x = CX + o * (1 + smooth(90, 230, y) * 1.4) + 8; b.blit(VES[i], x, y); }
     // vesicles docking, opening and flattening into the membrane
     if (fuse.rate > 0) SITES.forEach((s, i) => {
-      const per = lerp(0.8, 0.3, busy), k = ((t / per + i * 0.37) % 1), open = smooth(0.4, 0.8, k), y = lerp(BOT - 34, BOT - 9, smooth(0, 0.42, k)), r = 12.6;
+      const per = busy > 0.5 ? BEAT : 2 * BEAT, k = ((t / per + 0.52 + i * 0.05) % 1), open = smooth(0.4, 0.8, k), y = lerp(BOT - 34, BOT - 9, smooth(0, 0.42, k)), r = 12.6;
       if (k < 0.42) { b.blit(VES[i], s, y); return; }
       const rx = lerp(r, 17, open), ry = lerp(r, 5, open);
       for (let yy = -16; yy <= 14; yy++) for (let xx = -19; xx <= 19; xx++) {
@@ -195,18 +196,18 @@ export function makeSynapse() {
     });
     // transporters
     DATS.forEach((x, i) => {
-      const block = ev.coke > 0.42 + i * 0.09, since = ev.coke - 0.42 - i * 0.09, hit = block ? Math.max(0, 1 - since * 3) : 0;
+      const block = ev.coke > 0.42 + i * 0.09 && !(ev.leave > 0.25 + i * 0.12), since = ev.coke - 0.42 - i * 0.09, hit = block ? Math.max(0, 1 - since * 3) : 0;
       b.rect(x - 15, BOT - 8, 31, 15, P.axonLipid[0]);
-      b.blit(DAT[datBusy[i] > 0.1 && !block ? 1 : 0], x, BOT - 1, { to: block ? (hit > 0 ? [255, 255, 255] : [58, 62, 92]) : null, lit: block ? (hit > 0 ? hit : 0.55) : 0 });
+      b.blit(DAT[datBusy[i] > 0.1 && !block ? 1 : 0], x, BOT - 1 + 3 * bt, { to: block ? (hit > 0 ? [255, 255, 255] : [58, 62, 92]) : null, lit: block ? (hit > 0 ? hit : 0.55) : 0 });
     });
-    RECS.forEach((x, i) => { const y = spineTop(x); if (lost(i, ev)) { b.blit(REC, x, y + 62 + 3 * Math.sin(t * 2 + i), { a: 0.5, to: [40, 14, 50], lit: 0.6 }); return; } b.rect(x - 11, Math.round(y) - 7, 23, 14, P.spineLipid[0]); b.blit(REC, x, y - 1, { to: [255, 214, 120], lit: recLit[i] * 0.5 }); if (recLit[i] > 0.1) b.glow(x, y - 4, 25, [255, 150, 50], recLit[i] * 0.42, 4); });
+    RECS.forEach((x, i) => { const y = spineTop(x); if (lost(i, ev)) { b.blit(REC, x, y + 62 + 3 * Math.sin(t * 2 + i), { a: 0.5, to: [40, 14, 50], lit: 0.6 }); return; } b.rect(x - 11, Math.round(y) - 7, 23, 14, P.spineLipid[0]); b.blit(REC, x, y - 1 + 4 * bt * recLit[i], { to: [255, 224, 150], lit: recLit[i] * (0.35 + 0.5 * bt) }); if (recLit[i] > 0.1) b.glow(x, y - 4, 25 + 13 * bt, [255, 150, 50], recLit[i] * (0.34 + 0.4 * bt), 4); });
     for (const m of msgs) { const a = clamp(1.6 - m.t); b.glow(m.x, m.y, 8, [255, 130, 40], 0.5 * a, 3); b.rect(Math.round(m.x) - 1, Math.round(m.y) - 1, 3, 3, P.dopamine[3], a); }
     for (const p of dopa) b.blit(DOPA[p.k], p.x, p.y);
     if (hot > 0.35) for (let i = 0; i < 26; i++) { const p = dopa[(i * 37 + Math.floor(t * 7)) % dopa.length]; if (p) { b.set(p.x - 1, p.y - 6, P.cream); b.line(p.x - 4, p.y - 2, p.x + 2, p.y - 2, P.cream); b.line(p.x - 1, p.y - 5, p.x - 1, p.y + 1, P.cream); } }
     // cocaine drifts in along the gap; four molecules lodge in the transporters
     if (ev.coke > -0.6) for (const c of coke) {
       const e = ev.coke + 0.6; let x, y;
-      if (c.d >= 0) { const at = 1.0 + c.d * 0.09, k = clamp(e / at); x = lerp(-30 - c.d * 25, DATS[c.d], Math.sin(k * Math.PI / 2)); y = lerp(424, BOT + 9, Math.pow(k, 5)) + Math.sin(e * 9 + c.ph) * 7 * (1 - k); } else { x = c.x0 + c.v * e; y = c.y0 + Math.sin(e * 5 + c.ph) * 7; if (x > W + 10) continue; }
+      if (c.d >= 0) { const at = 1.0 + c.d * 0.09, k = clamp(e / at); x = lerp(-30 - c.d * 25, DATS[c.d], Math.sin(k * Math.PI / 2)); y = lerp(424, BOT + 9, Math.pow(k, 5)) + Math.sin(e * 9 + c.ph) * 7 * (1 - k); const q = clamp((ev.leave || 0) * 1.5 - 0.3 - c.d * 0.18); x += q * q * 420; y += Math.sin(q * 3) * 40; if (x > W + 20) continue; } else { x = c.x0 + c.v * e; y = c.y0 + Math.sin(e * 5 + c.ph) * 7; if (x > W + 10) continue; }
       b.glow(x, y, c.d >= 0 ? 17 : 11, [70, 140, 190], 0.6, 3); b.blit(c.d >= 0 ? BIG : MOL, x, y);
     }
     return b;

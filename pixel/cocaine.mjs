@@ -5,13 +5,13 @@ import { makeNose } from './nose.mjs';
 import { makeSynapse } from './synapse.mjs';
 import { makeClub } from './club.mjs';
 import { makeBody } from './body.mjs';
-import { makeBrain, VTA, NAC, PFC, at as inHead } from './brain.mjs';
+import { makeBrain, VTA, NAC, PFC, LC, at as inHead } from './brain.mjs';
 import { makeHeart } from './heart.mjs';
 import { makeEye } from './eye.mjs';
-import { FPS, rig, place, motes, cam, toScreen, project, wipe, stamp, event, tag, brackets, run } from './stage.mjs';
+import { FPS, rig, place, motes, cam, toScreen, project, wipe, stamp, event, tag, brackets, inset, run } from './stage.mjs';
 
-const BAR = 240 / 128, DUR = 34 * BAR, W = 0.33;
-const [NOSE, POWDER, BODY, BRAIN, SYN, DROP, LIT, SYS, HEART, EYE, BACK, CRASH] = [2, 4, 9, 11, 14, 17, 19, 20.5, 22.5, 27, 29, 32].map((b) => b * BAR);
+const BAR = 240 / 128, DUR = 39 * BAR, W = 0.33;
+const [NOSE, POWDER, BODY, BRAIN, SYN, DROP, LIT, SYS, HEART, EYE, BACK, FADE, CRASH] = [2, 4, 9, 11, 14, 17, 19, 22.5, 24.5, 29, 31, 35, 37].map((b) => b * BAR);
 const COKE = DROP - 0.8, CLAMP = POWDER + 3 * BAR;
 let club, nose, syn, body, brain, heart, eye;
 const pulse = (t, every = BEAT) => Math.exp(-((((t % every) + every) % every) * 7));
@@ -25,16 +25,25 @@ const R = rng(5), DUST = Array.from({ length: 420 }, () => ({ s: 0.55 + Math.pow
 const CAM0 = [[0, 206, 400, 1.12], [1.9, 196, 430, 1.28], [2.45, 190, 432, 1.36], [NOSE, 0, 0, 7]];
 const CAM1 = [[NOSE - W, 220, 372, 1], [POWDER - 0.5, 220, 376, 1.03], [POWDER, 220, 330, 1.05], [POWDER + 2.2, 220, 372, 1.14], [POWDER + 3.4, 224, 440, 1.26], [POWDER + 5, 204, 436, 1.2], [CLAMP + 1.3, 224, 492, 1.36], [CLAMP + 1.9, 220, 372, 1.12], [BODY - 0.6, 220, 390, 1.2], [BODY, 252, 516, 5]];
 const CAM2 = [[SYN - W, 220, 376, 1], [SYN + 2.4, 220, 380, 1.02], [SYN + 3.0, 220, 396, 1.2], [COKE - 0.3, 220, 402, 1.36], [DROP - 0.1, 220, 404, 1.56], [DROP + 0.28, 220, 400, 1.12], [LIT, 220, 384, 1.0]];
-const CAM3 = [[BACK - W, 214, 330, 1.02], [CRASH, 206, 318, 1.2], [CRASH + 1.2, 206, 340, 1.12], [DUR, 206, 400, 1.12]];
+const CAM3 = [[BACK - W, 206, 322, 1.0], [FADE, 206, 318, 1.12]];
+const CAM4 = [[CRASH - W, 206, 322, 1.1], [CRASH + 1.2, 206, 340, 1.12], [DUR, 206, 400, 1.12]];
+const CAMF = [[FADE - W, 220, 384, 1.0], [CRASH, 220, 400, 1.2]];
 const CAMB = [[BODY - W, 220, 84, 5.5], [BODY + 1.7, 220, 352, 0.93], [BRAIN - 1.15, 220, 350, 0.95], [BRAIN, 220, 62, 6.5]];
 const CAMH = [[BRAIN - W, 214, 330, 1.0], [BRAIN + 2.4, 214, 290, 1.08], [BRAIN + 3.4, 180, 235, 1.55], [SYN - 0.7, 176, 240, 1.65], [SYN, NAC[0], NAC[1], 7]];
-const CAML = [[LIT - W, NAC[0], NAC[1], 3.2], [LIT + 1.2, 200, 250, 1.22], [SYS - 0.5, 206, 270, 1.12], [SYS, 214, 330, 1]];
+const CAML = [[LIT - W, NAC[0], NAC[1], 3.2], [LIT + 1.0, 196, 250, 1.3], [LIT + 2.0, 200, 256, 1.3], [LIT + 2.8, 232, 270, 1.12], [LIT + 3.9, 232, 270, 1.14], [LIT + 4.6, 176, 226, 1.5], [SYS - 0.5, 176, 226, 1.62], [SYS, 214, 330, 1]];
 const CAMS = [[SYS - W, 220, 90, 3.2], [SYS + 0.9, 220, 352, 0.93], [HEART - 0.75, 220, 350, 0.96], [HEART, 226, 190, 6.5]];
 const CAMP = [[HEART - W, 226, 380, 1.14], [HEART + 2.2, 226, 390, 1.18], [HEART + 4, 226, 372, 1.24], [HEART + 5.4, 232, 430, 1.46], [EYE - 0.4, 276, 460, 1.62], [EYE, 276, 460, 1.7]];
 const CAME = [[EYE - W, 220, 372, 1.0], [EYE + 0.6, 220, 372, 1.06], [BACK - 0.4, 219, 362, 1.7], [BACK, 219, 358, 2.2]];
 
-let synT = SYN - 0.8;
-const synEv = (t) => ({ rate: t > DROP - 0.02 ? 760 : t > COKE - 0.1 ? 0.001 : 24, coke: t - COKE < -0.6 ? -1 : t - COKE });
+let synT = SYN - 0.8, faded = false;
+const synEv = (t) => t > FADE - 2.5 ? { rate: t < FADE + 0.2 ? 760 : lerp(200, 9, smooth(FADE + 0.2, FADE + 1.2, t)), coke: 4, leave: smooth(FADE + 0.2, FADE + 2, t), throb: 1 - smooth(FADE, CRASH, t) * 0.6 } : ({ rate: t > DROP - 0.02 ? 760 : t > COKE - 0.1 ? 0.001 : 24, coke: t - COKE < -0.6 ? -1 : t - COKE });
+/** Run the synapse up to time t; the wearing-off scene starts from a flood of its own, so parts can render separately. */
+function synAt(t) {
+  if (t > FADE - W && !faded) { faded = true; syn.reset(); synT = FADE - 2.4; }
+  while (synT < t) { syn.step(synT, 1 / FPS, synEv(synT)); synT += 1 / FPS; }
+}
+/** The heart's squeeze: resting pace for its first bar, then double. */
+const thump = (t) => { const p = t % (t >= HEART - W && t < HEART + BAR ? 2 * BEAT : BEAT); return Math.exp(-((p / 0.13 - 0.7) ** 2)) + 0.4 * Math.exp(-((p / 0.1 - 2.6) ** 2)); };
 
 function clubShot(t, opt) {
   club ??= makeClub();
@@ -45,15 +54,26 @@ function clubShot(t, opt) {
     project(club.draw(t, p, { lines: 1 - smooth(0.55, 1.8, t), dust, beat: beat * 0.5, flick: Math.abs(t - 0.21) < 0.035 ? 0.35 : 1 }), c, t, { ...opt, sway: 0 });
     if (t > 2.05) brackets(...toScreen(c, ...n), lerp(70, 26, smooth(2.05, 2.3, t)) * (1 + smooth(2.6, NOSE, t) * 5));
   } else {
-    const u = t - BACK, k = smooth(-0.3, 0.7, u), down = smooth(CRASH - 0.1, CRASH + 1.3, t), bob = Math.sin(((t / BEAT) % 1) * Math.PI) * 7 * (1 - down), sway = Math.sin((t / BAR) * TAU) * 10 * (1 - down), end = smooth(DUR - 1.5, DUR - 0.2, t);
-    const p = { x: lerp(262, 268, k) + sway + down * 2, y: lerp(352, 316, k) + bob + down * 34 - end * 5, rot: lerp(lerp(-0.3, 0.1, k) + 0.012 * bob + 0.012 * sway, -0.25, down), high: t < CRASH + 0.42, talk: u > 3.6 && t < CRASH && noise(t * 8, 3) + 0.25 * Math.sin(t * 31) > 0.5 }, c = cam(CAM3, t);
+    const late = t >= CRASH - W, u = t - BACK, k = smooth(-0.3, 0.7, u), down = late ? smooth(CRASH - W, CRASH + 0.9, t) : 0, pound = smooth(BACK + 5.5, BACK + 6, t) * (1 - down), bob = Math.sin(((t / BEAT) % 1) * Math.PI) * 11 * (1 - down) + beat * 5 * pound, sway = Math.sin((t / BAR) * TAU) * 12 * (1 - down), end = smooth(DUR - 1.5, DUR - 0.2, t);
+    const p = { x: lerp(262, 268, k) + sway + down * 2, y: lerp(352, 316, k) + bob + down * 34 - end * 5, rot: lerp(lerp(-0.3, 0.1, k) + 0.012 * bob + 0.012 * sway, -0.25, down), high: !late || t < CRASH + 0.3, talk: u > 3.75 && u < 5.6 && noise(t * 8, 3) + 0.25 * Math.sin(t * 31) > 0.5 }, c = cam(late ? CAM4 : CAM3, t);
     project(club.draw(t, p, { vivid: smooth(0, 0.9, u) * (1 - down), beat: beat * (1 - down * 0.8), flick: 1 - 0.32 * down * (1 - end) - (Math.abs(t - CRASH - 0.5) < 0.04 || Math.abs(t - CRASH - 0.68) < 0.03 ? 0.4 : 0), lines: smooth(DUR - 1.6, DUR - 0.9, t), fade: down * (1 - end) }), c, t, { ...opt, sway: 0 });
     if (opt.x1 !== undefined) return;
     const H = (x, y) => toScreen(c, ...club.point(p, x, y));
-    event(u, 0.35, 1.8, 'EUPHORIA', ...H(-20, -110), 40, 96, P.amber);
-    event(u, 1.95, 3.5, 'WIDE AWAKE', ...H(-74, -40), 24, 128, P.ice);
-    event(u, 3.65, CRASH - BACK - 0.05, 'TALKING FAST', ...H(-90, 70), 24, 540, P.receptor[3]);
-    event(t, CRASH + 0.75, DUR - 0.75, 'CRASH', ...H(-20, -110), 40, 96, P.vein[3]);
+    if (late) {
+      const v = t - CRASH; syn ??= makeSynapse(); synAt(t);
+      inset(v, 0.15, 3.0, syn.draw(t, synEv(t)), [220, 420], 0.36, H(-50, -84));
+      event(v, 0.2, 1.65, 'CRASH', ...H(-40, -100), 14, 112, P.vein[3], 'THE DOPAMINE SIGNAL HAS GONE'); event(v, 1.7, 3.0, 'CRAVING MORE', ...H(-40, -100), 14, 112, P.vein[3], 'THE BRAIN CHASES THE RUSH'); return;
+    }
+    // each reaction with the organ that causes it, still running
+    const [e1, e2, e3, e4] = [0.3, 2.0, 3.75, 5.6], z = FADE - BACK - W; brain ??= makeBrain(); heart ??= makeHeart();
+    const why = (a, b, o, at, zoom, to) => { if (u >= a && u <= b) inset(u, a, b, brain.draw(t, { path: 1, dim: 0.55, beat, ...o }), at, zoom, to); };
+    why(e1, e2 - 0.05, { flood: 1 }, [NAC[0] + 10, NAC[1] - 20], 0.7, H(-50, -84)); why(e2, e3 - 0.05, { alert: 1, path: 0 }, [226, 236], 0.4, H(-74, -40)); why(e3, e4 - 0.05, { fast: 1 }, [PFC[0] + 14, PFC[1]], 0.85, H(-90, 60));
+    if (u >= e4) inset(u, e4, z, heart.draw(t, { beat: thump(t), tight: 1, pale: 0.6 }), [228, 400], 0.32, H(-10, 160));
+    event(u, e1, e2, 'EUPHORIA', ...H(-60, -92), 14, 112, P.amber, 'DOPAMINE FLOODS THE REWARD PATHWAY');
+    event(u, e2, e3, 'WIDE AWAKE', ...H(-74, -40), 14, 112, P.ice, 'NORADRENALINE KEEPS THE CORTEX ALERT');
+    event(u, e3, e4, 'TALKING FAST', ...H(-90, 60), 14, 112, P.receptor[3], 'THE FRONT OF THE BRAIN SPEEDS UP');
+    event(u, e4, z, 'HEART POUNDING', ...H(-10, 160), 14, 112, P.red, 'NORADRENALINE DRIVES IT HARDER');
+    tag(u, e2 + 0.5, e3 - 0.05, 'WIDE PUPIL', H(-76, -42), 'l', 440); tag(u, e4 + 0.45, z, 'OVERHEATING SKIN', H(-60, 20), 'l', 440);
   }
 }
 function noseShot(t, opt) {
@@ -80,11 +100,16 @@ function noseShot(t, opt) {
 }
 function synShot(t, opt) {
   syn ??= makeSynapse();
-  while (synT < t) { syn.step(synT, 1 / FPS, synEv(synT)); synT += 1 / FPS; }
-  const c = cam(CAM2, t), A = (x, y) => toScreen(c, x, y);
+  synAt(t);
+  const off = t > FADE - W, c = cam(off ? CAMF : CAM2, t), A = (x, y) => toScreen(c, x, y);
   project(syn.draw(t, synEv(t)), c, t, { sway: 2, ...opt });
   if (opt.x1 !== undefined) return;
-  motes(t, P.axon[5], smooth(SYN, SYN + 0.6, t)); place(t, SYN + 0.1, 'BETWEEN BRAIN CELLS');
+  motes(t, P.axon[5], smooth(SYN, SYN + 0.6, t)); place(t, (off ? FADE : SYN) + 0.1, 'BETWEEN BRAIN CELLS');
+  if (off) {
+    stamp(t, FADE, '90 MINUTES', 'fast');
+    event(t, FADE + 0.3, FADE + 1.85, 'COCAINE WEARS OFF', ...A(syn.DATS[2], 366), 60, 118, P.ice, 'THE PUMPS SWITCH BACK ON'); tag(t, FADE + 0.6, FADE + 1.85, 'TRANSPORTER', A(syn.DATS[0], 372), 'l', 260);
+    event(t, FADE + 1.95, CRASH - W, 'DOPAMINE DRAINS AWAY', ...A(220, 418), 60, 118, P.vein[4], 'THE RECEPTORS FALL QUIET'); tag(t, FADE + 2.2, CRASH - W, 'DOPAMINE RECEPTOR', A(302, 456), 'r', 500); return;
+  }
   const a = SYN, z = SYN + 2.5;
   tag(t, a + 0.1, z, 'AXON TERMINAL', A(82, 205), 'l', 100);
   tag(t, a + 0.25, z, 'VESICLE', A(syn.ves.x, syn.ves.y), 'r', 118);
@@ -119,10 +144,15 @@ function bodyShot(t, opt) {
 function brainShot(t, opt) {
   brain ??= makeBrain();
   const lit = t > DROP, c = cam(lit ? CAML : CAMH, t), A = (p) => toScreen(c, ...p), u = t - BRAIN;
-  project(brain.draw(t, lit ? { path: 1, flood: smooth(LIT - W, LIT + 1.4, t), dim: 0.55, ice: 1, beat: pulse(t) } : { ice: smooth(-0.3, 2.2, u), path: smooth(2.75, 4.7, u), dim: smooth(2.4, 3.1, u) * 0.55, beat: pulse(t, 2 * BEAT) }), c, t, { ...opt, sway: 1.5 });
+  project(brain.draw(t, lit ? { path: 1, flood: smooth(LIT - W, LIT + 1.4, t) * (1 - 0.75 * smooth(LIT + 2.0, LIT + 2.6, t)), alert: smooth(LIT + 2.1, LIT + 3.1, t), fast: smooth(LIT + 4.2, LIT + 4.7, t), dim: 0.55, ice: 1, beat: pulse(t) } : { ice: smooth(-0.3, 2.2, u), path: smooth(2.75, 4.7, u), dim: smooth(2.4, 3.1, u) * 0.55, beat: pulse(t) }), c, t, { ...opt, sway: 1.5 });
   if (opt.x1 !== undefined) return;
   motes(t, P.pink[4], smooth(0, 0.6, t - (lit ? LIT : BRAIN))); place(t, (lit ? LIT : BRAIN) + 0.1, 'INSIDE THE BRAIN');
-  if (lit) { stamp(t, COKE, '20 MINUTES', 'fast'); event(u, LIT - BRAIN + 0.4, SYS - BRAIN - W, 'REWARD SURGE', ...A(NAC), 60, 118, P.amber, 'FEELS LIKE WINNING'); return; }
+  if (lit) {
+    const v = t - LIT; stamp(t, COKE, '20 MINUTES', 'fast');
+    event(v, 0.4, 2.2, 'REWARD SURGE', ...A(NAC), 60, 118, P.amber, 'THIS IS WHERE EUPHORIA STARTS'); tag(v, 0.8, 2.2, 'NUCLEUS ACCUMBENS', A(NAC), 'l', 440);
+    event(v, 2.35, 4.2, 'ALERT SYSTEM ON', ...A(LC), 60, 118, P.ice, 'NORADRENALINE SHUTS OUT SLEEP'); tag(v, 2.7, 4.2, 'LOCUS COERULEUS', A(LC), 'r', 470); tag(v, 3.0, 4.2, 'CEREBRAL CORTEX', A(inHead(-4, -138)), 'l', 176);
+    event(v, 4.35, SYS - LIT - W, 'THINKING SPEEDS UP', ...A(PFC), 60, 118, P.receptor[3], 'SPEECH RACES TO KEEP UP'); tag(v, 4.8, SYS - LIT - W, 'PREFRONTAL CORTEX', A([PFC[0] - 6, PFC[1] + 16]), 'l', 440); return;
+  }
   stamp(t, BRAIN, '5 MINUTES', 'fast'); const z = 2.45;
   tag(u, 0.1, z, 'SKULL', A(inHead(-52, -140)), 'l', 100); tag(u, 0.25, z, 'CEREBRAL CORTEX', A(inHead(60, -122)), 'r', 98);
   tag(u, 0.4, z, 'CORPUS CALLOSUM', A(inHead(20, -98)), 'l', 128); tag(u, 0.55, z, 'ARTERY', A(inHead(18, 66)), 'l', 520);
@@ -132,8 +162,8 @@ function brainShot(t, opt) {
 }
 function heartShot(t, opt) {
   heart ??= makeHeart();
-  const c = cam(CAMP, t), A = (x, y) => toScreen(c, x, y), u = t - HEART, slow = u < BAR; // resting pace for a bar, then double
-  project(heart.draw(t, { beat: Math.exp(-(((t % (slow ? 2 * BEAT : BEAT)) / 0.13 - 0.7) ** 2)) + 0.4 * Math.exp(-(((t % (slow ? 2 * BEAT : BEAT)) / 0.1 - 2.6) ** 2)), tight: smooth(4.2, 5.2, u), pale: smooth(5.6, 7.6, u) }), c, t, { ...opt, sway: 1 });
+  const c = cam(CAMP, t), A = (x, y) => toScreen(c, x, y), u = t - HEART;
+  project(heart.draw(t, { beat: thump(t), tight: smooth(4.2, 5.2, u), pale: smooth(5.6, 7.6, u) }), c, t, { ...opt, sway: 1 });
   if (opt.x1 !== undefined) return;
   motes(t, P.wall[3], smooth(0, 0.6, u)); stamp(t, COKE, '20 MINUTES', 'fast'); place(t, HEART + 0.1, 'THE HEART');
   const z = 2.25;
@@ -153,13 +183,16 @@ function eyeShot(t, opt) {
   event(u, 0.75, BACK - EYE - W, 'PUPILS WIDEN', ...toScreen(c, ...eye.pupil(lerp(21, 55, open), -1.2)), 150, 118, P.amber, 'LIGHT POURS IN');
 }
 
-const scenes = { club: () => (club ??= makeClub()), nose: () => (nose ??= makeNose()), syn: () => (syn ??= makeSynapse()), heart: () => (heart ??= makeHeart()) };
-const SHOTS = [[0, clubShot], [NOSE, noseShot], [BODY, bodyShot], [BRAIN, brainShot], [SYN, synShot], [LIT, brainShot], [SYS, bodyShot], [HEART, heartShot], [EYE, eyeShot], [BACK, clubShot]];
+const scenes = { club: () => (club ??= makeClub()), nose: () => (nose ??= makeNose()), syn: () => (syn ??= makeSynapse()), heart: () => (heart ??= makeHeart()), body: () => (body ??= makeBody()) };
+const SHOTS = [[0, clubShot], [NOSE, noseShot], [BODY, bodyShot], [BRAIN, brainShot], [SYN, synShot], [LIT, brainShot], [SYS, bodyShot], [HEART, heartShot], [EYE, eyeShot], [BACK, clubShot], [FADE, synShot], [CRASH, clubShot]];
+// how hard the picture swells and leans in on the beat: more in the brain, more again at the synapse, most in the heart
+const PUNCH = [[0, 0.02, 0.008], [NOSE, 0.03, 0.01], [BODY, 0.04, 0.02], [BRAIN, 0.085, 0.026], [SYN, 0.05, 0.016], [DROP - 0.1, 0.125, 0.042], [LIT, 0.11, 0.034], [SYS, 0.05, 0.026], [HEART, 0.15, 0.06], [EYE, 0.05, 0.026], [BACK, 0.03, 0.034], [FADE, 0.07, 0.02], [CRASH, 0, 0]];
 function frame(t) {
-  rig.pump = pulse(t) * (t < NOSE ? 0.008 : t < POWDER ? 0 : t < DROP - 0.9 ? 0.012 : t < CRASH ? 0.026 : 0);
+  const [, bulge, pump] = PUNCH.findLast(([at]) => t >= at), hit = t >= HEART && t < EYE ? thump(t) : pulse(t); rig.bulge = bulge * hit; rig.pump = pump * hit;
   let i = SHOTS.length - 1; while (t < SHOTS[i][0]) i--;
   SHOTS[i][1](t, {});
-  if (i === SHOTS.length - 1) { if (t < CRASH) stamp(t, COKE, '20 MINUTES', 'fast'); else if (t < DUR - 0.75) stamp(t, CRASH, '90 MINUTES', 'fast'); return; }
+  if (i === SHOTS.length - 1) { if (t < DUR - 0.75) stamp(t, FADE, '90 MINUTES', 'fast'); return; }
+  if (t >= BACK && t < FADE) stamp(t, COKE, '20 MINUTES', 'fast');
   const [at, next] = SHOTS[i + 1]; if (t > at - W) wipe(smooth(at - W, at, t), (o) => next(t, o)); // finishes exactly on the bar
 }
 if (process.argv[1].endsWith('cocaine.mjs')) await run(frame, DUR, process.argv.slice(2));

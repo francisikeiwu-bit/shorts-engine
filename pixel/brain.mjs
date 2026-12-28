@@ -9,7 +9,7 @@ const m = (p) => p.map(([x, y]) => at(x, y));
 const CER = [[-62, -58], [-74, -72], [-79, -94], [-69, -118], [-42, -139], [0, -150], [48, -146], [86, -125], [108, -92], [113, -58], [102, -34], [80, -25], [58, -30], [44, -44], [18, -40], [-8, -44], [-28, -50], [-46, -50]];
 const HULL = [[-62, -54], [-76, -72], [-81, -94], [-71, -120], [-43, -142], [0, -153], [49, -149], [88, -128], [111, -94], [117, -56], [112, -20], [100, 16], [74, 30], [46, 30], [22, 14], [8, -16], [-18, -30], [-44, -44]];
 const CC = [[-22, -57], [-36, -62], [-41, -74], [-33, -88], [-8, -98], [24, -98], [50, -86], [62, -70], [55, -60]];
-export const VTA = at(31, -40), NAC = at(-19, -54), PFC = at(-60, -94);
+export const LC = at(37, -6), VTA = at(31, -40), NAC = at(-19, -54), PFC = at(-60, -94);
 
 /** Winding folds: noise sharpened again and again until it settles into ridges and grooves. */
 function folds(w, h, s1, s2, seed) {
@@ -81,23 +81,36 @@ export function makeBrain() {
   const arteries = [[[52, 250], [36, 126], [20, 76], [8, 32], [2, -6], [-6, -26], [-14, -40], [-34, -52], [-52, -72], [-46, -98], [-14, -114], [26, -114], [60, -98]], [[-52, -72], [-68, -90], [-62, -112]], [[-14, -114], [-22, -132], [-14, -144]], [[26, -114], [40, -132], [60, -136]], [[60, -98], [84, -100], [100, -78]], [[-6, -26], [18, -26], [44, -34], [74, -44], [100, -52]], [[-40, -56], [-58, -62], [-70, -76]]].map((p, i) => curve(path(m(p)), 400, 5, W, H));
   // reward pathway: bundles of dopamine fibres from the VTA to the nucleus accumbens and on to the prefrontal cortex
   const fib = []; for (let i = 0; i < 11; i++) { const o = (i - 5) * 1.5, j = () => (R() - 0.5) * 3; fib.push(curve(path(m([[31, -40 + o * 0.4], [14 + j(), -44 + o * 0.7 + j()], [-4 + j(), -50 + o], [-19 + j(), -54 + o * 0.9]])), 200, 2, W, H)); fib.push(curve(path(m([[-19, -54 + o * 0.5], [-38 + j(), -58 + o], [-52 + j(), -74 + o * 1.4], [-60 + o * 1.4, -94 + j() * 2 - Math.abs(o)]])), 200, 2, W, H)); }
+  // alert system: noradrenaline fibres fanning from the locus coeruleus up through the whole cortex
+  const wake = [[-56, -110], [-34, -128], [-4, -138], [28, -138], [60, -128], [88, -104], [100, -72], [-62, -84]].map(([x, y]) => curve(path(m([[37, -6], [36, -32], [lerp(34, x, 0.45), lerp(-70, y, 0.35)], [x, y]])), 260, 2, W, H));
+  const COLD = ['#12305a', '#2f7fc4', '#6fd0ff', '#e2f8ff'].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
   const NEU = sprite(15, 15, ball(4.4), P.dopamine, { base: 0.6, gain: 0.7 });
 
   const signal = path([[78, 280], [52, 74], [40, 26], [31, 0], [28, -14], [31, -36]]);
 
   /** o: path 0..1 how far the pathway has lit, flood 0..1, ice 0..1 cocaine arriving in the arteries, beat 0..1, dim darkens everything else */
-  function draw(t, { path: pw = 0, flood = 0, ice = 0, beat = 0, dim = 0 } = {}) {
+  function draw(t, { path: pw = 0, flood = 0, ice = 0, beat = 0, dim = 0, alert = 0, fast = 0 } = {}) {
     b.copy(still);
     if (dim > 0) for (let i = 0; i < b.d.length; i += 3) { b.d[i] *= 1 - 0.5 * dim; b.d[i + 1] *= 1 - 0.52 * dim; b.d[i + 2] *= 1 - 0.36 * dim; }
-    arteries.forEach((c, q) => { const w0 = q ? 2.2 : 3.2; for (const [x, y, s, d] of c.cells) { const hit = surge(s + q * 40, t, 150), w = w0 * (1 + 0.42 * hit); if (Math.abs(d) < w && head(x, y) > 8) b.set(x, y, Math.abs(d) > w - 1 ? P.wall[0] : tone(P.wall, 0.55 + d * 0.12 + 0.4 * hit, x, y)); }
+    arteries.forEach((c, q) => { const w0 = q ? 2.2 : 3.2; for (const [x, y, s, d] of c.cells) { const hit = surge(s + q * 40, t, 150), w = w0 * (1 + 0.8 * hit); if (Math.abs(d) < w && head(x, y) > 8) b.set(x, y, Math.abs(d) > w - 1 ? P.wall[0] : tone(P.wall, 0.55 + d * 0.12 + 0.4 * hit, x, y)); }
       if (ice > 0) for (let i = 0; i < (q ? 14 : 60); i++) { const k = ((noise(i * 3.3, q) * 3 + t * (q ? 0.7 : 0.42)) % 1); if (q ? ice < 0.45 : k > ice * 1.6) continue; const p = c.at(k * c.len); b.glow(p.x, p.y, 5, [90, 150, 190], 0.45, 2); b.rect(Math.round(p.x + p.nx * (i % 3 - 1)) - 1, Math.round(p.y + p.ny * (i % 3 - 1)) - 1, 2, 2, P.cocaine[3]); } });
     const base = 0.25 + pw * 0.2;
     // thoughts: sparks jump between folds, signals run along the brainstem
     for (let i = 0; i < 34; i++) { const n = Math.floor(t * 2.2 + i * 0.37), k = (t * 2.2 + i * 0.37) % 1, x = 80 + noise(n * 3.1 + i * 17, 2) * 300, y = 105 + noise(n * 5.7 + i * 9, 6) * 190; if (cer(x, y) < 8) continue; const g = Math.sin(k * Math.PI) * (1 - dim * 0.5); b.glow(x, y, 9, [120, 170, 255], 0.55 * g, 3); b.rect(Math.round(x) - 1, Math.round(y) - 1, 2, 2, [230, 240, 255], g); }
     for (let i = 0; i < 16; i++) { const k = (t * 0.55 + i / 16) % 1, [x, y] = at(...signal(k)); b.glow(x, y, 6, [120, 170, 255], 0.5, 2); b.rect(Math.round(x), Math.round(y) - 1, 2, 3, [225, 238, 255]); }
     fib.forEach((c, i) => { const seg = i & 1, lit = clamp(pw * 2 - seg); for (let q = 0; q < c.pts.length; q++) { const [x, y, s] = c.pts[q], k = s / c.len; if (pw <= 0 || k > lit) continue; const pulse = Math.pow(0.5 + 0.5 * Math.sin(s * 0.16 - t * (9 + flood * 9) + i * 0.7), 5); b.mix(x, y, P.dopamine[pulse > 0.55 ? 4 : pulse > 0.15 ? 3 : 2], 0.95); if (flood > 0.2 && pulse > 0.7 && q % 6 === 0) b.glow(x, y, 6, [255, 150, 30], 0.28 * flood, 2); } });
-    const node = ([x, y], k, r, seed) => { if (k <= 0) return; b.glow(x, y, r * (1.5 + flood * 1.6 + beat * 0.3), [255, 140, 30], (0.4 + flood * 0.45 + beat * 0.15) * k, 5); for (let i = 0; i < 13; i++) { const a = i * 2.4 + seed, q = Math.sqrt(i / 13) * r * 0.62; b.blit(NEU, x + Math.cos(a) * q, y + Math.sin(a) * q * 0.8, { a: k, to: P.dopamine[4], lit: clamp(0.5 * Math.sin(t * 7 + i * 2) + flood * 0.3) }); } };
+    const node = ([x, y], k, r, seed) => { if (k <= 0) return; b.glow(x, y, r * (1.5 + flood * 1.6 + beat * 1.1), [255, 140, 30], (0.4 + flood * 0.45 + beat * 0.35) * k, 5); for (let i = 0; i < 13; i++) { const a = i * 2.4 + seed, q = Math.sqrt(i / 13) * r * 0.62; b.blit(NEU, x + Math.cos(a) * q, y + Math.sin(a) * q * 0.8, { a: k, to: P.dopamine[4], lit: clamp(0.5 * Math.sin(t * 7 + i * 2) + flood * 0.3) }); } };
     node(VTA, smooth(0, 0.12, pw), 13, 1); node(NAC, smooth(0.42, 0.55, pw), 16, 2); node(PFC, smooth(0.86, 1, pw), 24, 3);
+    if (alert > 0) { // cold light climbs out of the brainstem on every beat
+      wake.forEach((c, i) => { for (let q = 0; q < c.pts.length; q++) { const [x, y, s] = c.pts[q]; if (s / c.len > alert) continue; const hit = surge(s, t, 120); b.mix(x, y, COLD[hit > 0.6 ? 3 : hit > 0.2 ? 2 : 1], 0.95); if (hit > 0.35) b.mix(x + 1, y, COLD[2], 0.8); if (hit > 0.7 && q % 9 === 0) b.glow(x, y, 9, [60, 150, 255], 0.4, 2); } if (alert > 0.95) b.glow(...c.pts[c.pts.length - 1].slice(0, 2), 15 + beat * 9, [60, 150, 255], 0.35 + 0.35 * beat, 3); });
+      b.glow(...LC, 16 + beat * 12, [60, 150, 255], 0.6 + 0.4 * beat, 4); b.rect(Math.round(LC[0]) - 3, Math.round(LC[1]) - 5, 6, 10, COLD[2]); b.rect(Math.round(LC[0]) - 1, Math.round(LC[1]) - 3, 3, 6, COLD[3]);
+    }
+    if (fast > 0) for (let i = 0; i < 46; i++) { // the front of the brain fires faster and faster
+      const n = Math.floor(t * 9 + i * 0.37), k = (t * 9 + i * 0.37) % 1, x = PFC[0] + (noise(n * 3.1 + i * 17, 2) - 0.5) * 78, y = PFC[1] - 14 + (noise(n * 5.7 + i * 9, 6) - 0.5) * 96; if (cer(x, y) < 4) continue;
+      const g = fast * (1 - k); b.glow(x, y, 10, [255, 210, 90], 0.75 * g, 3); b.rect(Math.round(x) - 1, Math.round(y) - 1, 3, 3, [255, 250, 220], g); const X = x + (noise(n, i) - 0.5) * 34, Y = y + (noise(i, n) - 0.5) * 34; if (cer(X, Y) > 3) b.line(x, y, X, Y, [255, 226, 140], 0.7 * g);
+    }
+    if (beat > 0.04) { const r = (1 - beat) * 210, [ox, oy] = flood > 0 ? NAC : pw > 0 ? VTA : at(10, -80), ring = flood > 0 ? [255, 150, 50] : [120, 200, 255]; // a wave of light rolls out through the folds on each beat
+      for (let y = 90; y < 320; y++) for (let x = 60; x < 400; x++) { const q = Math.abs(Math.hypot(x - ox, y - oy) - r); if (q < 16 && cer(x, y) > 2) b.add(x, y, ring, Math.round((1 - q / 16) * beat * 4) / 4 * (flood > 0 ? 0.42 : 0.3)); } }
     if (flood > 0) for (let i = 0; i < 700 * flood; i++) { const a = noise(i * 5.3, 1) * 13, r = noise(i * 2.9, 4) * 230 * flood, x = NAC[0] + Math.cos(a) * r * 1.25 + 4 * Math.sin(t * 3 + i), y = NAC[1] - 18 + Math.sin(a) * r * 0.8; if (cer(x, y) > 3) { b.set(x, y, P.dopamine[3 + (i & 1)]); if (i % 4 === 0) b.glow(x, y, 7, [255, 140, 20], 0.5, 2); } }
     return b;
   }

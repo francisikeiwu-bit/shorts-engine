@@ -146,15 +146,6 @@ def roll(t0, beats, g=1.0):
         at += step
 
 
-def donk(t0, m, d, g, cut=900.0):
-    """Bouncy house bass: a knock of FM, then a warm square-ish body."""
-    t = tt(d)
-    f = hz(m)
-    x = np.sin(2 * np.pi * f * t + (2.6 * np.exp(-t * 26) + 0.9) * np.sin(2 * np.pi * f * 2 * t)) + 0.8 * np.sin(2 * np.pi * f * t)
-    x = np.tanh(1.7 * flt(x, "low", cut)) * np.minimum(1, np.exp(-(t - d * 0.55) * 12))
-    put("bass", t0, fade(x, 0.003, 0.02), g)
-
-
 def growl(t0, m, d, rate, g):
     """Wobble bass: a detuned saw whose brightness swings rate times a beat."""
     t = tt(d)
@@ -173,20 +164,6 @@ def stab(t0, d, notes, g, cut):
             put("synth", t0, fade(flt(x, "low", cut) * np.minimum(1, np.exp(-(t - d * 0.7) * 14)), 0.004, 0.02), g, -0.8 + 0.4 * j)
 
 
-def lead(t0, m, d, g):
-    """The hook: bright, slightly detuned, with an octave under it."""
-    t = tt(d)
-    v = 0.0025 * np.sin(2 * np.pi * 5.5 * t) * np.clip(t / 0.2, 0, 1)
-    p = np.cumsum(hz(m) * (1 + v)) / SR
-    x = saw(1, p) + saw(1, p * 1.006) + 0.7 * saw(1, p * 0.5) + 0.8 * np.sin(2 * np.pi * p)
-    put("synth", t0, fade(flt(x, "low", 5200) * np.minimum(1, np.exp(-(t - d * 0.75) * 16)), 0.004, 0.02), g, 0.08)
-
-
-def openhat(t0, g):
-    t = tt(0.17)
-    put("fx", t0, fade(flt(rnd.standard_normal(len(t)), "high", 7000) * np.exp(-t * 17)), g, -0.2)
-
-
 def lubdub(t0, g):
     """Heartbeat: two chesty thuds."""
     for o, f, k in ((0.0, 52, 1.0), (0.19, 66, 0.62)):
@@ -194,31 +171,80 @@ def lubdub(t0, g):
         put("kick", t0 + o, fade(np.tanh(2.2 * np.sin(2 * np.pi * np.cumsum(f + 60 * np.exp(-t * 45)) / SR) * np.exp(-t * 13))), g * k)
 
 
-CHORDS = {38: (62, 65, 69), 34: (62, 65, 70), 41: (60, 65, 69), 36: (60, 64, 67)}
-HOOK = [(0, 74, 2), (3, 74, 2), (6, 77, 2), (8, 76, 1), (10, 74, 2), (12, 72, 2), (14, 69, 2)]
-HOOK_END = [(0, 74, 2), (3, 77, 2), (6, 81, 3), (10, 79, 2), (12, 77, 2), (14, 76, 2)]
+def reese(t0, m, d, g, cut=700.0):
+    """Dark rolling bass: detuned saws over a clean sub, driven so small speakers still hear the growl."""
+    t = tt(d)
+    f = hz(m)
+    x = saw(f, t) + saw(f, t + 0.21, 0.011) + saw(f, t + 0.47, -0.009)
+    x = np.tanh(1.8 * flt(x, "low", cut)) * 0.75 + 0.9 * np.sin(2 * np.pi * f * t)
+    put("bass", t0, fade(x * np.minimum(1, np.exp(-(t - d * 0.6) * 14)), 0.004, 0.015), g)
+
+
+def sub(t0, m, d, g):
+    """Long low note that slides down into pitch, with a little grit."""
+    t = tt(d)
+    x = np.tanh(2.2 * np.sin(2 * np.pi * np.cumsum(hz(m) * (1 + 0.7 * np.exp(-t * 26))) / SR)) * np.exp(-t * 1.5)
+    put("bass", t0, fade(x, 0.003, 0.05), g)
+
+
+def snare(t0, g):
+    """Heavy backbeat: a low body under the clap."""
+    t = tt(0.24)
+    put("fx", t0, fade(np.sin(2 * np.pi * np.cumsum(150 + 90 * np.exp(-t * 40)) / SR) * np.exp(-t * 20)), 0.5 * g)
+    clap(t0, g)
+
+
+# D minor with the flat second and the raised seventh: every chord is minor or diminished, over a D that never leaves
+CHORDS = {38: (50, 53, 57), 39: (51, 54, 58), 31: (50, 55, 58), 37: (49, 52, 55)}
+RIFF = {
+    38: [(0, 62, 2), (3, 62, 2), (6, 65, 2), (8, 63, 1), (10, 62, 2), (12, 61, 2), (14, 57, 2)],
+    39: [(0, 63, 2), (3, 63, 2), (6, 66, 2), (8, 65, 1), (10, 63, 2), (12, 62, 2), (14, 58, 2)],
+    31: [(0, 62, 2), (3, 62, 2), (6, 67, 2), (8, 65, 1), (10, 63, 2), (12, 62, 2), (14, 58, 2)],
+    37: [(0, 61, 2), (3, 61, 2), (6, 67, 2), (8, 65, 1), (10, 64, 2), (12, 61, 2), (14, 58, 2)],
+}
+RIFF_END = [(0, 62, 2), (3, 65, 2), (6, 68, 3), (10, 67, 2), (12, 63, 2), (14, 61, 2)]
+
+
+def dark_lead(t0, m, d, g, cut=2300.0):
+    """The riff: a hollow, driven square with a slow opening filter and an octave below."""
+    t = tt(d)
+    p = np.cumsum(hz(m) * (1 + 0.05 * np.exp(-t * 45))) / SR
+    x = np.sign(np.sin(2 * np.pi * p)) + 0.8 * saw(1, p * 1.007) + 0.9 * saw(1, p * 0.5)
+    x = np.tanh(0.9 * flt(x, "low", cut)) * np.minimum(1, np.exp(-(t - d * 0.8) * 14))
+    put("synth", t0, fade(x, 0.004, 0.02), g, 0.06)
+
+
+def arp(t0, root, g, bright=2600.0, up=0, steps=range(16)):
+    """Cold sixteenth-note pulse running over the bar."""
+    a, b, c = CHORDS[root]
+    for s in steps:
+        pluck(t0 + s * B / 4, (a, c, b + 12, a + 12)[s % 4] + 12 + up, g * (1 if s % 4 == 0 else 0.7), 0.55 * (-1) ** s, bright, 0.2)
+
+
+def drone(t0, d, g, cut=420.0):
+    """The low D that hangs under everything, rubbing against its flat second."""
+    pad(t0, d, (26, 38, 39, 45), g, cut)
 
 
 def drop_bar(t0, root, last=False, wub=False, up=0, silent=()):
-    """One bar of the full drop. The hook repeats and turns round on the last bar of a phrase."""
+    """One bar of the full drop. The riff repeats and turns round on the last bar of a phrase."""
     for s in range(16):
         t = t0 + s * B / 4
         if s in silent:
             continue
         if s % 4 == 0:
-            kick(t, 1.25)
-        if s % 4 == 2:
-            openhat(t, 0.34)
-        hat(t, 0.2 if s % 2 else 0.12)
+            kick(t, 1.35)
+        hat(t, (0.07, 0.11, 0.2, 0.13)[s % 4])
         if s in (4, 12):
-            clap(t, 0.8)
+            snare(t, 0.75)
         if s % 4 and not (wub and s >= 8):
-            donk(t, root + (12 if s in (3, 11) else 0), B / 4 * 0.95, 0.78 if s % 4 == 2 else 0.58, 1300)
-        if s in (0, 3, 6, 10, 13):
-            stab(t, B / 4 * 1.7, [m + up for m in CHORDS[root]], 0.05, 5200)
+            reese(t, root + up, B / 4 * 0.95, 0.8 if s % 4 == 2 else 0.66, 620 if s < 8 else 900)
+        if s in (3, 6, 11):
+            stab(t, B / 4 * 1.5, [m + up for m in CHORDS[root]], 0.05, 1500)
+    sub(t0, root - 12 + up if root > 36 else root + up, B * 1.7, 0.8)
     if wub:
-        growl(t0 + 2 * B + 0.02, root, 2 * B * 0.96, 2, 0.5)
-    for s, m, n in (HOOK_END if last else HOOK):
+        growl(t0 + 2 * B + 0.02, root + up, 2 * B * 0.96, 2, 0.6)
+    arp(t0, root, 0.07, 2300, up, [s for s in range(16) if s not in silent])
+    for s, m, n in (RIFF_END if last else RIFF[root]):
         if s not in silent:
-            lead(t0 + s * B / 4, m + up, n * B / 4 * 0.95, 0.13)
-            pluck(t0 + s * B / 4, m + 12 + up, 0.15, 0.4 * (-1) ** s, 7000, 0.3)
+            dark_lead(t0 + s * B / 4, m + up, n * B / 4 * 0.95, 0.16)
