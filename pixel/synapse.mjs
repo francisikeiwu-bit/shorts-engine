@@ -179,7 +179,7 @@ export function makeSynapse() {
       b.d[i] += (255 - b.d[i]) * k; b.d[i + 1] += (140 - b.d[i + 1]) * k * 0.8; b.d[i + 2] += (40 - b.d[i + 2]) * k * 0.35;
     }
     const busy = clamp(fuse.rate / 260);
-    for (const v of ves) b.blit(VES[v.k], v.x + 1.8 * Math.sin(t * 1.7 + v.ph), v.y + 1.8 * Math.cos(t * 1.4 + v.ph));
+    for (const v of ves) b.blit(VES[v.k], v.x + 3.4 * Math.sin(t * 2.6 + v.ph), v.y + 3 * Math.cos(t * 2.2 + v.ph));
     // vesicles riding down the tracks
     for (let i = 0; i < 4; i++) { const y = ((t * 46 + i * 61) % 215) - 14, o = [-27, -9, 11, 28][i], x = CX + o * (1 + smooth(90, 230, y) * 1.4) + 8; b.blit(VES[i], x, y); }
     // vesicles docking, opening and flattening into the membrane

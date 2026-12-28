@@ -9,9 +9,11 @@ export const out = new Buf(OW, OH);
 /** Camera keys: [time, x, y, zoom], eased between keys and kept inside a w x h scene. */
 export function cam(keys, t, w = 440, h = 740) {
   let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
-  const [a, b] = [keys[i], keys[i + 1]], k = smooth(a[0], b[0], t), z = Math.exp(lerp(Math.log(a[3]), Math.log(b[3]), k)), hw = 180 / z, hh = 320 / z;
+  const [a, b] = [keys[i], keys[i + 1]], k = smooth(a[0], b[0], t), z = Math.exp(lerp(Math.log(a[3]), Math.log(b[3]), k)) * (1 + rig.pump), hw = 180 / z, hh = 320 / z;
   return { x: clamp(lerp(a[1], b[1], k), Math.min(w / 2, hw + 3), Math.max(w / 2, w - hw - 3)), y: clamp(lerp(a[2], b[2], k), Math.min(h / 2, hh + 4), Math.max(h / 2, h - hh - 4)), z };
 }
+/** Beat punch: the frame sets this and every camera leans in with it. */
+export const rig = { pump: 0 };
 export const toScreen = (c, x, y) => [(x - c.x) * c.z + 180, (y - c.y) * c.z + 320];
 
 /** Enlarge a scene with sharp pixels; tissue breathes by whole pixels. Only columns x0..x1 are written. */
@@ -40,15 +42,31 @@ export function stamp(t, from, str, icon) {
   if (icon === 'slow') tri(4); else if (icon === 'fast') { tri(0); tri(7); } else for (const o of [2, 9]) hud.rect(x + o, y, 4, 14, P.amber);
   text(hud, str.slice(0, n), x + 21, y, P.cream, 2);
 }
-/** What is happening: large typed label with a line to a moving target. */
-export function event(t, a, b, str, tx, ty, lx, ly, tab) {
+/** Where we are: heading under the time stamp. */
+export function place(t, from, str) {
+  const n = Math.min(str.length, Math.floor((t - from) * 40)), x = 20, y = 71; if (n <= 0) return;
+  hud.rect(x - 7, y - 4, 32 + n * 12, 22, P.ice, 0.94);
+  for (const [i, j, w, h] of [[2, 0, 6, 2], [0, 2, 2, 6], [8, 2, 2, 6], [2, 8, 6, 2], [9, 9, 3, 3], [11, 11, 3, 3]]) hud.rect(x - 2 + i, y + j, w, h, P.dark); // magnifier
+  text(hud, str.slice(0, n), x + 18, y, P.dark, 2);
+}
+/** Soft out-of-focus shapes drifting past the lens, for depth. */
+export function motes(t, col, a = 1, n = 13) {
+  for (let i = 0; i < n; i++) {
+    const r = 5 + ((i * 7) % 13), v = 14 + ((i * 11) % 23), x = ((((i * 67 + t * v * (i & 1 ? 1.6 : 1.1)) % 420) + 420) % 420) - 30, y = ((((i * 131 - t * v * 1.3 + 14 * Math.sin(t * 1.3 + i)) % 700) + 700) % 700) - 30;
+    for (let j = -r; j <= r; j += 1) { const w = Math.round(Math.sqrt(r * r - j * j)); hud.rect(x - w, y + j, 2 * w, 1, col, a * (0.07 + 0.05 * (i % 3))); }
+  }
+}
+/** What is happening: large typed label with a line to a moving target; sub says what that does. */
+export function event(t, a, b, str, tx, ty, lx, ly, tab, sub = '') {
   if (t < a || t > b - 0.05) return;
-  const g = smooth(a, a + 0.16, t), n = Math.floor((t - a - 0.1) * 34), w = textW(str, 2) + 20, px = clamp(tx, lx + 6, lx + w - 6), py = ty > ly ? ly + 20 : ly - 6;
+  const g = smooth(a, a + 0.16, t), n = Math.floor((t - a - 0.1) * 34), w = textW(str, 2) + 20, px = clamp(tx, lx + 6, lx + w - 6), py = ty > ly ? ly + (sub ? 37 : 20) : ly - 6;
   hline(tx, ty, lerp(tx, px, g), lerp(ty, py, g), P.cream);
   hud.rect(tx - 3, ty - 3, 7, 7, P.dark); hud.rect(tx - 2, ty - 2, 5, 5, tab); hud.rect(tx - 1, ty - 1, 2, 2, P.cream);
   if (n < 0) return;
   hud.rect(lx, ly - 6, w, 26, P.dark, 0.88); hud.rect(lx, ly - 6, 4, 26, tab);
   text(hud, str.slice(0, n), lx + 12, ly, P.cream, 2); if (n < str.length) hud.rect(lx + 12 + n * 12, ly, 8, 14, P.cream);
+  const m = Math.floor((t - a - 0.3) * 48); if (!sub || m < 0) return;
+  hud.rect(lx, ly + 20, sub.length * 8 + 20, 17, tab, 0.95); text(small, sub.slice(0, m), Math.round((lx + 12) * S), Math.round((ly + 24) * S), P.dark, 4);
 }
 /** What it is: smaller anatomy tag. side 'l' or 'r' pins it to that margin at height ly. */
 export function tag(t, a, b, str, [tx, ty], side, ly) {

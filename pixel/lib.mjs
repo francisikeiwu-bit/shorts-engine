@@ -7,6 +7,9 @@ export const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const smooth = (a, b, t) => { const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k); };
 export const TAU = Math.PI * 2;
+export const BEAT = 60 / 128; // every video is cut to 128 BPM
+/** 0..1 bulge that runs along a vessel once per beat; s is distance along it, len the spacing between bulges. */
+export const surge = (s, t, len) => { const f = (((s / len - t / BEAT) % 1) + 1) % 1, d = Math.min(f, 1 - f); return Math.exp(-((d / 0.15) ** 2)); };
 
 export function rng(seed) {
   let a = seed >>> 0;

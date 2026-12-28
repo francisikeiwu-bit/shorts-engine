@@ -31,10 +31,11 @@ export function makeEye() {
   const lash = []; for (let i = 0; i < 74; i++) { const k = i / 73, x = lerp(56, 390, k), s = (k - 0.45) * 1.5; lash.push([x, top(x), s, 30 + 14 * Math.sin(k * Math.PI) + R() * 10 + k * 12, -1]); if (i % 2) lash.push([x, bot(x) + 2, s * 0.9, 11 + R() * 7, 1]); }
 
   /** pupil 0..1 opens, red 0..1 bloodshot, beat 0..1 */
-  function draw(t, { pupil = 0, red = 0, beat = 0 } = {}) {
-    b.copy(still); const dx = 1.6 * Math.sin(t * 5.1) + (Math.sin(t * 2.3) > 0.7 ? 3 : 0), ix = Math.round(EX - 2 + dx), iy = EY - 14, pr = lerp(21, 55, pupil) + beat * 1.6;
+  function draw(t, { pupil = 0, red = 0, beat = 0, shut = 0 } = {}) {
+    b.copy(still); const dx = 1.6 * Math.sin(t * 5.1) + (Math.sin(t * 2.3) > 0.7 ? 3 : 0), ix = Math.round(EX - 2 + dx), iy = EY - 14, pr = lerp(21, 55, pupil) + beat * 4.5;
     for (let y = EY - 100; y < EY + 76; y++) for (let x = 40; x < 400; x++) {
       if (!inEye(x, y)) continue;
+      if (y < lerp(top(x), bot(x), shut)) { b.set(x, y, tone(SK, 0.5 + 0.2 * Math.sin((y - top(x)) * 0.05), x, y)); continue; }
       const d = Math.hypot(x - ix, y - iy), a = Math.atan2(y - iy, x - ix), T = y - top(x), sh = smooth(0, 26, T);
       let c;
       if (d < pr) c = d > pr - 1.5 ? [30, 8, 20] : [8, 4, 14];
@@ -46,13 +47,13 @@ export function makeEye() {
     }
     for (const [x, y, j] of vein) if (inEye(x, y) && Math.hypot(x - ix, y - iy) > IR + 6) b.mix(x, y, [214, 40, 62], (0.28 + red * 0.6) * (1 - j / 90));
     for (let x = 44; x < 398; x++) { // wet lid edges and tear duct
-      if (Math.abs(u(x)) > 1.02) continue; const T = Math.round(top(x)), B = Math.round(bot(x)); for (let j = -5; j < 2; j++) b.set(x, T + j, [24, 8, 26]); b.set(x, B - 2, SC[4]); b.set(x, B - 1, SC[2]); for (let j = 0; j < 6; j++) b.set(x, B + j, tone(SK, 0.92 - j * 0.07, x, B + j)); b.set(x, B + 6, SK[2]);
+      if (Math.abs(u(x)) > 1.02) continue; const T = Math.round(lerp(top(x), bot(x), shut)), B = Math.round(bot(x)); for (let j = -5; j < 2; j++) b.set(x, T + j, [24, 8, 26]); b.set(x, B - 2, SC[4]); b.set(x, B - 1, SC[2]); for (let j = 0; j < 6; j++) b.set(x, B + j, tone(SK, 0.92 - j * 0.07, x, B + j)); b.set(x, B + 6, SK[2]);
     }
     for (let y = EY - 26; y < EY + 16; y++) for (let x = 48; x < 84; x++) if (inEye(x, y) && Math.hypot((x - 46) / 30, (y - EY - 1) / 17) < 1) b.set(x, y, tone(P.pink, 0.75 - (x - 48) * 0.008 + noise(x * 0.4, y * 0.4) * 0.2, x, y));
     // reflections: the neon heart and a cyan strip
-    for (let i = 0; i < 200; i++) { const a = (i / 200) * TAU, x = ix - 27 + 0.95 * 16 * Math.sin(a) ** 3, y = iy - 26 - 0.95 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)); b.rect(Math.round(x), Math.round(y), 2, 2, [255, 120 + beat * 90, 200]); }
-    for (let j = 0; j < 30; j++) b.rect(ix + 38 + Math.round(j * 0.25), iy - 32 + j, 5, 1, [170, 236, 255], 0.85); b.rect(ix - 44, iy + 22, 7, 5, [255, 255, 255], 0.9);
-    for (const [x, y, s, l, dir] of lash) for (let j = 0; j < l; j++) { const k = j / l, X = x + s * j * 0.75, Y = y + dir * (j * 0.9 - k * k * l * (dir < 0 ? 0.35 : 0.1)), w = k < 0.5 ? 3 : k < 0.8 ? 2 : 1; b.rect(Math.round(X), Math.round(Y), w, 1, dir < 0 ? [16, 5, 20] : [46, 16, 38]); }
+    if (shut < 0.3) for (let i = 0; i < 200; i++) { const a = (i / 200) * TAU, x = ix - 27 + 0.95 * 16 * Math.sin(a) ** 3, y = iy - 26 - 0.95 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)); b.rect(Math.round(x), Math.round(y), 2, 2, [255, 120 + beat * 90, 200]); }
+    if (shut < 0.3) for (let j = 0; j < 30; j++) b.rect(ix + 38 + Math.round(j * 0.25), iy - 32 + j, 5, 1, [170, 236, 255], 0.85); if (shut < 0.3) b.rect(ix - 44, iy + 22, 7, 5, [255, 255, 255], 0.9);
+    for (const [x, y0, s, l, dir] of lash) for (let j = 0; j < l; j++) { const k = j / l, X = x + s * j * 0.75, Y = (dir < 0 ? lerp(y0, bot(x), shut) : y0) + 0.8 * Math.sin(t * 9 + x) + dir * (j * 0.9 * (dir < 0 ? 1 - 1.6 * shut : 1) - k * k * l * (dir < 0 ? 0.35 : 0.1)), w = k < 0.5 ? 3 : k < 0.8 ? 2 : 1; b.rect(Math.round(X), Math.round(Y), w, 1, dir < 0 ? [16, 5, 20] : [46, 16, 38]); }
     return b;
   }
   return { draw, pupil: (p, a) => [EX - 2 + Math.cos(a) * p, EY - 14 + Math.sin(a) * p] };

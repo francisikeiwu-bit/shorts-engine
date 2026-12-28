@@ -1,5 +1,5 @@
 // Inside a coronary artery: blood cells streaming past, plaque swelling out of the wall, then a clot that shuts it.
-import { Buf, sprite, amoeba, rng, noise, tone, clamp, lerp, smooth, TAU } from './lib.mjs';
+import { Buf, sprite, amoeba, rng, noise, tone, clamp, lerp, smooth, surge, TAU } from './lib.mjs';
 import { P } from './palette.mjs';
 import { RBC, WBC, PLT } from './nose.mjs';
 
@@ -34,9 +34,9 @@ export function makeArtery() {
   /** plaque 0..1 narrows the channel, tear 0..1 opens its cap, clot 0..1 fills what is left, flow = seconds of travel */
   function draw(t, { plaque = 0, tear = 0, clot = 0, flow = t, beat = 0 } = {}) {
     b.copy(still);
-    const bot = (x) => dn(x) - bump(x, plaque), top = (x) => up(x) + 26 * plaque * Math.exp(-(((x - XP) / 100) ** 2));
+    const wave = (x) => 7 * surge(x, t, 300) * (1 - clot), bot = (x) => dn(x) + wave(x) - bump(x, plaque), top = (x) => up(x) - wave(x) + 26 * plaque * Math.exp(-(((x - XP) / 100) ** 2));
     for (let x = 0; x < W; x++) {
-      const y0 = Math.round(up(x)), y1 = Math.round(dn(x)), T = top(x), B = bot(x);
+      const y0 = Math.round(up(x) - wave(x)), y1 = Math.round(dn(x) + wave(x)), T = top(x), B = bot(x);
       for (let y = y0; y < y1; y++) {
         if (y > T && y < B) { const q = (y - (T + B) / 2) / ((B - T) / 2 || 1); b.set(x, y, tone(P.lumen, 0.75 - 0.45 * Math.abs(q) + 0.35 * (noise((x - flow * 260) * 0.03, y * 0.09) - 0.5) + beat * 0.12, x, y)); continue; }
         const d = y >= B ? y - B : T - y, tr = tear > 0 && Math.abs(x - XP + 26 + 4 * Math.sin(d)) < 11 * tear && y >= B;

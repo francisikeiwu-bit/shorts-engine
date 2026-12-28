@@ -1,5 +1,5 @@
 // Cross-section of the nasal lining: cilia, epithelium, vessels, nerve and septal cartilage.
-import { Buf, sprite, ball, oval, amoeba, curve, rng, noise, fbm, tone, clamp, lerp, smooth, bayer, TAU } from './lib.mjs';
+import { Buf, sprite, ball, oval, amoeba, curve, rng, noise, fbm, tone, clamp, lerp, smooth, bayer, surge, TAU } from './lib.mjs';
 import { P } from './palette.mjs';
 
 export const W = 440, H = 740;
@@ -214,9 +214,9 @@ export function makeNose() {
     };
     twigs.forEach((c) => pulse(c, 1.7, 2.4)); pulse(nerve, 4.6, 2.4);
 
-    const vessel = (c, r, wt, flow) => {
+    const vessel = (c, r0, wt, flow) => {
       for (const [x, y, s, d] of c.cells) {
-        const a = Math.abs(d); if (a > r) continue;
+        const r = r0 * (1 + 0.15 * surge(s, t, c === big ? 230 : 150)), a = Math.abs(d); if (a > r) continue;
         const q = d / r, up = c === big ? q : q;
         if (a > r - 1) { b.set(x, y, P.wall[0]); continue; }
         if (a > r - wt) {
@@ -229,14 +229,13 @@ export function makeNose() {
         b.set(x, y, tone(P.lumen, 0.4 + 0.5 * noise((s - flow) * 0.05, d * 0.35 + 40) - 0.35 * Math.abs(q), x, y));
       }
     };
-    const pulseR = 1 + 0.035 * Math.pow(Math.max(0, Math.sin(t * TAU * 1.07)), 4);
-    const capR = lerp(7.4, 2.6, squeeze) * pulseR;
+        const capR = lerp(7.4, 2.6, squeeze);
     caps.forEach((c, i) => {
       vessel(c, capR, lerp(2.2, 1.6, squeeze), t * 40);
       const n = Math.round(lerp(24, 8, squeeze));
       if (squeeze < 0.75) for (let j = 0; j < n; j++) { const p = c.at(((j / n) * c.len + (t + 60) * lerp(70, 8, squeeze) + i * 9) % c.len); b.blit(PLTR, p.x, p.y); }
     });
-    const bigR = lerp(33, 14, squeeze) * pulseR, wt = lerp(8, 8.5, squeeze), lum = bigR - wt;
+    const bigR = lerp(33, 14, squeeze), wt = lerp(8, 8.5, squeeze), lum = bigR - wt;
     vessel(big, bigR, wt, t * 60);
     const travel = 78 * t - squeeze * 0;
     for (const c of cells) {

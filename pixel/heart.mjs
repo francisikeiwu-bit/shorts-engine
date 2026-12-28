@@ -1,12 +1,12 @@
 // The beating heart from the front, with its great vessels and coronary arteries, between the lungs.
-import { Buf, sprite, amoeba, curve, path, capsule, smin, rng, noise, fbm, tone, bayer, clamp, lerp, smooth, TAU } from './lib.mjs';
+import { Buf, sprite, amoeba, curve, path, capsule, smin, rng, noise, fbm, tone, bayer, clamp, lerp, smooth, surge, TAU } from './lib.mjs';
 import { P } from './palette.mjs';
 
 export const W = 440, H = 740;
 const C = [225, 420];
 
 export function makeHeart() {
-  const back = new Buf(W, H), front = new Buf(W, H), b = new Buf(W, H), layer = new Buf(W, H), mask = new Uint8Array(W * H), R = rng(21);
+  const back = new Buf(W, H), front = new Buf(W, H), b = new Buf(W, H), layer = new Buf(W, H), mask = new Uint8Array(W * H), along = new Float32Array(W * H), R = rng(21);
   // lungs: packed air sacs, dark so the heart stands out
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) back.set(x, y, tone(P.ink, 0.3 + fbm(x * 0.02, y * 0.02) * 0.4, x, y, 1));
   const lungD = (x, y) => { const m = Math.min(x, 440 - x); return m < 120 + 26 * Math.sin(y * 0.008 + 0.6) - Math.max(0, 190 - y) * 0.35; };
@@ -16,11 +16,11 @@ export function makeHeart() {
   for (let i = 0; i < 26; i++) { let x = i & 1 ? 150 : 290, y = 200 + R() * 330, a = i & 1 ? Math.PI : 0; for (let q = 0; q < 170; q++) { a += (R() - 0.5) * 0.4; x += Math.cos(a); y += Math.sin(a) + 0.15; const w = Math.max(0.6, 3 - q * 0.02); if (lungD(x, y)) back.rect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(w), (i >> 1) & 1 ? P.vein[1] : P.wall[1]); } }
 
   // solid shapes painted back to front with one light from the top left
-  const solid = (f, rp, { r = 30, base = 0.42, gain = 1, tex = null } = {}) => {
+  const solid = (f, rp, { r = 30, base = 0.42, gain = 1, tex = null, flow = null } = {}) => {
     const z = (x, y) => { const e = clamp(f(x, y) / r); return Math.sqrt(1 - (1 - e) ** 2) * r; };
-    for (let y = 0; y < H; y++) for (let x = 40; x < 410; x++) { const d = f(x, y); if (d <= 0) continue; const v = base + ((z(x + 1.5, y) - z(x - 1.5, y)) * 0.13 + (z(x, y + 1.5) - z(x, y - 1.5)) * 0.15) * gain + (z(x, y) / r) * 0.14; front.set(x, y, d < 1.7 ? rp[0] : tone(rp, v + (tex ? tex(x, y, d) : 0), x, y)); mask[y * W + x] = 1; }
+    for (let y = 0; y < H; y++) for (let x = 40; x < 410; x++) { const d = f(x, y); if (d <= 0) continue; const v = base + ((z(x + 1.5, y) - z(x - 1.5, y)) * 0.13 + (z(x, y + 1.5) - z(x, y - 1.5)) * 0.15) * gain + (z(x, y) / r) * 0.14; along[y * W + x] = flow ? flow(x, y) : 0; front.set(x, y, d < 1.7 ? rp[0] : tone(rp, v + (tex ? tex(x, y, d) : 0), x, y)); mask[y * W + x] = 1; }
   };
-  const tube = (pts, r, rp, o = {}) => { const c = curve(path(pts), 400, Math.ceil(r + 6), W, H), D = new Float32Array(W * H).fill(-9); for (const [x, y, s, d] of c.cells) D[y * W + x] = (o.w ? o.w(s / c.len) : r) - Math.abs(d); solid((x, y) => D[Math.round(y) * W + Math.round(x)] ?? -9, rp, { r, base: 0.46, tex: (x, y) => (noise(x * 0.5, y * 0.5) - 0.5) * 0.14, ...o }); };
+  const tube = (pts, r, rp, o = {}) => { const c = curve(path(pts), 400, Math.ceil(r + 6), W, H), D = new Float32Array(W * H).fill(-9), S = new Float32Array(W * H); for (const [x, y, s, d] of c.cells) S[y * W + x] = s + 1, D[y * W + x] = (o.w ? o.w(s / c.len) : r) - Math.abs(d); solid((x, y) => D[Math.round(y) * W + Math.round(x)] ?? -9, rp, { r, base: 0.46, flow: (x, y) => S[y * W + x], tex: (x, y) => (noise(x * 0.5, y * 0.5) - 0.5) * 0.14, ...o }); };
   const nz = (x, y) => (noise(x * 0.12, y * 0.12) - 0.5) * 7;
   tube([[152, 470], [150, 540], [146, 780]], 20, P.vein);
   for (const [a, c] of [[[330, 300], [392, 276]], [[332, 330], [398, 336]], [[116, 300], [54, 282]]]) tube([a, [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 - 5], c], 13, P.wall);
@@ -44,18 +44,20 @@ export function makeHeart() {
 
   /** beat 0..1 squeezes the heart, tight 0..1 narrows the coronary arteries, pale 0..1 is muscle short of blood,
    *  clot 0..1 blocks the main artery, dead 0..1 is how far the muscle below it has died */
-  function draw(t, { beat = 0, tight = 0, pale = 0, dead = 0, clot = 0 } = {}) {
-    b.copy(back);
+  function draw(t, { beat = 0, tight = 0, pale = 0, dead = 0, clot = 0, flow = 1 } = {}) {
+    const air = 1 + 0.02 * Math.sin(t * 3.3); // the lungs breathe behind it
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = (y * W + x) * 3, i = (clamp(Math.round(370 + (y - 370) * air + 2 * Math.sin(x * 0.03 + t * 2)), 0, H - 1) * W + clamp(Math.round(x < 220 ? x * air : W - 1 - (W - 1 - x) * air), 0, W - 1)) * 3; b.d[o] = back.d[i]; b.d[o + 1] = back.d[i + 1]; b.d[o + 2] = back.d[i + 2]; }
     layer.copy(front);
     if (pale > 0) for (let y = 400; y < 610; y++) for (let x = 190; x < 380; x++) { const k = Math.exp(-(((x - 300) / 42) ** 2) - ((y - 510) / 56) ** 2) * pale; if (k > 0.05 && mask[y * W + x]) layer.mix(x, y, [120, 92, 140], Math.round(k * 5) / 5 * 0.75); }
     if (dead > 0) for (let y = 380; y < 620; y++) for (let x = 170; x < 390; x++) { // damage spreads out from below the block
       if (!mask[y * W + x]) continue; const r = Math.hypot((x - 292) / 82, (y - 516) / 96) + (noise(x * 0.07, y * 0.07) - 0.5) * 0.5, k = dead * 1.25 - r; if (k <= 0) continue;
       const e = Math.min(1, k * 5); layer.mix(x, y, k < 0.07 ? [250, 190, 90] : tone([[26, 10, 30], [52, 24, 52], [84, 46, 78], [118, 78, 104]], 0.3 + noise(x * 0.25, y * 0.09) * 0.6, x, y), e * 0.86);
     }
-    for (const [c, w0, below] of cor) { const w = w0 * (1 - 0.5 * tight) + 0.5 * beat; for (const [x, y, s, d] of c.cells) { const dry = clot > 0 && below !== undefined && s / c.len > below ? clot : 0, q = Math.abs(d); if (q > w + 1) continue; const fl = Math.pow(0.5 + 0.5 * Math.sin(s * 0.13 - t * 10), 6) * (1 - tight * 0.6); layer.set(x, y, q > w ? P.wall[0] : dry > bayer(x, y) ? tone([[40, 26, 50], [76, 56, 84], [116, 92, 120]], 0.6 - d * 0.1, x, y) : tone(P.wall, 0.62 - d * 0.1 + fl * 0.35 + (tight > 0.3 && Math.floor(s) % 7 < 1 ? -0.25 : 0), x, y)); } }
+    for (const [c, w0, below] of cor) { for (const [x, y, s, d] of c.cells) { const w = w0 * (1 - 0.5 * tight) * (1 + 0.38 * flow * surge(s, t, 110)), dry = clot > 0 && below !== undefined && s / c.len > below ? clot : 0, q = Math.abs(d); if (q > w + 1) continue; const fl = Math.pow(0.5 + 0.5 * Math.sin(s * 0.13 - t * 10), 6) * (1 - tight * 0.6); layer.set(x, y, q > w ? P.wall[0] : dry > bayer(x, y) ? tone([[40, 26, 50], [76, 56, 84], [116, 92, 120]], 0.6 - d * 0.1, x, y) : tone(P.wall, 0.62 - d * 0.1 + fl * 0.35 + (tight > 0.3 && Math.floor(s) % 7 < 1 ? -0.25 : 0), x, y)); } }
     if (clot > 0) for (let q = -7; q <= 7; q++) for (let p = -7; p <= 7; p++) if (Math.hypot(p, q) < 6.5 * clot) layer.set(259 + p, 424 + q, Math.hypot(p, q) > 6.5 * clot - 1.3 ? [20, 4, 14] : P.rbc[p + q < -3 ? 2 : 1]);
-    const s = 1 + 0.075 * beat, sv = 1 + 0.045 * beat;
-    for (let y = 0; y < H; y++) { const grip = smooth(250, 420, y); for (let x = 20; x < 430; x++) { const X = Math.round(C[0] + (x - C[0]) * lerp(1 - 0.02 * beat, s, grip) + beat * 3 * grip * Math.sin(y * 0.03)), Y = Math.round(C[1] - 60 + (y - C[1] + 60) * lerp(1, sv, grip)); if (X < 0 || Y < 0 || X >= W || Y >= H || !mask[Y * W + X]) continue; const i = (Y * W + X) * 3; b.set(x, y, [layer.d[i] + beat * 16, layer.d[i + 1] + beat * 6, layer.d[i + 2] + beat * 4]); } }
+    for (let i = 0; i < along.length; i++) if (along[i] > 0) { const g = Math.round(surge(along[i], t - 0.09, 190) * 5) / 5 * flow; if (g > 0) { layer.d[i * 3] += 46 * g; layer.d[i * 3 + 1] += 40 * g; layer.d[i * 3 + 2] += 36 * g; } } // each beat sends a wave up the great vessels
+    const s = 1 + 0.115 * beat, sv = 1 + 0.07 * beat, out = Math.exp(-(((beat - 0.35) / 0.3) ** 2)) * flow;
+    for (let y = 0; y < H; y++) { const grip = smooth(250, 420, y); for (let x = 20; x < 430; x++) { const X = Math.round(C[0] + (x - C[0]) * lerp(1 - 0.045 * out, s, grip) + beat * 6 * grip * Math.sin((y - 420) * 0.02)), Y = Math.round(C[1] - 60 + (y - C[1] + 60) * lerp(1, sv, grip)); if (X < 0 || Y < 0 || X >= W || Y >= H || !mask[Y * W + X]) continue; const i = (Y * W + X) * 3; b.set(x, y, [layer.d[i] + beat * 16, layer.d[i + 1] + beat * 6, layer.d[i + 2] + beat * 4]); } }
     return b;
   }
   return { draw };

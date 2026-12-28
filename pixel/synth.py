@@ -101,18 +101,124 @@ def ducking(beats, depth):
     return duck
 
 
-def master(path, duck, gain=0.6):
+def master(path, duck, gain=0.64):
     """Reverb, balance, soft limit and write."""
     ir = rnd.standard_normal((int(1.3 * SR), 2)) * np.exp(-tt(1.3) * 5)[:, None]
     ir = flt(flt(ir, "low", 5200), "high", 350)
     ir /= np.sqrt((ir ** 2).sum(0))
     wet = bus["synth"] * 0.32 + bus["fx"] * 0.14
     wet = np.stack([fftconvolve(wet[:, c], ir[:, c])[:N] for c in (0, 1)], 1)
-    low = flt(bus["bass"], "low", 160) * 0.42 + flt(bus["bass"], "high", 160) * 1.3
-    mix = bus["kick"] * 0.52 + (low + bus["synth"] * 2.3 + wet * 2) * duck[:, None] + bus["fx"] * 1.7
+    low = flt(bus["bass"], "low", 160) * 0.95 + flt(bus["bass"], "high", 160) * 1.2
+    mix = bus["kick"] * 0.66 + (low + bus["synth"] * 2.3 + wet * 2) * duck[:, None] + bus["fx"] * 1.7
     mix = flt(mix, "high", 28)
     mix = np.tanh(mix * 0.95 / np.percentile(np.abs(mix), 99.5)) * gain
     k = int(0.06 * SR)  # short tail, so the loop restarts cleanly
     mix[-k:] *= np.linspace(1, 0, k)[:, None]
     mix = flt(mix, "low", 13000)  # harsh top end makes AAC overshoot into clipping
     wavfile.write(path, SR, (mix * 32767).astype(np.int16))
+
+
+# ---- club kit ----
+def boom(t0, g=1.0):
+    """The drop itself: a long falling sub with a crash on top."""
+    t = tt(1.9)
+    put("fx", t0, fade(np.sin(2 * np.pi * np.cumsum(33 + 95 * np.exp(-t * 5)) / SR) * np.exp(-t * 1.5), 0.002, 0.2), 0.85 * g)
+    put("fx", t0, fade(flt(rnd.standard_normal(len(t)), "high", 4200) * np.exp(-t * 2.6), 0.002, 0.2), 0.16 * g)
+
+
+def riser(t0, d, g=1.0):
+    """Noise and pitch climbing into a drop."""
+    t = tt(d)
+    k = t / d
+    n = rnd.standard_normal(len(t))
+    x = flt(n, "band", [500, 1800]) * (1 - k) + flt(n, "band", [2500, 9000]) * k
+    put("fx", t0, fade(x * k ** 2, 0.02, 0.01), 0.3 * g)
+    put("synth", t0, fade(saw(1, np.cumsum(110 * 2 ** (2.5 * k)) / SR) * k ** 2 * (0.6 + 0.4 * np.sin(2 * np.pi * t * 4 / B)), 0.02, 0.01), 0.07 * g)
+
+
+def roll(t0, beats, g=1.0):
+    """Snare roll that doubles in speed: quarters, eighths, sixteenths, thirty-seconds."""
+    at, end = 0.0, beats
+    while at < end - 1e-6:
+        k = at / end
+        step = 1 if k < 0.25 else 0.5 if k < 0.5 else 0.25 if k < 0.8 else 0.125
+        clap(t0 + at * B, (0.14 + 0.36 * k) * g)
+        at += step
+
+
+def donk(t0, m, d, g, cut=900.0):
+    """Bouncy house bass: a knock of FM, then a warm square-ish body."""
+    t = tt(d)
+    f = hz(m)
+    x = np.sin(2 * np.pi * f * t + (2.6 * np.exp(-t * 26) + 0.9) * np.sin(2 * np.pi * f * 2 * t)) + 0.8 * np.sin(2 * np.pi * f * t)
+    x = np.tanh(1.7 * flt(x, "low", cut)) * np.minimum(1, np.exp(-(t - d * 0.55) * 12))
+    put("bass", t0, fade(x, 0.003, 0.02), g)
+
+
+def growl(t0, m, d, rate, g):
+    """Wobble bass: a detuned saw whose brightness swings rate times a beat."""
+    t = tt(d)
+    f = hz(m)
+    x = saw(f, t) + saw(f, t, 0.01) + saw(f, t, -0.008)
+    lfo = 0.5 - 0.5 * np.cos(2 * np.pi * rate * t / B)
+    put("bass", t0, fade(np.tanh(1.4 * (flt(x, "low", 240) * (1 - lfo) + flt(x, "low", 2100) * lfo)), 0.004, 0.02), g)
+
+
+def stab(t0, d, notes, g, cut):
+    """Wide supersaw chord."""
+    t = tt(d)
+    for k, m in enumerate(notes):
+        for j, det in enumerate((-0.009, -0.004, 0.0, 0.005, 0.01)):
+            x = saw(hz(m), t + 0.13 * j + 0.37 * k, det)
+            put("synth", t0, fade(flt(x, "low", cut) * np.minimum(1, np.exp(-(t - d * 0.7) * 14)), 0.004, 0.02), g, -0.8 + 0.4 * j)
+
+
+def lead(t0, m, d, g):
+    """The hook: bright, slightly detuned, with an octave under it."""
+    t = tt(d)
+    v = 0.0025 * np.sin(2 * np.pi * 5.5 * t) * np.clip(t / 0.2, 0, 1)
+    p = np.cumsum(hz(m) * (1 + v)) / SR
+    x = saw(1, p) + saw(1, p * 1.006) + 0.7 * saw(1, p * 0.5) + 0.8 * np.sin(2 * np.pi * p)
+    put("synth", t0, fade(flt(x, "low", 5200) * np.minimum(1, np.exp(-(t - d * 0.75) * 16)), 0.004, 0.02), g, 0.08)
+
+
+def openhat(t0, g):
+    t = tt(0.17)
+    put("fx", t0, fade(flt(rnd.standard_normal(len(t)), "high", 7000) * np.exp(-t * 17)), g, -0.2)
+
+
+def lubdub(t0, g):
+    """Heartbeat: two chesty thuds."""
+    for o, f, k in ((0.0, 52, 1.0), (0.19, 66, 0.62)):
+        t = tt(0.26)
+        put("kick", t0 + o, fade(np.tanh(2.2 * np.sin(2 * np.pi * np.cumsum(f + 60 * np.exp(-t * 45)) / SR) * np.exp(-t * 13))), g * k)
+
+
+CHORDS = {38: (62, 65, 69), 34: (62, 65, 70), 41: (60, 65, 69), 36: (60, 64, 67)}
+HOOK = [(0, 74, 2), (3, 74, 2), (6, 77, 2), (8, 76, 1), (10, 74, 2), (12, 72, 2), (14, 69, 2)]
+HOOK_END = [(0, 74, 2), (3, 77, 2), (6, 81, 3), (10, 79, 2), (12, 77, 2), (14, 76, 2)]
+
+
+def drop_bar(t0, root, last=False, wub=False, up=0, silent=()):
+    """One bar of the full drop. The hook repeats and turns round on the last bar of a phrase."""
+    for s in range(16):
+        t = t0 + s * B / 4
+        if s in silent:
+            continue
+        if s % 4 == 0:
+            kick(t, 1.25)
+        if s % 4 == 2:
+            openhat(t, 0.34)
+        hat(t, 0.2 if s % 2 else 0.12)
+        if s in (4, 12):
+            clap(t, 0.8)
+        if s % 4 and not (wub and s >= 8):
+            donk(t, root + (12 if s in (3, 11) else 0), B / 4 * 0.95, 0.78 if s % 4 == 2 else 0.58, 1300)
+        if s in (0, 3, 6, 10, 13):
+            stab(t, B / 4 * 1.7, [m + up for m in CHORDS[root]], 0.05, 5200)
+    if wub:
+        growl(t0 + 2 * B + 0.02, root, 2 * B * 0.96, 2, 0.5)
+    for s, m, n in (HOOK_END if last else HOOK):
+        if s not in silent:
+            lead(t0 + s * B / 4, m + up, n * B / 4 * 0.95, 0.13)
+            pluck(t0 + s * B / 4, m + 12 + up, 0.15, 0.4 * (-1) ** s, 7000, 0.3)

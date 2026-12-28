@@ -142,7 +142,7 @@ export function makeClub() {
       b.set(x, y, shade([alb[i * 3], alb[i * 3 + 1], alb[i * 3 + 2]], m * v, c * v, w * v, x, y));
     }
     // blurred club lights moving in the mirror
-    for (let i = 0; i < 15; i++) { const x = 250 + ((i * 47 + t * (14 + (i % 4) * 9)) % 185), y = 110 + ((i * 71) % 230) + 8 * Math.sin(t * 2 + i), r = 9 + (i % 4) * 5, col = [[255, 60, 170], [60, 190, 255], [255, 170, 60], [170, 90, 255]][i % 4]; for (let q = -r; q <= r; q++) for (let p = -r; p <= r; p++) { const X = Math.round(x + p), Y = Math.round(y + q), d = Math.hypot(p, q); if (d < r && X > M[0] + 9 && X < W && Y > M[1] + 9 && Y < M[1] + M[3] - 9) b.add(X, Y, col, (d > r - 2 ? 0.38 : 0.2) * (0.6 + 0.5 * beat + vivid * 0.5)); } }
+    for (let i = 0; i < 15; i++) { const x = 250 + ((i * 47 + t * (34 + (i % 4) * 22)) % 185), y = 110 + ((i * 71) % 230) + 14 * Math.sin(t * 3.4 + i), r = 9 + (i % 4) * 5 + Math.round(beat * 4), col = [[255, 60, 170], [60, 190, 255], [255, 170, 60], [170, 90, 255]][i % 4]; for (let q = -r; q <= r; q++) for (let p = -r; p <= r; p++) { const X = Math.round(x + p), Y = Math.round(y + q), d = Math.hypot(p, q); if (d < r && X > M[0] + 9 && X < W && Y > M[1] + 9 && Y < M[1] + M[3] - 9) b.add(X, Y, col, (d > r - 2 ? 0.38 : 0.2) * (0.6 + 0.5 * beat + vivid * 0.5)); } }
     // bulbs round the mirror
     for (let y = M[1] + 26; y < M[1] + M[3]; y += 38) { b.glow(M[0] + 4, y, 22, [255, 170, 80], 0.4 + vivid * 0.2, 4); b.blit(BULB, M[0] + 4, y); }
     // neon heart: glow, coloured tube, white core

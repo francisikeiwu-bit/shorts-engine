@@ -1,5 +1,5 @@
 // The head cut down the middle, facing left like the person: skull, folded cortex, deep structures and the reward pathway.
-import { Buf, sprite, ball, curve, path, polyField, capsule, rng, noise, fbm, tone, clamp, lerp, smooth } from './lib.mjs';
+import { Buf, sprite, ball, curve, path, polyField, capsule, rng, noise, fbm, tone, clamp, lerp, smooth, surge } from './lib.mjs';
 import { P } from './palette.mjs';
 import { PROFILE, spline } from './club.mjs';
 
@@ -83,13 +83,18 @@ export function makeBrain() {
   const fib = []; for (let i = 0; i < 11; i++) { const o = (i - 5) * 1.5, j = () => (R() - 0.5) * 3; fib.push(curve(path(m([[31, -40 + o * 0.4], [14 + j(), -44 + o * 0.7 + j()], [-4 + j(), -50 + o], [-19 + j(), -54 + o * 0.9]])), 200, 2, W, H)); fib.push(curve(path(m([[-19, -54 + o * 0.5], [-38 + j(), -58 + o], [-52 + j(), -74 + o * 1.4], [-60 + o * 1.4, -94 + j() * 2 - Math.abs(o)]])), 200, 2, W, H)); }
   const NEU = sprite(15, 15, ball(4.4), P.dopamine, { base: 0.6, gain: 0.7 });
 
+  const signal = path([[78, 280], [52, 74], [40, 26], [31, 0], [28, -14], [31, -36]]);
+
   /** o: path 0..1 how far the pathway has lit, flood 0..1, ice 0..1 cocaine arriving in the arteries, beat 0..1, dim darkens everything else */
   function draw(t, { path: pw = 0, flood = 0, ice = 0, beat = 0, dim = 0 } = {}) {
     b.copy(still);
     if (dim > 0) for (let i = 0; i < b.d.length; i += 3) { b.d[i] *= 1 - 0.5 * dim; b.d[i + 1] *= 1 - 0.52 * dim; b.d[i + 2] *= 1 - 0.36 * dim; }
-    arteries.forEach((c, q) => { const w = (q ? 2.4 : 3.4) + beat * 0.4; for (const [x, y, s, d] of c.cells) if (Math.abs(d) < w && head(x, y) > 8) b.set(x, y, Math.abs(d) > w - 1 ? P.wall[0] : tone(P.wall, 0.55 + d * 0.12 + 0.35 * Math.pow(0.5 + 0.5 * Math.sin(s * 0.08 - t * 9), 5), x, y));
+    arteries.forEach((c, q) => { const w0 = q ? 2.2 : 3.2; for (const [x, y, s, d] of c.cells) { const hit = surge(s + q * 40, t, 150), w = w0 * (1 + 0.42 * hit); if (Math.abs(d) < w && head(x, y) > 8) b.set(x, y, Math.abs(d) > w - 1 ? P.wall[0] : tone(P.wall, 0.55 + d * 0.12 + 0.4 * hit, x, y)); }
       if (ice > 0) for (let i = 0; i < (q ? 14 : 60); i++) { const k = ((noise(i * 3.3, q) * 3 + t * (q ? 0.7 : 0.42)) % 1); if (q ? ice < 0.45 : k > ice * 1.6) continue; const p = c.at(k * c.len); b.glow(p.x, p.y, 5, [90, 150, 190], 0.45, 2); b.rect(Math.round(p.x + p.nx * (i % 3 - 1)) - 1, Math.round(p.y + p.ny * (i % 3 - 1)) - 1, 2, 2, P.cocaine[3]); } });
     const base = 0.25 + pw * 0.2;
+    // thoughts: sparks jump between folds, signals run along the brainstem
+    for (let i = 0; i < 34; i++) { const n = Math.floor(t * 2.2 + i * 0.37), k = (t * 2.2 + i * 0.37) % 1, x = 80 + noise(n * 3.1 + i * 17, 2) * 300, y = 105 + noise(n * 5.7 + i * 9, 6) * 190; if (cer(x, y) < 8) continue; const g = Math.sin(k * Math.PI) * (1 - dim * 0.5); b.glow(x, y, 9, [120, 170, 255], 0.55 * g, 3); b.rect(Math.round(x) - 1, Math.round(y) - 1, 2, 2, [230, 240, 255], g); }
+    for (let i = 0; i < 16; i++) { const k = (t * 0.55 + i / 16) % 1, [x, y] = at(...signal(k)); b.glow(x, y, 6, [120, 170, 255], 0.5, 2); b.rect(Math.round(x), Math.round(y) - 1, 2, 3, [225, 238, 255]); }
     fib.forEach((c, i) => { const seg = i & 1, lit = clamp(pw * 2 - seg); for (let q = 0; q < c.pts.length; q++) { const [x, y, s] = c.pts[q], k = s / c.len; if (pw <= 0 || k > lit) continue; const pulse = Math.pow(0.5 + 0.5 * Math.sin(s * 0.16 - t * (9 + flood * 9) + i * 0.7), 5); b.mix(x, y, P.dopamine[pulse > 0.55 ? 4 : pulse > 0.15 ? 3 : 2], 0.95); if (flood > 0.2 && pulse > 0.7 && q % 6 === 0) b.glow(x, y, 6, [255, 150, 30], 0.28 * flood, 2); } });
     const node = ([x, y], k, r, seed) => { if (k <= 0) return; b.glow(x, y, r * (1.5 + flood * 1.6 + beat * 0.3), [255, 140, 30], (0.4 + flood * 0.45 + beat * 0.15) * k, 5); for (let i = 0; i < 13; i++) { const a = i * 2.4 + seed, q = Math.sqrt(i / 13) * r * 0.62; b.blit(NEU, x + Math.cos(a) * q, y + Math.sin(a) * q * 0.8, { a: k, to: P.dopamine[4], lit: clamp(0.5 * Math.sin(t * 7 + i * 2) + flood * 0.3) }); } };
     node(VTA, smooth(0, 0.12, pw), 13, 1); node(NAC, smooth(0.42, 0.55, pw), 16, 2); node(PFC, smooth(0.86, 1, pw), 24, 3);

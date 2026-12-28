@@ -13,6 +13,7 @@ Everything is drawn by code: no image files, no paid services.
 
 ```
 pixel/render.sh cocaine /tmp/out.mp4                         # parallel render with sound, a few minutes
+CUTS="0 17 35.6 50.6 63.75 76.875 90 999" pixel/render.sh chronic /tmp/chronic.mp4
 node pixel/cocaine.mjs --still 1.2,6.5,25 /tmp/still_        # check single moments
 ```
 

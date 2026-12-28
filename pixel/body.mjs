@@ -1,5 +1,5 @@
 // Whole body as dark glass: bones, organs and the blood vessel tree, with a pulse and cocaine travelling through it.
-import { Buf, sprite, oval, curve, path, capsule, smin, rng, noise, fbm, tone, clamp, lerp, bayer, TAU } from './lib.mjs';
+import { Buf, sprite, oval, curve, path, capsule, smin, rng, noise, fbm, tone, clamp, lerp, bayer, surge, TAU } from './lib.mjs';
 import { P } from './palette.mjs';
 
 export const W = 440, H = 740;
@@ -28,7 +28,7 @@ const MAIN = [ // [points, width, artery?]
 const JOURNEY = curve(path([[220, 84], [208, 90], [204, 112], [208, 138], [212, 160], [215, 188], [200, 178], [180, 196], [198, 204], [224, 192], [220, 164], [223, 146], [225, 126], [228, 104], [230, 84], [222, 58]]), 500, 2, W, H);
 
 export function makeBody() {
-  const still = new Buf(W, H), b = new Buf(W, H), D = new Float32Array(W * H), R = rng(12);
+  const still = new Buf(W, H), b = new Buf(W, H), moved = new Buf(W, H), D = new Float32Array(W * H), R = rng(12);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) D[y * W + x] = -bodyDist(x, y);
   const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? -99 : D[(y | 0) * W + (x | 0)]);
   const z = (x, y) => { const d = clamp(at(x, y) / 26); return Math.sqrt(1 - (1 - d) ** 2) * 26; };
@@ -85,21 +85,24 @@ export function makeBody() {
     b.copy(still);
     if (heat > 0) for (let y = 34; y < 650; y++) for (let x = 110; x < 330; x++) { const d = at(x, y); if (d <= 0) continue; const core = Math.exp(-Math.hypot((x - 220) / 90, (y - 200) / 210)), k = heat * (0.25 + 0.75 * core) * (0.8 + 0.2 * Math.sin(y * 0.09 - t * 6)); b.mix(x, y, d < 1.4 ? [255, 220, 130] : tone([[70, 8, 30], [150, 24, 36], [230, 84, 40], [255, 176, 70]], core * 1.05 + (bayer(x, y) - 0.5) * 0.15, x, y), k * 0.62); }
     for (const [cells, w, art, s0] of vess) {
-      const rp = art ? P.wall : P.vein, ww = w * (1 - 0.42 * cl * (art ? 1 : 0.4)) + (art && w > 1 ? beat * 0.4 : 0);
+      const rp = art ? P.wall : P.vein, w1 = w * (1 - 0.42 * cl * (art ? 1 : 0.4)) + (art && w > 1 ? beat * 0.4 : 0);
       for (const [x, y, s, d] of cells) {
-        if (w > 1 && Math.abs(d) > ww) continue;
-        const wave = Math.pow(0.5 + 0.5 * Math.sin((s + s0) * 0.075 * (art ? -1 : 1) + phase * TAU), 6);
+        const hit = surge(s + s0, t, 130), ww = w1 * (1 + (art ? 0.34 : 0.16) * hit); if (w > 1 && Math.abs(d) > ww) continue;
+        const wave = Math.max(hit * 0.9, 0.6 * Math.pow(0.5 + 0.5 * Math.sin((s + s0) * 0.075 * (art ? -1 : 1) + phase * TAU), 6));
         if (w > 1) b.set(x, y, Math.abs(d) > ww - 0.9 ? rp[0] : tone(rp, 0.48 - d * 0.1 + wave * 0.5, x, y)); else b.mix(x, y, rp[wave > 0.5 ? 4 : 2], (cl > 0.5 && (x + y) & 1 ? 0.35 : 0.8) * (0.55 + wave * 0.45));
       }
     }
     b.glow(...HEART, 26, [255, 60, 50], 0.35 * beat + heat * 0.2);
-    b.blit(hs, HEART[0], HEART[1], { to: [255, 200, 160], lit: beat * 0.35 });
+    b.blit(hs, HEART[0], HEART[1], { to: [255, 200, 160], lit: beat * 0.35 }); if (beat > 0.55) b.blit(hs, HEART[0] + 1, HEART[1] + 1, { a: 0.5, to: [255, 200, 160], lit: 0.3 });
     if (dose >= 0) for (let i = 0; i < 70; i++) {
       const k = dose * 1.25 - noise(i * 3.7, 2) * 0.25; if (k <= 0 || k >= 1) continue; const p = JOURNEY.at(k * JOURNEY.len), o = (noise(i * 1.9, 8) - 0.5) * 5;
       const x = Math.round(p.x + p.nx * o), y = Math.round(p.y + p.ny * o); b.glow(x, y, 6, [90, 150, 190], 0.4, 2); b.rect(x - 1, y - 1, 2, 2, P.cocaine[3]);
     }
     if (spread > 0) { b.glow(220, 58, 40, [90, 170, 220], spread * 0.55); for (let i = 0; i < 90 * spread; i++) { const a = noise(i * 5.1, 3) * TAU * 2, r = Math.sqrt(noise(i * 2.3, 7)); b.set(220 + Math.cos(a) * r * 23 + Math.sin(t * 5 + i), 58 + Math.sin(a) * r * 16, P.cocaine[2 + (i & 1)]); } }
-    return b;
+    // the chest breathes and the weight shifts from foot to foot
+    const breath = 0.5 + 0.5 * Math.sin(t * 3.3), lean = Math.sin(t * 1.7) * 3.2;
+    for (let y = 0; y < H; y++) { const chest = Math.exp(-(((y - 195) / 60) ** 2)), k = 1 - 0.06 * breath * chest, sh = lean * clamp((640 - y) / 640) + 0.8 * Math.sin(y * 0.02 + t * 2.4), yy = clamp(Math.round(y + breath * 2 * clamp((330 - y) / 120)), 0, H - 1); for (let x = 0; x < W; x++) { const X = clamp(Math.round(220 + (x - 220 - sh) * k), 0, W - 1), i = (yy * W + X) * 3, o = (y * W + x) * 3; moved.d[o] = b.d[i]; moved.d[o + 1] = b.d[i + 1]; moved.d[o + 2] = b.d[i + 2]; } }
+    return moved;
   }
   const lead = (dose) => { const p = JOURNEY.at(clamp(dose * 1.25 - 0.12) * JOURNEY.len); return [p.x, p.y]; };
   return { draw, lead, HEART };

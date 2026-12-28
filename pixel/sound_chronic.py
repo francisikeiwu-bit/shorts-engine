@@ -1,4 +1,4 @@
-"""Soundtrack for the chronic-use version: the single-use track, then 22 bars that speed up and stop with the heart."""
+"""Soundtrack for the chronic-use version: the single-use track, then 23 bars that speed up and stop with the heart."""
 import subprocess
 import sys
 import tempfile
@@ -6,10 +6,10 @@ from pathlib import Path
 import numpy as np
 from scipy.io import wavfile
 import synth
-from synth import B, SR, bass, bus, clap, ducking, fade, flt, hat, kick, master, pad, pluck, put, tt
+from synth import B, CHORDS, HOOK, SR, boom, bus, clap, donk, ducking, fade, flt, growl, hat, kick, lead, lubdub, master, openhat, pad, pluck, put, riser, roll, stab, tt
 
 BAR = 4 * B
-synth.start(22 * BAR, 11)
+synth.start(23 * BAR, 11)
 N, rnd = synth.N, synth.rnd
 SHOTS = [4, 4, 4, 4, 2, 3, 3, 2, 2, 1, 2, 2, 2, 1] + [1] * 8 + [0.5] * 16  # beats, as in chronic.mjs
 KINDS = ["sniff", "nose", "syn", "face", "sniff", "nose", "syn", "artery", "face", "sniff", "nose", "syn", "artery", "face",
@@ -23,25 +23,40 @@ def sniff(t0, d, g):
     put("fx", t0, fade((flt(n, "band", [900, 2300]) * (0.4 + t / d) + flt(n, "band", [3200, 6500]) * 0.6 * t / d) * env), g)
 
 
-# montage, 13 bars: the groove tightens and the root climbs as the cuts shorten
-ROOTS = [38, 38, 34, 36, 38, 34, 36, 38, 39, 40, 41, 42, 43]
+# montage, 13 bars: the club track again, but it gains a layer per era and climbs a semitone at a time as the cuts shorten
+ROOTS = [38, 34, 41, 36, 38, 34, 36, 38, 34, 38, 38, 38, 38]
 for bar, root in enumerate(ROOTS):
-    t0, stage = bar * BAR, 0 if bar < 4 else 1 if bar < 7 else 2 if bar < 9 else 3
+    t0, stage, up = bar * BAR, 0 if bar < 4 else 1 if bar < 7 else 2 if bar < 9 else 3, max(0, bar - 8)
     for s in range(16):
         t = t0 + s * B / 4
-        if bar == 12 and s >= 14:
+        if bar in (3, 12) and s >= 12:  # breath held before the next drop
             continue
         if s % 4 == 0 or (bar >= 11 and s % 2 == 0):
-            kick(t, 0.8 + 0.07 * stage)
-        if s % 4 == 2 or stage >= 2 or (stage == 1 and s % 2 == 0):
-            hat(t, 0.14 + 0.05 * stage)
-        if stage and s in (4, 12) or bar >= 11 and s % 4 == 2:
-            clap(t, 0.32 + 0.06 * stage)
-        if s % 4 != 0:
-            bass(t, root + (12 if s in (7, 15) and stage else 0), B / 4 * 0.95, 380 + 330 * stage + 14 * bar, 0.5)
-        if stage or s % 2 == 0:
-            pluck(t, root + 24 + [0, 7, 12, 13, 19, 13, 12, 7][s % 8] + (12 if stage == 3 else 0), 0.10 + 0.03 * stage, 0.5 * (-1) ** s, 1400 + 1300 * stage, 0.35)
-    pad(t0, BAR, (root + 12, root + 19, root + 24, root + 25 if stage >= 2 else root + 27), 0.035 + 0.006 * stage, 900 + 700 * stage)
+            kick(t, 1.0 + 0.08 * stage)
+        if s % 4 == 2:
+            openhat(t, 0.2 + 0.05 * stage)
+        if stage and s % 2:
+            hat(t, 0.12 + 0.03 * stage)
+        if s in (4, 12):
+            clap(t, 0.45 + 0.12 * stage)
+        if s % 4 and (stage or s % 4 == 2) and not (stage >= 2 and s >= 8):
+            donk(t, root + up + (12 if s in (3, 11) else 0), B / 4 * 0.95, 0.72, 600 + 300 * stage)
+        if stage and s in (0, 3, 6, 10, 13):
+            stab(t, B / 4 * 1.7, [m + up for m in CHORDS[root]], 0.03 + 0.007 * stage, 2200 + 1100 * stage)
+    if stage >= 2 and bar != 12:
+        growl(t0 + 2 * B + 0.02, root + up, 2 * B * 0.96, 2 if bar < 11 else 4, 0.5)
+    for s, m, n in HOOK:
+        if bar in (3, 12) and s >= 12:
+            continue
+        pluck(t0 + s * B / 4, m + up, 0.16, 0.4 * (-1) ** s, 2400 + 1200 * stage, 0.45)
+        if stage:
+            lead(t0 + s * B / 4, m + up, n * B / 4 * 0.95, 0.06 + 0.014 * stage)
+    pad(t0, BAR * (0.75 if bar in (3, 12) else 1), [m - 12 + up for m in CHORDS[root]], 0.03, 900 + 500 * stage)
+boom(0, 0.7)
+for bar in (4, 7, 9):
+    boom(bar * BAR, 0.8)
+riser(2 * BAR, 1.75 * BAR)
+roll(3 * BAR, 3, 0.7)
 at = 0.0
 for i, (n, kind) in enumerate(zip(SHOTS, KINDS)):
     d = tt(0.22)  # every cut lands
@@ -64,16 +79,11 @@ put("fx", 9 * BAR, fade(np.sin(2 * np.pi * np.cumsum(120 * 2 ** (2.2 * rise / ri
 T = 13 * BAR
 sniff(T + 0.35, 1.3, 0.5)
 pad(T, 4 * BAR, (26, 38, 39, 45), 0.05, 420)
-pad(T + 4 * BAR, 4 * BAR, (25, 37, 38, 44), 0.05, 360)
-
-
-def thud(t0, g):
-    kick(t0, g)
-    kick(t0 + 0.17, g * 0.55)
+pad(T + 4 * BAR, 5 * BAR, (25, 37, 38, 44), 0.05, 360)
 
 
 for b in (0, 2, 4, 6, 8, 9, 10, 11, 12, 13, 14, 15):  # steady, then racing against the clot
-    thud(T + b * B, 0.9)
+    lubdub(T + b * B, 0.9)
 for i in range(2):  # target lock
     d = tt(0.07)
     put("fx", T + 0.95 + 0.12 * i, fade(np.sin(2 * np.pi * (1250 + 420 * i) * d) * np.exp(-d * 25)), 0.13)
@@ -85,19 +95,19 @@ put("fx", T + BAR + 0.75, fade(flt(rnd.standard_normal(len(t)), "band", [400, 30
 for i in range(120):  # platelets and threads locking together
     c = tt(0.04)
     put("fx", T + BAR + 1.2 + 3.1 * rnd.random() ** 0.8, np.sin(2 * np.pi * rnd.uniform(700, 2200) * c) * np.exp(-c * 120), rnd.uniform(0.05, 0.12), rnd.uniform(-0.6, 0.6))
-for i, b in enumerate([0, 1, 2, 2.5, 4, 5, 5.4, 6.8, 8, 8.4, 9.1, 11, 11.4, 13]):  # same stumbling beats as the picture
-    thud(T + 4 * BAR + b * B, 1.15 - i * 0.055)
+for i, b in enumerate([0, 1, 2, 2.5, 4, 5, 5.4, 6.8, 8, 8.4, 9.1, 10.6, 11, 12.7, 13.1, 15, 15.4, 17.5]):  # same stumbling beats as the picture
+    lubdub(T + 4 * BAR + b * B, 1.25 - i * 0.05)
 t = tt(3.6)  # ringing in the ears
-put("fx", T + 6 * BAR + 0.3, fade(np.sin(2 * np.pi * 3150 * t) * np.sin(np.pi * t / 3.6), 0.3, 0.5), 0.035)
+put("fx", T + 7 * BAR + 0.3, fade(np.sin(2 * np.pi * 3150 * t) * np.sin(np.pi * t / 3.6), 0.3, 0.5), 0.035)
 t = tt(0.4)  # the body hits the counter
-put("fx", T + 6 * BAR + 2.45, fade(np.sin(2 * np.pi * np.cumsum(38 + 60 * np.exp(-t * 20)) / SR) * np.exp(-t * 9) + 0.5 * flt(rnd.standard_normal(len(t)), "low", 900) * np.exp(-t * 26)), 1.0)
-for a, d in ((T + 7.55 * BAR, 0.5 * BAR - 0.1), (T + 8 * BAR, 0.12), (T + 8 * BAR + 0.35, 0.15)):  # the neon buzzes, stutters and dies
+put("fx", T + 7 * BAR + 2.45, fade(np.sin(2 * np.pi * np.cumsum(38 + 60 * np.exp(-t * 20)) / SR) * np.exp(-t * 9) + 0.5 * flt(rnd.standard_normal(len(t)), "low", 900) * np.exp(-t * 26)), 1.0)
+for a, d in ((T + 8.55 * BAR, 0.5 * BAR - 0.1), (T + 9 * BAR, 0.12), (T + 9 * BAR + 0.35, 0.15)):  # the neon buzzes, stutters and dies
     t = tt(d)
     put("fx", a, fade(flt(np.sign(np.sin(2 * np.pi * 100 * t)), "band", [180, 2600])), 0.06)
 
-duck = ducking([s for s in range(52)], lambda s: 0.45)
+duck = ducking([s for s in range(52) if s not in (15, 51)], lambda s: 0.75)
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run([sys.executable, str(Path(__file__).with_name("sound_cocaine.py")), f"{tmp}/a.wav"], check=True)
-    master(f"{tmp}/b.wav", duck, 0.58)
+    master(f"{tmp}/b.wav", duck)
     a, b = wavfile.read(f"{tmp}/a.wav")[1], wavfile.read(f"{tmp}/b.wav")[1]
 wavfile.write(sys.argv[1], SR, np.concatenate([a, b]))
