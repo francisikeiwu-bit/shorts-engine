@@ -9,6 +9,7 @@ const m = (p) => p.map(([x, y]) => at(x, y));
 const CER = [[-62, -58], [-74, -72], [-79, -94], [-69, -118], [-42, -139], [0, -150], [48, -146], [86, -125], [108, -92], [113, -58], [102, -34], [80, -25], [58, -30], [44, -44], [18, -40], [-8, -44], [-28, -50], [-46, -50]];
 const HULL = [[-62, -54], [-76, -72], [-81, -94], [-71, -120], [-43, -142], [0, -153], [49, -149], [88, -128], [111, -94], [117, -56], [112, -20], [100, 16], [74, 30], [46, 30], [22, 14], [8, -16], [-18, -30], [-44, -44]];
 const CC = [[-22, -57], [-36, -62], [-41, -74], [-33, -88], [-8, -98], [24, -98], [50, -86], [62, -70], [55, -60]];
+const SEPTUM = ['#2a1634', '#3e2346', '#573459', '#71496e', '#8d6284'].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))); // the thin wall between the fluid spaces
 export const LC = at(37, -6), VTA = at(31, -40), NAC = at(-19, -54), PFC = at(-60, -94);
 
 /** Winding folds: noise sharpened again and again until it settles into ridges and grooves. */
@@ -55,7 +56,7 @@ export function makeBrain() {
   // deep middle: fluid space, thalamus, corpus callosum
   const solid = (f, rp, o = {}) => { const [x0, y0, x1, y1] = o.box; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const d = f(x, y); if (d <= 0) continue; const z = (X, Y) => { const e = clamp(f(X, Y) / (o.r || 14)); return Math.sqrt(1 - (1 - e) ** 2); }; still.set(x, y, d < 1.4 ? rp[0] : tone(rp, (o.base || 0.5) + (z(x + 1, y) - z(x - 1, y) + z(x, y + 1) - z(x, y - 1)) * 2 + z(x, y) * 0.12 + (o.tex ? o.tex(x, y, d) : 0), x, y)); } };
   const el = (px, py, rx, ry) => { const [a, c] = at(px, py); return (x, y) => (1 - Math.hypot((x - a) / (rx * K), (y - c) / (ry * K))) * Math.min(rx, ry) * K; };
-  solid((x, y) => Math.max(el(8, -76, 40, 17)(x, y), el(34, -66, 22, 14)(x, y)), P.ink, { box: [120, 170, 320, 270], base: 0.5 });
+  solid((x, y) => Math.max(el(8, -76, 40, 17)(x, y), el(34, -66, 22, 14)(x, y)), SEPTUM, { box: [120, 170, 320, 270], base: 0.5 });
   solid(el(24, -62, 23, 13), P.gland, { box: [180, 190, 300, 280], base: 0.62, tex: (x, y) => (noise(x * 0.35, y * 0.35) - 0.5) * 0.25 });
   solid(el(-2, -50, 13, 9), P.gland, { box: [160, 220, 260, 290], base: 0.45 });
   for (const [x, y, s, d] of cc.cells) { const w = 7.5 + 2.4 * smooth(0.8, 1, s / cc.len) + 1.5 * smooth(0.3, 0.1, s / cc.len); if (Math.abs(d) < w) still.set(x, y, Math.abs(d) > w - 1.2 ? P.whiteMatter[0] : tone(P.whiteMatter, 0.75 + d * 0.035 + (Math.sin(s * 1.1) > 0.6 ? -0.18 : 0), x, y)); }
@@ -70,6 +71,7 @@ export function makeBrain() {
   const stem = [[34, -42, 32, -26, 11, 11], [27, -18, 28, -6, 15, 14], [32, 2, 40, 26, 10, 7.5], [40, 26, 52, 74, 7.5, 6.5], [52, 74, 78, 280, 6.5, 6.5]].map(([a, c, d, e, f, g]) => [...at(a, c), ...at(d, e), f * K, g * K]);
   solid((x, y) => Math.max(...stem.map((s) => -capsule(x, y, ...s))), P.whiteMatter, { box: [200, 250, 360, 740], base: 0.5, r: 12, tex: (x, y) => (Math.sin(x * 1.1 + y * 0.12) > 0.5 ? -0.12 : 0) + (y < 345 && y > 300 && x < 240 && y % 5 < 1.4 ? -0.2 : 0) });
   for (let q = 0; q < 14; q++) { const [px, py] = at(66 + q * 2.6, 44 + q * 20); solid((x, y) => -capsule(x, y, px, py, px + 12, py + 5, 9, 6), P.bone, { box: [px - 14 | 0, py - 14 | 0, px + 26 | 0, py + 20 | 0], base: 0.6, r: 7 }); }
+  solid(cap(34, -4, 62, 0, 9, 8), P.whiteMatter, { box: [240, 300, 320, 370], base: 0.5, r: 10 }); // the stalk that joins the cerebellum to the brainstem
   // cerebellum: fine leaves around a white branching tree
   const cb = at(79, 0), CB = (x, y) => (1 - Math.hypot((x - cb[0]) / (31 * K), (y - cb[1]) / (24 * K)) + 0.03 * Math.sin(Math.atan2(y - cb[1], x - cb[0]) * 9)) * 24 * K;
   solid(CB, P.brain, { box: [260, 280, 395, 400], base: 0.42, r: 9, tex: (x, y, d) => { const a = Math.atan2(y - cb[1], x - cb[0] + 26); return Math.sin(a * 46 + Math.sin(d * 0.4) * 0.9) > 0.35 ? -0.3 : 0.06; } });

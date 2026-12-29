@@ -8,7 +8,8 @@ Everything is drawn by code: no image files, no paid services.
 - `stage.mjs`: camera, wipe, time stamps, event labels, anatomy tags, brackets, video output
 - `cocaine.mjs`: the single-use cocaine episode: scenario, route, whole body, brain, systemic effects, back to the person with a window onto the organ behind each reaction (`inset`), then it wears off
 - `chronic.mjs`: the same episode, a look at where the damage will happen, then weeks, months and years of use, ending in a heart attack
-- `adhd.mjs`: ADHD, part one; `sound_adhd.py` is a placeholder track; `network.mjs`: prefrontal network, signal against noise; `makeClub('desk')`: the bedroom and its person
+- `adhd.mjs`, `sound_adhd.py`: ADHD, part one; `study.mjs`: its bedroom and its person, seen whole; `network.mjs`: prefrontal network, signal against noise
+- `life.mjs` (widescreen, 10 minutes), `sound_life.py`, `narrate.py`: a whole life in one brain; `people.mjs` + `figure.mjs`: one family at every age; `sets.mjs`: places; `mind.mjs`, `tissue.mjs`: brain and tissue scenes
 - `avatar.mjs`: the BrainXplain profile photo, three versions (`x`, `head`, `scan`)
 - `cover.mjs`: title card covers, 6 px per art pixel (`first`, `years`, `adhd`, `life`); keep titles inside the middle 3:4
 - `synth.py`: shared synth kit; `sound_chronic.py`: the chronic soundtrack
@@ -21,3 +22,7 @@ node pixel/cocaine.mjs --still 1.2,6.5,25 /tmp/still_        # check single mome
 ```
 
 Every body scene labels the anatomy on screen (`tag`) as well as the events (`event`).
+
+## The hour-long bedtime version
+
+`night.txt` (script) > `night.py model_dir wav_dir [woman|man]` (free Kokoro voice, writes `night.json` with every timing) > `night_sound.py wav_dir out.wav` (sleep music per age under the voice) > `CRF=32 PRESET=fast night_render.py out_dir` (one HEVC file per scene, resumable, about 80 minutes on 4 cores) > join with ffmpeg `concat`. Scenes and labels are in `night.mjs`, people in `cast.mjs`, organs in `flesh.mjs`. Check stills with `node night.mjs --shots id:0.8 dir`. Each shot must be rendered whole, because the synapse is a running simulation.
