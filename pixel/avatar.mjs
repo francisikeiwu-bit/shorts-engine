@@ -23,7 +23,7 @@ function folds(s1, s2, seed) {
 }
 
 /** Side view of a brain, facing left, moved and scaled by (ox, oy, k). Returns a mask function. */
-function brain(b, { ox = 0, oy = 0, k = 1, rp = P.brain, stem = true, seed = 5, s = 2.3 } = {}) {
+export function brain(b, { ox = 0, oy = 0, k = 1, rp = P.brain, stem = true, seed = 5, s = 2.3 } = {}) {
   const m = (p) => spline(p).map(([x, y]) => [(x - 90) * k + 90 + ox, (y - 90) * k + 90 + oy]);
   const cer = polyField(m(CEREBRUM), N, N, 2), tem = polyField(m(TEMPORAL), N, N, 2), cb = polyField(m(CEREBEL), N, N, 2);
   const F = folds(s, s * 2, seed), at = (x, y) => F[clamp(y | 0, 0, N - 1) * N + clamp(x | 0, 0, N - 1)];
@@ -53,7 +53,7 @@ function backdrop(b, inner, outer, cx = 90, cy = 84) {
 function rim(b, f, c, w = 3) { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const e = f(x, y); if (e <= 0 && e > -w) b.set(x, y, c); } }
 
 /** Glowing gold nerve cell shaped like the X in the name. */
-function nerveX(b, cx, cy, r) {
+export function nerveX(b, cx, cy, r) {
   const seg = [], limb = (pts, w0, w1) => { const g = path(pts), n = 10; for (let i = 0; i < n; i++) seg.push([...g(i / n), ...g((i + 1) / n), lerp(w0, w1, i / n), lerp(w0, w1, (i + 1) / n)]); };
   // four curved arms that taper and branch, each a little different, so it reads as a cell and as an X
   for (const [sx, sy, j] of [[-1, -1, 0.06], [1, -1, -0.05], [-1, 1, -0.06], [1, 1, 0.07]]) {
@@ -99,7 +99,9 @@ const make = {
   },
 };
 
-const [kind = 'x', out = 'avatar.png'] = process.argv.slice(2);
-const b = new Buf(N, N); make[kind](b);
-const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `${N}x${N}`, '-i', '-', '-vf', `scale=${N * SC}:${N * SC}:flags=neighbor`, '-frames:v', '1', out], { input: Buffer.from(b.d) });
-if (r.status) throw new Error(String(r.stderr));
+if (process.argv[1]?.endsWith('avatar.mjs')) {
+  const [kind = 'x', out = 'avatar.png'] = process.argv.slice(2);
+  const b = new Buf(N, N); make[kind](b);
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `${N}x${N}`, '-i', '-', '-vf', `scale=${N * SC}:${N * SC}:flags=neighbor`, '-frames:v', '1', out], { input: Buffer.from(b.d) });
+  if (r.status) throw new Error(String(r.stderr));
+}
