@@ -12,7 +12,7 @@ const CC = [[-22, -57], [-36, -62], [-41, -74], [-33, -88], [-8, -98], [24, -98]
 export const LC = at(37, -6), VTA = at(31, -40), NAC = at(-19, -54), PFC = at(-60, -94);
 
 /** Winding folds: noise sharpened again and again until it settles into ridges and grooves. */
-function folds(w, h, s1, s2, seed) {
+export function folds(w, h, s1, s2, seed) {
   let u = Float32Array.from({ length: w * h }, (_, i) => noise((i % w) * 0.9 + seed, Math.floor(i / w) * 0.9) - 0.5);
   const blur = (a, s) => { const r = Math.ceil(s * 2.4), k = []; let q = 0; for (let i = -r; i <= r; i++) { k.push(Math.exp((-i * i) / (2 * s * s))); q += k[k.length - 1]; }
     const t = new Float32Array(w * h), o = new Float32Array(w * h);

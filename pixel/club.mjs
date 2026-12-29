@@ -16,27 +16,28 @@ function shade(alb, m, c, w, x, y, steps = 9, dith = 0.5) {
 
 // ---- the head, facing left, as height + material maps at twice the drawing size ----
 export const PROFILE = [[-58, -138], [-78, -110], [-86, -84], [-92, -64], [-91, -54], [-85, -43], [-88, -28], [-95, -10], [-105, 7], [-114, 17], [-115, 25], [-108, 31], [-98, 34], [-94, 41], [-100, 52], [-107, 59], [-106, 65], [-97, 68], [-104, 73], [-104, 81], [-94, 87], [-93, 93], [-98, 102], [-96, 114], [-84, 122], [-62, 121], [-30, 112], [-2, 104], [8, 118], [18, 150], [20, 220], [10, 380], [150, 380], [112, 200], [104, 100], [118, 46], [128, -20], [120, -84], [84, -138], [24, -164], [-30, -158]];
-const MX = 175, MY = 205, MS = 2, MW = 350 * MS, MH = 575 * MS;
+export const MX = 175, MY = 205, MS = 2, MW = 350 * MS, MH = 575 * MS;
 export function spline(p, n = 6) {
   const out = [], N = p.length;
   for (let i = 0; i < N; i++) { const a = p[(i + N - 1) % N], b = p[i], c = p[(i + 1) % N], d = p[(i + 2) % N]; for (let j = 0; j < n; j++) { const t = j / n, t2 = t * t, t3 = t2 * t; out.push([0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t3))); } }
   return out;
 }
-const SKIN = 1, HAIR = 2, LIP = 3, WHITE = 4, IRIS = 5, DARK = 6, GOLD = 7, TOOTH = 8, GLIT = 9;
+export const SKIN = 1, HAIR = 2, LIP = 3, WHITE = 4, IRIS = 5, DARK = 6, GOLD = 7, TOOTH = 8, GLIT = 9;
 const ALB = { [SKIN]: [0.74, 0.5, 0.4], [HAIR]: [0.33, 0.2, 0.27], [LIP]: [0.8, 0.26, 0.32], [WHITE]: [1, 0.97, 0.95], [IRIS]: [0.5, 0.3, 0.1], [DARK]: [0.09, 0.04, 0.09], [GOLD]: [1.2, 0.85, 0.3], [TOOTH]: [1.15, 1.1, 1.05], [GLIT]: [1.6, 1.5, 1.6] };
 const g2 = (x, y, cx, cy, rx, ry = rx) => Math.exp(-(((x - cx) / rx) ** 2) - ((y - cy) / ry) ** 2);
 
-function headMap(high, talk = false, plain = false) {
+/** hair { n, r, z, reach } thins and shortens the curls; shut closes the eye. */
+export function headMap(high, talk = false, plain = false, { hair = null, shut = false } = {}) {
   let prof = PROFILE.map((p) => p.slice());
   if (high) prof = prof.map(([x, y]) => (y > 50 && y < 66 && x < -94 ? [x + 5, y - 4] : y > 66 && y < 90 && x < -90 ? [x + 3, y + 4] : [x, y])); // lips drawn back in a grin
   const pl = spline(prof), h = new Float32Array(MW * MH), mat = new Uint8Array(MW * MH), occ = new Float32Array(MW * MH).fill(1);
   const jaw = (x) => (x < -20 ? lerp(122, 110, (x + 84) / 64) : 110 - Math.pow((x + 20) / 58, 1.5) * 100);
   const R = rng(17), curls = [];
-  for (let i = 0; i < 2400 && curls.length < 420; i++) {
-    const a = R() * TAU, r = Math.sqrt(R()) * 1.04, x = 26 + Math.cos(a) * 112 * r, y = -52 + Math.sin(a) * 124 * r;
+  for (let i = 0; i < 2400 && curls.length < (hair ? hair.n : 420); i++) {
+    const a = R() * TAU, r = Math.sqrt(R()) * 1.04 * (hair ? hair.reach : 1), x = 26 + Math.cos(a) * 112 * r, y = -52 + Math.sin(a) * 124 * r;
     const fr = y < -88 ? -66 + (y + 150) * 0.12 : y < -30 ? -38 + (y + 88) * 0.55 : y < 40 ? 38 : 58;
     if (x < fr || (y > -34 && y < 26 && x < 54)) continue;
-    curls.push([x, y, (plain ? 11 : 7.5) + R() * (plain ? 9 : 6), R() * 16, R() * TAU]);
+    curls.push([x, y, hair ? hair.r * (0.7 + 0.6 * R()) : (plain ? 11 : 7.5) + R() * (plain ? 9 : 6), R() * 16 * (hair ? hair.z : 1), R() * TAU]);
   }
   const Q = 6, GW = Math.ceil(MW / Q) + 2, GH = Math.ceil(MH / Q) + 2, grid = new Float32Array(GW * GH);
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
@@ -70,8 +71,8 @@ function headMap(high, talk = false, plain = false) {
         // eye: a wedge seen from the side
         const ex = x + 80, lid = high ? 9.5 : 4.2, eo = clamp(ex / 21), top = -39 - lid * Math.sin(Math.min(1, eo * 1.7 + 0.35) * Math.PI * 0.62) * (1 - eo * eo * 0.75), bot = -36 + 3.4 * Math.sin(eo * Math.PI * 0.8);
         if (ex > 0 && ex < 21) {
-          if (y > top && y < bot) { const q = Math.hypot((ex - 4.5) / (high ? 5.2 : 4.6), (y + 41) / (high ? 7.6 : 6)); m = q < (high ? 0.8 : 0.5) ? DARK : q < 1 ? IRIS : WHITE; if (Math.hypot(ex - 4, y + 44) < 1.4) m = TOOTH; z += 3; }
-          if (y <= top && y > top - 2.6) m = DARK;
+          if (shut) { if (y > top - 1 && y < bot) { z += 4; if (y > bot - 2.4) m = DARK; } } else if (y > top && y < bot) { const q = Math.hypot((ex - 4.5) / (high ? 5.2 : 4.6), (y + 41) / (high ? 7.6 : 6)); m = q < (high ? 0.8 : 0.5) ? DARK : q < 1 ? IRIS : WHITE; if (Math.hypot(ex - 4, y + 44) < 1.4) m = TOOTH; z += 3; }
+          if (!shut && y <= top && y > top - 2.6) m = DARK;
           if (y <= top - 2.6 && y > top - 5) z -= 4;
         }
         if (ex > -7 && ex <= 1 && Math.abs(y - (top - 1 + ex * (high ? 0.55 : -0.3))) < 1.2) m = DARK; // lashes

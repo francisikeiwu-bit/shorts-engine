@@ -3,18 +3,19 @@ import { spawn } from 'node:child_process';
 import { Buf, clamp, lerp, smooth, text, textW } from './lib.mjs';
 import { P } from './palette.mjs';
 
-export const FPS = 30, OW = 1080, OH = 1920, S = 3;
+const WIDE = !!globalThis.WIDE; // set by wide.mjs for long-form videos
+export const FPS = 30, OW = WIDE ? 1920 : 1080, OH = WIDE ? 1080 : 1920, S = 3, LW = OW / S, LH = OH / S;
 export const out = new Buf(OW, OH);
 
 /** Camera keys: [time, x, y, zoom], eased between keys and kept inside a w x h scene. */
 export function cam(keys, t, w = 440, h = 740) {
   let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
-  const [a, b] = [keys[i], keys[i + 1]], k = smooth(a[0], b[0], t), z = Math.exp(lerp(Math.log(a[3]), Math.log(b[3]), k)) * (1 + rig.pump), hw = 180 / z, hh = 320 / z;
+  const [a, b] = [keys[i], keys[i + 1]], k = smooth(a[0], b[0], t), z = Math.exp(lerp(Math.log(a[3]), Math.log(b[3]), k)) * (1 + rig.pump), hw = LW / 2 / z, hh = LH / 2 / z;
   return { x: clamp(lerp(a[1], b[1], k), Math.min(w / 2, hw + 3), Math.max(w / 2, w - hw - 3)), y: clamp(lerp(a[2], b[2], k), Math.min(h / 2, hh + 4), Math.max(h / 2, h - hh - 4)), z };
 }
 /** Beat punch: the frame sets this and every camera leans in with it. */
 export const rig = { pump: 0, bulge: 0 }; // bulge swells the middle of the picture like a chest
-export const toScreen = (c, x, y) => [(x - c.x) * c.z + 180, (y - c.y) * c.z + 320];
+export const toScreen = (c, x, y) => [(x - c.x) * c.z + LW / 2, (y - c.y) * c.z + LH / 2];
 
 /** Enlarge a scene with sharp pixels; tissue breathes by whole pixels. Only columns x0..x1 are written. */
 const swell = (d) => 1 - rig.bulge * Math.exp(-((d / 150) ** 2));
@@ -32,12 +33,12 @@ export function wipe(k, drawNext) {
   if (hw < OW / 2 - 6) for (const x of [OW / 2 - hw - 6, OW / 2 + hw]) { out.rect(x - 9, 0, 24, OH, P.ice, 0.3); out.rect(x, 0, 6, OH, P.cream); }
 }
 
-const hud = { rect: (x, y, w, h, c, a = 1) => out.rect(Math.round(x * S), Math.round(y * S), Math.round(w * S), Math.round(h * S), c, a) };
-const small = { rect: (x, y, w, h, c) => out.rect(x, y, w, h, c) }; // glyph pixels of 4 device pixels
+export const hud = { rect: (x, y, w, h, c, a = 1) => out.rect(Math.round(x * S), Math.round(y * S), Math.round(w * S), Math.round(h * S), c, a) };
+export const small = { rect: (x, y, w, h, c) => out.rect(x, y, w, h, c) }; // glyph pixels of 4 device pixels
 function hline(x0, y0, x1, y1, c) { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1)); for (let i = 0; i <= n; i++) hud.rect(Math.round(lerp(x0, x1, i / n)) + 1, Math.round(lerp(y0, y1, i / n)) + 1, 1, 1, P.dark, 0.7); for (let i = 0; i <= n; i++) hud.rect(Math.round(lerp(x0, x1, i / n)), Math.round(lerp(y0, y1, i / n)), 1, 1, c); }
 
 export function stamp(t, from, str, icon) {
-  const n = Math.min(str.length, Math.floor((t - from) * 34)), x = 20, y = 44, w = 34 + textW(str, 2);
+  const n = Math.min(str.length, Math.floor((t - from) * 34)), x = 20, y = WIDE ? 22 : 44, w = 34 + textW(str, 2);
   hud.rect(x - 7, y - 6, w, 26, P.dark, 0.78); hud.rect(x - 7, y + 20, w, 2, P.amber);
   const tri = (ox) => { for (let i = 0; i < 7; i++) hud.rect(x + ox + i, y + i, 1, 14 - 2 * i, P.amber); };
   if (icon === 'slow') tri(4); else if (icon === 'fast') { tri(0); tri(7); } else for (const o of [2, 9]) hud.rect(x + o, y, 4, 14, P.amber);
@@ -45,7 +46,7 @@ export function stamp(t, from, str, icon) {
 }
 /** Where we are: heading under the time stamp. */
 export function place(t, from, str) {
-  const n = Math.min(str.length, Math.floor((t - from) * 40)), x = 20, y = 71; if (n <= 0) return;
+  const n = Math.min(str.length, Math.floor((t - from) * 40)), x = 20, y = WIDE ? 49 : 71; if (n <= 0) return;
   hud.rect(x - 7, y - 4, 32 + n * 12, 22, P.ice, 0.94);
   for (const [i, j, w, h] of [[2, 0, 6, 2], [0, 2, 2, 6], [8, 2, 2, 6], [2, 8, 6, 2], [9, 9, 3, 3], [11, 11, 3, 3]]) hud.rect(x - 2 + i, y + j, w, h, P.dark); // magnifier
   text(hud, str.slice(0, n), x + 18, y, P.dark, 2);
@@ -53,7 +54,7 @@ export function place(t, from, str) {
 /** Soft out-of-focus shapes drifting past the lens, for depth. */
 export function motes(t, col, a = 1, n = 13) {
   for (let i = 0; i < n; i++) {
-    const r = 5 + ((i * 7) % 13), v = 14 + ((i * 11) % 23), x = ((((i * 67 + t * v * (i & 1 ? 1.6 : 1.1)) % 420) + 420) % 420) - 30, y = ((((i * 131 - t * v * 1.3 + 14 * Math.sin(t * 1.3 + i)) % 700) + 700) % 700) - 30;
+    const r = 5 + ((i * 7) % 13), v = 14 + ((i * 11) % 23), x = ((((i * 67 + t * v * (i & 1 ? 1.6 : 1.1)) % (LW + 60)) + LW + 60) % (LW + 60)) - 30, y = ((((i * 131 - t * v * 1.3 + 14 * Math.sin(t * 1.3 + i)) % (LH + 60)) + LH + 60) % (LH + 60)) - 30;
     for (let j = -r; j <= r; j += 1) { const w = Math.round(Math.sqrt(r * r - j * j)); hud.rect(x - w, y + j, 2 * w, 1, col, a * (0.07 + 0.05 * (i % 3))); }
   }
 }
@@ -72,7 +73,7 @@ export function event(t, a, b, str, tx, ty, lx, ly, tab, sub = '') {
 /** What it is: smaller anatomy tag. side 'l' or 'r' pins it to that margin at height ly. */
 export function tag(t, a, b, str, [tx, ty], side, ly) {
   if (t < a || t > b) return;
-  const g = smooth(a, a + 0.2, t), n = Math.floor((t - a - 0.12) * 38), w = str.length * 8 + 9, lx = side === 'l' ? 13 : 347 - w, ex = side === 'l' ? lx + w : lx;
+  const g = smooth(a, a + 0.2, t), n = Math.floor((t - a - 0.12) * 38), w = str.length * 8 + 9, lx = side === 'l' ? 13 : LW - 13 - w, ex = side === 'l' ? lx + w : lx;
   hline(tx, ty, lerp(tx, ex, g), lerp(ty, ly + 8, g), P.cream);
   hud.rect(tx - 2, ty - 2, 5, 5, P.dark); hud.rect(tx - 1, ty - 1, 3, 3, P.cream);
   if (n < 0) return;
