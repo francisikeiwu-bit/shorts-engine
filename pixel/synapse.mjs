@@ -147,7 +147,7 @@ export function makeSynapse() {
       if (kick) { p.vy += 110; p.vx += (p.x - CX) * 0.9; }
       if (p.up >= 0) { p.y -= 62 * dt; p.x = lerp(p.x, DATS[p.up], 0.3); if (p.y < BOT - 30) p.dead = true; continue; }
       if (p.rec >= 0) { const rx = RECS[p.rec]; p.x = lerp(p.x, rx, 0.35); p.y = lerp(p.y, spineTop(rx) - 19, 0.35); if (S() < dt * (ev.rate > 200 ? 0.7 : 1.5)) { taken[p.rec] = null; p.rec = -1; p.vy = -70; p.age = 0.2; } continue; }
-      p.vx += (S() - 0.5) * 1500 * dt; p.vy += (S() - 0.5) * 1500 * dt;
+      const jig = 1500 * dt * Math.sqrt(1 / 30 / dt); p.vx += (S() - 0.5) * jig; p.vy += (S() - 0.5) * jig;
       p.vx *= 1 - 2.2 * dt; p.vy *= 1 - 2.2 * dt;
       for (let gx = -1; gx <= 1; gx++) for (let gy = -1; gy <= 1; gy++) for (const q of grid.get(key(p.x + gx * 8, p.y + gy * 8)) || []) {
         if (q === p) continue; const dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy); if (d < 7.6) { const f = (7.6 - d) * 0.28, ux = d > 0.01 ? dx / d : S() - 0.5, uy = d > 0.01 ? dy / d : S() - 0.5; p.x += ux * f; p.y += uy * f; p.vx += ux * f * 5; p.vy += uy * f * 5; }
