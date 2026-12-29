@@ -2,13 +2,13 @@
 // node pixel/cover.mjs <first|years|adhd|life> out.png     (6 px per art pixel: 2160 x 3840 for Shorts and TikTok, 3840 x 2160 for `life`)
 // Apps crop covers: everything that matters stays inside the middle 3:4 (art rows 80 to 560).
 import { spawnSync } from 'node:child_process';
-import { Buf, text, textW, tone, clamp, lerp, smooth, noise, bayer, hex } from './lib.mjs';
+import { Buf, text, textW, tone, clamp, lerp, smooth, noise, fbm, bayer, hex } from './lib.mjs';
 import { P } from './palette.mjs';
 import { makeClub } from './club.mjs';
 import { makeHeart } from './heart.mjs';
 import { brain } from './avatar.mjs';
 import { makeStudy } from './study.mjs';
-import { person, headPoint, LOOK, LIGHT } from './people.mjs';
+import { person, headPoint, CAST } from './cast.mjs';
 
 const SC = 6;
 let W = 360, H = 640, c = new Buf(W, H);
@@ -41,7 +41,7 @@ function brand(y) {
 }
 function strap(str, y, k, col) { const w = textW(str, k); c.rect((W - w) / 2 - 11, y - 8, w + 22, 7 * k + 16, P.dark); c.rect((W - w) / 2 - 8, y - 5, w + 16, 7 * k + 10, col); text(c, str, Math.round((W - w) / 2), y, P.dark, k); }
 
-const CREAM = ['#8a4a5e', '#f0b98c', '#ffe2b4', '#fffaf0'].map(hex), ICE = ['#24508c', '#59a6dc', '#b4e6fa', '#ffffff'].map(hex), GOLD = ['#8a3c0c', '#ff9d1c', '#ffd45a', '#fffbdc'].map(hex), RED = ['#5e0a22', '#dd2f3c', '#ff7a5c', '#ffe0c4'].map(hex);
+const CREAM = ['#8a4a5e', '#f0b98c', '#ffe2b4', '#fffaf0'].map(hex), SOFT = ['#5c4470', '#e6b48c', '#ffd9a4', '#fff2d8'].map(hex), ICE = ['#24508c', '#59a6dc', '#b4e6fa', '#ffffff'].map(hex), GOLD = ['#8a3c0c', '#ff9d1c', '#ffd45a', '#fffbdc'].map(hex), RED = ['#5e0a22', '#dd2f3c', '#ff7a5c', '#ffe0c4'].map(hex);
 
 const make = {
   /** The person at the peak, skull see-through: the reward pathway floods the brain with dopamine. */
@@ -84,19 +84,23 @@ const make = {
     brand(88); title("WHY YOU'VE READ", 122, 3, CREAM);
     title('THIS LINE', 152, 5, CREAM); title('6 TIMES', 198, 7, GOLD);
   },
-  /** One person at every age, one gold thread running through every head. Widescreen. */
+  /** The sleep film: one girl asleep at every age of her life, under one moon, one quiet thread through every head. Widescreen. */
   life() {
     W = 640; H = 360; c = new Buf(W, H);
-    const SKY = ['#ffd27a', '#ff9d5c', '#e8607a', '#8a3f9e', '#3c2f8c', '#141a4e'].map(hex);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = clamp(x / W + (y / H - 0.5) * 0.1) * 5, i = Math.min(4, Math.floor(k)), f = Math.floor((k - i) * 6 + bayer(x, y)) / 6; c.set(x, y, SKY[i].map((v, q) => lerp(v, SKY[i + 1][q], Math.min(1, f)))); }
-    for (let i = 0; i < 46; i++) { const x = 400 + noise(i * 7.7, 2) * 330 | 0, y = noise(i * 3.3, 8) * 230 | 0; c.set(x, y, [230, 236, 255]); if (i % 6 === 0) c.glow(x, y, 6, [140, 160, 255], 0.5, 2); }
-    const age = [[LOOK.child(1.4), 50, 312, 0.5, 'day'], [LOOK.child(5), 146, 298, 0.52, 'day'], [LOOK.child(13), 252, 284, 0.55, 'day'], [LOOK.you(30, [0.3, 0.5, 0.74]), 360, 274, 0.58, 'day'], [LOOK.you(54, [0.34, 0.56, 0.42]), 468, 276, 0.58, 'lamp'], [LOOK.you(80, [0.56, 0.3, 0.5]), 574, 284, 0.57, 'lamp']];
-    const pose = ([l, x, y, size]) => ({ x, y, size: size / l.size, flip: true, face: 'rest', keySide: 1 }), pts = age.map((a) => headPoint(a[0], pose(a), 14, -78));
-    for (const a of [...age].reverse()) person(c, a[0], LIGHT[a[4]], 0, pose(a)); // youngest in front, so every face shows
-    for (let n = 0; n < 5; n++) for (let i = 0; i <= 120; i++) { const k = i / 120, x = lerp(pts[n][0], pts[n + 1][0], k), y = lerp(pts[n][1], pts[n + 1][1], k) - Math.sin(k * Math.PI) * 9; c.rect(Math.round(x) - 2, Math.round(y) - 2, 5, 5, P.dark, 0.5); }
-    for (let n = 0; n < 5; n++) for (let i = 0; i <= 120; i++) { const k = i / 120, x = lerp(pts[n][0], pts[n + 1][0], k), y = lerp(pts[n][1], pts[n + 1][1], k) - Math.sin(k * Math.PI) * 9; c.rect(Math.round(x) - 1, Math.round(y) - 1, 3, 3, P.dopamine[i % 12 < 4 ? 4 : 3]); if (i % 12 === 0) c.glow(x, y, 9, [255, 150, 30], 0.3, 3); }
-    pts.forEach(([x, y]) => { c.glow(x, y, 30, [255, 150, 30], 0.75, 5); for (let j = -7; j <= 7; j++) for (let i = -7; i <= 7; i++) { const d = Math.hypot(i, j); if (d < 7.4) c.set(x + i, y + j, d > 5.8 ? P.dopamine[1] : P.dopamine[i + j < 0 ? 4 : 3]); } });
-    title('A WHOLE LIFE', 24, 7, CREAM); title('IN ONE BRAIN', 86, 7, GOLD);
+    const SKY = ['#0a0d2a', '#121742', '#1d2358', '#2e2f6c', '#4a3f7c', '#6e5486'].map(hex);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) c.set(x, y, tone(SKY, y / H * 0.95 + (fbm(x * 0.008, y * 0.02) - 0.5) * 0.16, x, y, 1));
+    for (let i = 0; i < 110; i++) { const x = noise(i * 7.7, 2) * 760 - 60 | 0, y = noise(i * 3.3, 8) * 260 | 0; c.mix(x, y, [226, 230, 255], 0.35 + 0.6 * noise(i, 4)); if (i % 9 === 0) c.glow(x, y, 6, [130, 150, 240], 0.45, 2); }
+    const [mx, my, mr] = [566, 62, 30]; c.glow(mx, my, 105, [110, 120, 210], 0.42, 9);
+    for (let y = -mr; y <= mr; y++) for (let x = -mr; x <= mr; x++) if (Math.hypot(x, y) < mr) c.set(mx + x, my + y, tone(['#b9b2cc', '#d9d0dc', '#f2e8e0', '#fffaf0'].map(hex), 0.95 - Math.hypot(x + 8, y + 8) / 90 - (fbm(x * 0.09 + 5, y * 0.09) > 0.55 ? 0.3 : 0), x, y));
+    const MOON = { amb: [0.12, 0.11, 0.2], key: [0.86, 0.74, 0.76], rim: [0.36, 0.42, 0.85], fill: [0.5, 0.46, 0.66] };
+    const age = [[CAST.you(0.4), 50, 306, 0.47], [CAST.you(5), 150, 292, 0.5], [{ ...CAST.you(15, [0.62, 0.34, 0.5]), style: 'bun' }, 258, 282, 0.52], [CAST.you(28, [0.3, 0.46, 0.66]), 366, 274, 0.54], [CAST.you(52, [0.3, 0.5, 0.46]), 474, 276, 0.54], [CAST.you(80, [0.44, 0.36, 0.6]), 580, 282, 0.52]];
+    const pose = ([l, x, y, size]) => ({ x, y, size: size / l.size, flip: true, face: 'calm', keySide: 1, rot: 0.03 }), pts = age.map((a) => headPoint(a[0], pose(a), 14, -78));
+    for (const a of [...age].reverse()) person(c, { ...a[0], glasses: false }, MOON, 0, pose(a)); // youngest in front, so every face shows
+    const dot = (n, k) => [lerp(pts[n][0], pts[n + 1][0], k), lerp(pts[n][1], pts[n + 1][1], k) - Math.sin(k * Math.PI) * 9];
+    for (let n = 0; n < 5; n++) for (let i = 0; i <= 120; i++) { const [x, y] = dot(n, i / 120).map(Math.round); c.rect(x - 1, y - 1, 3, 3, P.dopamine[2]); c.set(x, y, P.dopamine[4]); if (i % 10 === 0) c.glow(x, y, 9, [255, 160, 60], 0.22, 3); }
+    pts.forEach(([x, y]) => { c.glow(x, y, 28, [255, 160, 60], 0.6, 6); for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) { const d = Math.hypot(i, j); if (d < 5.4) c.set(x + i, y + j, P.dopamine[d > 4 ? 2 : 4]); } });
+    title('A WHOLE LIFE', 24, 6, CREAM, { x: 40 }); title('IN ONE BRAIN', 76, 6, SOFT, { x: 40 });
+    text(c, 'A STORY TO FALL ASLEEP TO', 42, 132, P.dark, 2); text(c, 'A STORY TO FALL ASLEEP TO', 41, 131, hex('#cfd0ee'), 2);
   },
 };
 if (process.argv[1]?.endsWith('cover.mjs')) {
