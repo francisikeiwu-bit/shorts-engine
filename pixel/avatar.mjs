@@ -28,7 +28,7 @@ export function brain(b, { ox = 0, oy = 0, k = 1, rp = P.brain, stem = true, see
   const cer = polyField(m(CEREBRUM), N, N, 2), tem = polyField(m(TEMPORAL), N, N, 2), cb = polyField(m(CEREBEL), N, N, 2);
   const F = folds(s, s * 2, seed), at = (x, y) => F[clamp(y | 0, 0, N - 1) * N + clamp(x | 0, 0, N - 1)];
   const q = (x, y) => [(x - 90) * k + 90 + ox, (y - 90) * k + 90 + oy], [ax, ay] = q(101, 112), [bx, by] = q(112, 152);
-  const st = (x, y) => (stem ? -capsule(x, y, ax, ay, bx, by, 9 * k, 6 * k) : -9);
+  const st = (x, y) => (stem ? -capsule(x, y, ax, ay, bx, by, 9 * k, 6 * k) : -999);
   const dome = (e, r) => Math.sqrt(1 - (1 - clamp(e / r)) ** 2);
   const lobe = (f) => (x, y) => dome(f(x, y), 8 * k) * (0.3 + 0.7 * (0.5 + 0.5 * at(x, y)));
   const cbh = (x, y) => dome(cb(x, y), 8 * k) * (0.55 + 0.45 * Math.sin((y - 0.0022 * (x - 132 * k - ox) ** 2 * 4) * 1.35 / Math.max(k, 0.8)));
