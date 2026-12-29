@@ -90,7 +90,7 @@ function noseShot(t, opt) {
   tag(t, a + 1.25, z, 'BLOOD VESSEL', A(236, 523), 'r', 510); tag(t, a + 1.4, z, 'SEPTUM CARTILAGE', A(150, 676), 'l', 566);
   if (t < POWDER) stamp(t, NOSE, 'NORMAL', 'pause'); else if (t < CLAMP) stamp(t, POWDER, 'SLOW', 'slow'); else stamp(t, CLAMP, '3 MINUTES', 'fast');
   place(t, NOSE + 0.1, 'INSIDE THE NOSE');
-  event(u, 0.62, 2.3, 'COCAINE LANDS', ...A(206, nose.mt(206) - 18), 24, 118, P.ice, 'DISSOLVES IN THE MUCUS'); tag(u, 0.9, 2.3, 'MUCUS', A(300, nose.mt(300) - 18), 'r', 190);
+  event(u, 0.62, 2.3, 'C*CAINE LANDS', ...A(206, nose.mt(206) - 18), 24, 118, P.ice, 'DISSOLVES IN THE MUCUS'); tag(u, 0.9, 2.3, 'MUCUS', A(300, nose.mt(300) - 18), 'r', 190);
   event(u, 2.45, 4.0, 'SOAKS INTO BLOOD', ...A(281, 420), 100, 118, P.ice, 'THROUGH THE CAPILLARIES'); tag(u, 2.7, 4.0, 'CAPILLARY', A(159, 420), 'l', 250); tag(u, 2.9, 4.0, 'BLOOD VESSEL', A(236, 523), 'r', 540);
   event(u, 4.15, 5.55, 'NERVE NUMBED', ...A(190, 440), 130, 118, P.amber, 'PAIN SIGNALS BLOCKED'); tag(u, 4.4, 5.55, 'NERVE', A(196, 560), 'l', 520);
   const k = CLAMP - POWDER;
@@ -107,7 +107,7 @@ function synShot(t, opt) {
   motes(t, P.axon[5], smooth(SYN, SYN + 0.6, t)); place(t, (off ? FADE : SYN) + 0.1, 'BETWEEN BRAIN CELLS');
   if (off) {
     stamp(t, FADE, '90 MINUTES', 'fast');
-    event(t, FADE + 0.3, FADE + 1.85, 'COCAINE WEARS OFF', ...A(syn.DATS[2], 366), 60, 118, P.ice, 'THE PUMPS SWITCH BACK ON'); tag(t, FADE + 0.6, FADE + 1.85, 'TRANSPORTER', A(syn.DATS[0], 372), 'l', 260);
+    event(t, FADE + 0.3, FADE + 1.85, 'C*CAINE WEARS OFF', ...A(syn.DATS[2], 366), 60, 118, P.ice, 'THE PUMPS SWITCH BACK ON'); tag(t, FADE + 0.6, FADE + 1.85, 'TRANSPORTER', A(syn.DATS[0], 372), 'l', 260);
     event(t, FADE + 1.95, CRASH - W, 'DOPAMINE DRAINS AWAY', ...A(220, 418), 60, 118, P.vein[4], 'THE RECEPTORS FALL QUIET'); tag(t, FADE + 2.2, CRASH - W, 'DOPAMINE RECEPTOR', A(302, 456), 'r', 500); return;
   }
   const a = SYN, z = SYN + 2.5;
@@ -120,7 +120,7 @@ function synShot(t, opt) {
   if (t < COKE) stamp(t, SYN, 'NORMAL', 'pause'); else stamp(t, COKE, '20 MINUTES', 'fast');
   event(t, SYN + 2.6, SYN + 3.45, 'DOPAMINE', ...A(syn.SITE[1] + 2, 398), 150, 118, P.amber, 'THE REWARD MESSENGER');
   event(t, SYN + 3.5, COKE + 0.1, 'TRANSPORTER', ...A(syn.DATS[1], 366), 110, 118, P.dat[3], 'VACUUMS DOPAMINE UP');
-  event(t, COKE + 0.42, DROP + 0.75, 'TRANSPORTER BLOCKED', ...A(syn.DATS[2], 383), 60, 118, P.ice, 'COCAINE JAMS THE PUMP');
+  event(t, COKE + 0.42, DROP + 0.75, 'TRANSPORTER BLOCKED', ...A(syn.DATS[2], 383), 60, 118, P.ice, 'C*CAINE JAMS THE PUMP');
   event(t, DROP + 1.0, LIT - W, 'DOPAMINE FLOOD', ...A(240, 416), 120, 118, P.amber, 'NOWHERE LEFT TO GO');
 }
 
