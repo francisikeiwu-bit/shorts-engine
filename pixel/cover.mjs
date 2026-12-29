@@ -67,14 +67,14 @@ const make = {
     N.forEach(([x, y], n) => { const r = [11, 13, 16][n]; s.glow(x, y, r * 3.2, [255, 150, 30], 0.8, 5); for (let i = 0; i < 14; i++) { const a = i * 2.4 + n, q = Math.sqrt(i / 14) * r, X = x + Math.cos(a) * q, Y = y + Math.sin(a) * q * 0.85; for (let j = -4; j <= 4; j++) for (let p = -4; p <= 4; p++) { const d = Math.hypot(p, j); if (d < 4.4) s.set(X + p, Y + j, d > 3.3 ? P.dopamine[1] : P.dopamine[p + j < 0 ? 4 : 3]); } } });
     shot(s, 238, 392, 1.12);
     veil([26, 6, 44], (x, y) => 0.92 * smooth(265, 140, y) + 0.8 * smooth(520, 640, y));
-    brand(88); title('YOUR FIRST LINE OF', 124, 3, CREAM); title('COCAINE', 156, 7, ICE); title('FROM THE INSIDE', 220, 3, CREAM);
+    brand(88); title('YOUR FIRST LINE OF', 124, 3, CREAM); title('C*CAINE', 156, 7, ICE); title('FROM THE INSIDE', 220, 3, CREAM);
   },
   /** The heart years later: the main artery blocked, the muscle below it dying. */
   years() {
     const s = makeHeart().draw(0.32, { beat: 0, tight: 0.4, clot: 1, dead: 0.72, flow: 0.5 });
     shot(s, 236, 372, 1.12);
     veil([14, 5, 24], (x, y) => 0.95 * smooth(300, 170, y) + 0.85 * smooth(560, 640, y) + 0.5 * smooth(140, 240, Math.hypot(x - 180, (y - 390) * 0.8)));
-    brand(88); title('WHAT YEARS OF', 122, 4, CREAM); title('COCAINE', 162, 7, RED); title('DO TO YOUR BODY', 226, 3, CREAM);
+    brand(88); title('WHAT YEARS OF', 122, 4, CREAM); title('C*CAINE', 162, 7, RED); title('DO TO YOUR BODY', 226, 3, CREAM);
   },
   /** The page is open, the phone wins. */
   adhd() {
