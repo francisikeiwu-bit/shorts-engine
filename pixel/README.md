@@ -20,3 +20,7 @@ node pixel/cocaine.mjs --still 1.2,6.5,25 /tmp/still_        # check single mome
 ```
 
 Every body scene labels the anatomy on screen (`tag`) as well as the events (`event`).
+
+## The hour-long bedtime version
+
+`night.txt` (script) > `night.py model_dir wav_dir [woman|man]` (free Kokoro voice, writes `night.json` with every timing) > `night_sound.py wav_dir out.wav` (sleep music per age under the voice) > `CRF=32 PRESET=fast night_render.py out_dir` (one HEVC file per scene, resumable, about 80 minutes on 4 cores) > join with ffmpeg `concat`. Scenes and labels are in `night.mjs`, people in `cast.mjs`, organs in `flesh.mjs`. Check stills with `node night.mjs --shots id:0.8 dir`. Each shot must be rendered whole, because the synapse is a running simulation.
