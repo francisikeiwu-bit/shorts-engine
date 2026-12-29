@@ -8,7 +8,8 @@ Everything is drawn by code: no image files, no paid services.
 - `stage.mjs`: camera, wipe, time stamps, event labels, anatomy tags, brackets, video output
 - `cocaine.mjs`: the single-use cocaine episode: scenario, route, whole body, brain, systemic effects, back to the person with a window onto the organ behind each reaction (`inset`), then it wears off
 - `chronic.mjs`: the same episode, a look at where the damage will happen, then weeks, months and years of use, ending in a heart attack
-- `adhd.mjs`: ADHD, part one; `sound_adhd.py` is a placeholder track; `network.mjs`: prefrontal network, signal against noise; `makeClub('desk')`: the bedroom and its person
+- `adhd.mjs`, `sound_adhd.py`: ADHD, part one; `study.mjs`: its bedroom and its person, seen whole; `network.mjs`: prefrontal network, signal against noise
+- `life.mjs` (widescreen, 10 minutes), `sound_life.py`, `narrate.py`: a whole life in one brain; `people.mjs` + `figure.mjs`: one family at every age; `sets.mjs`: places; `mind.mjs`, `tissue.mjs`: brain and tissue scenes
 - `synth.py`: shared synth kit; `sound_chronic.py`: the chronic soundtrack
 - `sound_cocaine.py`: its soundtrack and effects, synthesised (numpy, scipy)
 

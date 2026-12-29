@@ -101,7 +101,7 @@ export async function run(frame, dur, argv) {
     return;
   }
   const a = Math.round(Number(argv[1]) * FPS), b = Math.min(Math.round(dur * FPS), Math.round(Number(argv[2]) * FPS));
-  const p = encode(['-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-threads', '2', '-vf', 'scale=out_color_matrix=bt709', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', argv[3]]);
+  const p = encode(['-c:v', 'libx264', '-preset', 'medium', '-crf', process.env.CRF || '17', '-threads', process.env.THREADS || '2', '-vf', 'scale=out_color_matrix=bt709', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', argv[3]]);
   for (let f = a; f < b; f++) { frame(f / FPS); if (!p.stdin.write(Buffer.from(out.d))) await new Promise((r) => p.stdin.once('drain', r)); }
   p.stdin.end(); await new Promise((r) => p.on('close', r));
 }
