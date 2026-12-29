@@ -1,7 +1,7 @@
 // ADHD, part one: one page to read. Desk, eye, brain networks, prefrontal synapse, network, reward, body, back to the person.
 import { BEAT, clamp, lerp, smooth, TAU } from './lib.mjs';
 import { P } from './palette.mjs';
-import { makeClub, deskSpots } from './club.mjs';
+import { makeStudy, spots } from './study.mjs';
 import { makeEye } from './eye.mjs';
 import { makeBrain, NAC, PFC, VTA, at as inHead } from './brain.mjs';
 import { makeSynapse } from './synapse.mjs';
@@ -13,16 +13,16 @@ const BAR = 4 * BEAT, DUR = 32 * BAR, W = 0.33, TEAL = [60, 210, 170], ROSE = [2
 const [EYE, BRAIN, SYN, NET, BUZZ, REWARD, BODY, BACK, LOCK, DAWN] = [2, 4, 8, 11, 14.5, 16, 19, 21, 27, 29].map((b) => b * BAR);
 const pulse = (t) => Math.exp(-7 * ((t % BEAT) / BEAT));
 const made = {}, get = (k, f) => (made[k] ??= f());
-const room = () => get('room', () => makeClub('desk')), brain = () => get('brain', makeBrain), net = () => get('net', makeNetwork), body = () => get('body', makeBody);
+const room = () => get('room', () => makeStudy()), brain = () => get('brain', makeBrain), net = () => get('net', makeNetwork), body = () => get('body', makeBody);
 
 function deskShot(t, opt) {
-  const u = t, k = smooth(0, 1.2, u), p = { x: 266 + Math.sin(t * 1.6) * 1.5, y: lerp(352, 372, k) + pulse(t) * 2, rot: lerp(-0.24, -0.44, k) }, e = room().point(p, -74, -40), c = cam([[0, 200, 400, 1.12], [2.4, 196, 400, 1.24], [EYE, e[0], e[1], 7]], t);
-  project(room().draw(t, p, { page: t / BEAT, beat: pulse(t) * 0.3 }), c, t, { ...opt, sway: 0 }); if (opt.x1 !== undefined) return;
-  stamp(t, 0, '11 PM', 'pause'); event(t, 0.25, 2.3, 'ONE PAGE TO READ', ...toScreen(c, ...deskSpots.book), 24, 112, P.amber, 'THE EXAM IS NEXT WEEK');
-  if (t > 2.3) brackets(...toScreen(c, ...e), lerp(70, 28, smooth(2.3, 2.6, t)) * (1 + 5 * smooth(2.9, EYE, t)));
+  const o = { page: t / BEAT, beat: pulse(t) * 0.3, hour: 23, tilt: 0.03 * Math.sin(t * 1.6), slump: 1 - smooth(0, 1.2, t) }, e = room().point(o, -74, -40), c = cam([[0, 220, 390, 0.86], [2.3, 214, 390, 0.98], [EYE, e[0], e[1], 9]], t);
+  project(room().draw(t, o), c, t, { ...opt, sway: 0 }); if (opt.x1 !== undefined) return;
+  stamp(t, 0, '11 PM', 'pause'); event(t, 0.25, 2.3, 'ONE PAGE TO READ', ...toScreen(c, ...spots.book), 24, 112, P.amber, 'THE EXAM IS NEXT WEEK');
+  if (t > 2.3) brackets(...toScreen(c, ...e), lerp(60, 26, smooth(2.3, 2.6, t)) * (1 + 5 * smooth(2.9, EYE, t)));
 }
 function eyeShot(t, opt) {
-  const u = t - EYE, eye = get('eye', () => makeEye({ iris: ['#0d2420', '#1d4d42', '#35806a', '#69b591', '#aee0b8', '#ecffe0'], brow: [[92, 36, 18], [168, 82, 34], [116, 48, 22]] })), c = cam([[EYE - W, 220, 372, 1], [BRAIN - 0.5, 220, 372, 1.12], [BRAIN, 219, 358, 2.4]], t), A = (a) => toScreen(c, ...eye.pupil(...a));
+  const u = t - EYE, eye = get('eye', () => makeEye({ iris: ['#0d2420', '#1d4d42', '#35806a', '#69b591', '#aee0b8', '#ecffe0'], brow: [[24, 18, 26], [58, 42, 50], [36, 26, 34]] })), c = cam([[EYE - W, 220, 372, 1], [BRAIN - 0.5, 220, 372, 1.12], [BRAIN, 219, 358, 2.4]], t), A = (a) => toScreen(c, ...eye.pupil(...a));
   project(eye.draw(t, { read: t / BAR, pupil: 0.15, beat: pulse(t), shut: Math.exp(-(((u - 2.15) / 0.06) ** 2)) }), c, t, { ...opt, sway: 0 }); if (opt.x1 !== undefined) return;
   stamp(t, 0, '11 PM', 'pause'); place(t, EYE + 0.1, 'THE EYE'); tag(u, 0.15, 3.2, 'IRIS', A([60, 0.6]), 'r', 480); tag(u, 0.3, 3.2, 'PUPIL', A([8, 2.4]), 'l', 480);
   event(u, 0.5, BRAIN - EYE - W, 'THE WORDS GO IN', ...A([30, -1.4]), 40, 118, P.ice, 'THE EYES ARE NOT THE PROBLEM');
@@ -54,11 +54,10 @@ function netShot(t, opt) {
   event(u, 2.35, 4.4, 'NOISE GETS IN', ...A(N.CROWD[1]), 40, 118, ROSE, 'EVERY OTHER CELL TALKS AT ONCE'); event(u, 4.45, z, 'THOUGHT LOST', ...A(N.CHAIN[3]), 90, 118, P.vein[4], 'THE CHAIN BREAKS MID SENTENCE');
 }
 function buzzShot(t, opt) {
-  const u = t - BUZZ, turn = smooth(0.75, 1.3, u), p = { x: 266 - turn * 10, y: 366 + pulse(t) * 3, rot: lerp(-0.4, -0.52, turn), high: u > 1.15 }, ph = deskSpots.phone, c = cam([[BUZZ - W, 200, 400, 1.12], [BUZZ + 0.7, 180, 430, 1.2], [REWARD - 0.7, 170, 440, 1.3], [REWARD, inTheHead(p)[0], inTheHead(p)[1], 6]], t);
-  project(room().draw(t, p, { page: 0, phone: smooth(0.4, 0.55, u), beat: pulse(t) * 0.4 }), c, t, { ...opt, sway: 0 }); if (opt.x1 !== undefined) return;
-  stamp(t, BUZZ, '4 MINUTES', 'fast'); event(u, 0.5, REWARD - BUZZ - W, 'BUZZ', ...toScreen(c, ph[0], ph[1] - 20), 24, 440, P.ice, 'THREE NEW MESSAGES');
+  const u = t - BUZZ, turn = smooth(0.75, 1.3, u), o = { page: 0, phone: smooth(0.4, 0.55, u), look: turn, tilt: 0.1 * turn, face: u > 1.15 ? 'smile' : 'rest', beat: pulse(t) * 0.4, hour: 23 + 4 / 60, slump: 0.5 * turn }, h = room().point(o, 0, -60), c = cam([[BUZZ - W, 240, 420, 1.0], [BUZZ + 0.7, 300, 430, 1.25], [REWARD - 0.7, 280, 420, 1.3], [REWARD, h[0], h[1], 7]], t);
+  project(room().draw(t, o), c, t, { ...opt, sway: 0 }); if (opt.x1 !== undefined) return;
+  stamp(t, BUZZ, '4 MINUTES', 'fast'); event(u, 0.5, REWARD - BUZZ - W, 'BUZZ', ...toScreen(c, spots.phone[0], spots.phone[1] - 22), 60, 470, P.ice, 'THREE NEW MESSAGES');
 }
-const inTheHead = (p) => room().point(p, 0, -60);
 function rewardShot(t, opt) {
   const u = t - REWARD, hit = smooth(2.7, 3.3, u), c = cam([[REWARD - W, 200, 260, 1.15], [REWARD + 2.4, 196, 254, 1.3], [REWARD + 3.2, 190, 250, 1.5], [BODY - 0.5, 186, 246, 1.58], [BODY, 230, 330, 1]], t), A = (p) => toScreen(c, ...p), z = BODY - REWARD - W;
   project(brain().draw(t, { path: hit > 0 ? 1 : 0.3, flood: hit * 0.9, dim: 0.55, beat: pulse(t) * lerp(0.35, 1, hit) }), c, t, { ...opt, sway: 1.5 }); if (opt.x1 !== undefined) return;
@@ -73,23 +72,25 @@ function bodyShot(t, opt) {
   event(u, 1.2, z, 'LEG STARTS BOUNCING', ...A(196, 450), 40, 118, TEAL, 'MOVEMENT CLIMBS WITH THE EFFORT'); tag(u, 1.7, z, 'MOTOR NERVE', A(247, 470), 'r', 480);
 }
 function backShot(t, opt) {
-  const u = t - BACK, L = 2 * BAR, i = Math.min(2, Math.max(0, Math.floor(u / L))), v = u - i * L, jig = i === 1 ? 7 * Math.abs(Math.sin((t / BEAT) * Math.PI * 2)) : 0, look = i === 2 ? smooth(0.2, 0.9, v) : 0, drift = i === 0 ? smooth(0.9, 1.9, v) : 0;
-  const p = { x: 266 - look * 10, y: lerp(368, 344, drift) - jig + pulse(t) * 3 + look * 4, rot: lerp(-0.42, -0.1, drift) - look * 0.12, high: i === 2 && v > 0.8 }, c = cam([[BACK - W, 200, 380, 1.02], [LOCK, 186, 388, 1.12]], t);
-  project(room().draw(t, p, { page: i ? 1 : 1 + (v < 1 ? 0 : 0), phone: i === 2 ? 1 : 0.35, beat: pulse(t) * 0.4 }), c, t, { ...opt, sway: 0 }); if (opt.x1 !== undefined) return;
+  const u = t - BACK, L = 2 * BAR, i = Math.min(2, Math.max(0, Math.floor(u / L))), v = u - i * L, drift = i === 0 ? smooth(0.9, 1.9, v) : 0, grab = i === 2 ? smooth(0.2, 0.9, v) : 0;
+  const p = { page: 1, beat: pulse(t) * 0.4, hour: 23 + 20 / 60, slump: drift, tilt: 0.16 * drift + 0.1 * grab, look: grab, reach: grab, jig: i === 1 ? Math.sin((t / BEAT) * Math.PI * 4) : 0, phone: i === 2 ? 1 : 0.35, face: i === 2 && v > 0.8 ? 'smile' : 'rest' };
+  const c = cam([[[BACK - W, 210, 390, 0.94], [BACK + L, 200, 380, 1.12]], [[BACK + L, 220, 440, 0.96], [BACK + 2 * L, 226, 500, 1.12]], [[BACK + 2 * L, 230, 400, 1.02], [LOCK, 262, 400, 1.2]]][i], t);
+  project(room().draw(t, p), c, t, { ...opt, sway: 0 }); if (opt.x1 !== undefined) return;
   stamp(t, BACK, '20 MINUTES', 'fast'); const H = (x, y) => toScreen(c, ...room().point(p, x, y)), z = i === 2 ? L - W : L;
-  if (i === 0) inset(v, 0.25, z, brain().draw(t, { task: 0.3, drift: 1, dim: 0.6, beat: pulse(t) }), [214, 200], 0.42, H(-60, -90));
-  if (i === 1) inset(v, 0.05, z, body().draw(t, { beat: pulse(t), phase: t, nerves: 1 }), [220, 470], 0.36, toScreen(c, 230, 620));
-  if (i === 2) inset(v, 0.05, z, brain().draw(t, { path: 1, flood: 1, dim: 0.55, beat: pulse(t) }), [NAC[0] + 10, NAC[1] - 20], 0.7, H(-60, -90));
-  if (i === 0) event(v, 0.3, z, 'SAME LINE AGAIN', ...toScreen(c, ...deskSpots.book), 14, 112, ROSE, 'THE DAYDREAM NETWORK CUT ACROSS IT');
-  if (i === 1) event(v, 0.05, z, 'CANNOT SIT STILL', ...toScreen(c, 260, 600), 14, 112, TEAL, 'MOVEMENT RISES WHEN FOCUS IS HARD');
-  if (i === 2) event(v, 0.05, z, 'CHECKS THE PHONE', ...toScreen(c, ...deskSpots.phone), 14, 112, P.amber, 'REWARD NOW BEATS REWARD LATER');
+  if (i === 0) inset(v, 0.25, z, brain().draw(t, { task: 0.3, drift: 1, dim: 0.6, beat: pulse(t) }), [214, 200], 0.42, H(-60, -90), 240);
+  if (i === 1) inset(v, 0.05, z, body().draw(t, { beat: pulse(t), phase: t, nerves: 1 }), [220, 470], 0.36, toScreen(c, ...spots.knee), 240);
+  if (i === 2) inset(v, 0.05, z, brain().draw(t, { path: 1, flood: 1, dim: 0.55, beat: pulse(t) }), [NAC[0] + 10, NAC[1] - 20], 0.7, H(-60, -90), 240);
+  if (i === 0) event(v, 0.3, z, 'SAME LINE AGAIN', ...toScreen(c, ...spots.book), 14, 112, ROSE, 'THE DAYDREAM NETWORK CUT ACROSS IT');
+  if (i === 1) event(v, 0.05, z, 'CANNOT SIT STILL', ...toScreen(c, ...spots.knee), 14, 112, TEAL, 'MOVEMENT RISES WHEN FOCUS IS HARD');
+  if (i === 2) event(v, 0.05, z, 'CHECKS THE PHONE', ...toScreen(c, 322, 440), 14, 112, P.amber, 'REWARD NOW BEATS REWARD LATER');
 }
 function dawnShot(t, opt) {
-  const u = t - DAWN, sun = smooth(0.2, 2.4, u), up = smooth(3.2, 3.8, u), p = { x: 262, y: lerp(372, 350, up) + pulse(t) * 2, rot: lerp(-0.46, -0.2, up), high: u < 3.3 }, c = cam([[DAWN - W, 186, 400, 1.12], [DUR - 0.8, 186, 392, 1.16], [DUR, 200, 400, 1.12]], t), end = smooth(DUR - 0.8, DUR - 0.1, t);
-  project(room().draw(t, p, { page: 0, phone: 1 - smooth(3.2, 3.5, u), dawn: sun * (1 - end), beat: pulse(t) * 0.3 }), c, t, { ...opt, sway: 0 }); if (opt.x1 !== undefined) return;
+  const u = t - DAWN, sun = smooth(0.2, 2.4, u), up = smooth(3.2, 3.8, u), end = smooth(DUR - 0.8, DUR - 0.1, t), p = { page: 0, phone: 1 - smooth(3.2, 3.5, u), dawn: sun * (1 - end), beat: pulse(t) * 0.3, reach: 1 - up, look: 1 - up, face: u < 3.3 ? 'smile' : 'rest', slump: up * (1 - end), hour: end > 0.5 ? 23 : 5 };
+  const c = cam([[DAWN - W, 262, 400, 1.2], [DAWN + 3, 240, 390, 1.06], [DUR - 0.8, 220, 390, 0.9], [DUR, 220, 390, 0.86]], t);
+  project(room().draw(t, p), c, t, { ...opt, sway: 0 }); if (opt.x1 !== undefined) return;
   if (t < DUR - 0.7) stamp(t, DAWN, '5 AM', 'fast'); const H = (x, y) => toScreen(c, ...room().point(p, x, y));
-  if (u < 3.0) inset(u, 0.2, 3.0, net().draw(t, { tune: 1, beat: pulse(t) }), [220, 330], 0.3, H(-60, -90));
-  event(u, 0.2, 3.0, 'HYPERFOCUS', ...H(-74, -40), 14, 112, P.amber, 'EVERYTHING ELSE DISAPPEARED'); event(u, 3.3, DUR - DAWN - 0.6, 'STILL ON PAGE ONE', ...toScreen(c, ...deskSpots.book), 14, 112, P.ice);
+  if (u < 3.0) inset(u, 0.2, 3.0, net().draw(t, { tune: 1, beat: pulse(t) }), [220, 330], 0.3, H(-60, -90), 240);
+  event(u, 0.2, 3.0, 'HYPERFOCUS', ...H(-74, -40), 14, 112, P.amber, 'EVERYTHING ELSE DISAPPEARED'); event(u, 3.3, DUR - DAWN - 0.6, 'STILL ON PAGE ONE', ...toScreen(c, ...spots.book), 14, 112, P.ice);
 }
 
 const SHOTS = [[0, deskShot], [EYE, eyeShot], [BRAIN, brainShot], [SYN, synShot], [NET, netShot], [BUZZ, buzzShot], [REWARD, rewardShot], [BODY, bodyShot], [BACK, backShot], [LOCK, netShot], [DAWN, dawnShot]];
