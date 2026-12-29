@@ -140,15 +140,20 @@ export const POSE = {
     }
   }
 /** o: x, y = ground under the hips; seat = how high the hips are when sitting; carry(b, hand, elbow) draws what the arms hold, between body and near arm. */
-export function figure(b, look, light, t, { x, y, H, pose, flip = false, trousers, shoes, face = 'rest', rot = 0, tear = 0, keySide = -1, seat = null, carry = null, skirt = look.skirt || 0 }) {
+export function figure(b, look, light, t, { x, y, H, pose, flip = false, trousers, shoes, face = 'rest', rot = 0, tear = 0, keySide = flip ? 1 : -1, seat = null, headAt = null, hands: grab = null, feet = null, carry = null, skirt = look.skirt || 0 }) {
   const L = LIGHT[light] || light, f = flip ? 1 : -1, bb = look.baby, wd = look.wide || 1, leg = lerp(0.47, 0.33, bb) * H, tor = lerp(0.29, 0.31, bb) * H, headH = lerp(0.15, 0.275, bb) * H, k = lerp(1, 1.16, bb) * H, armL = lerp(0.35, 0.27, bb) * H, TR = trousers || look.legs || [0.3, 0.34, 0.52], SH = shoes || look.shoes || [0.7, 0.62, 0.58];
+  const S = headH / 292, hr = rot - pose.lean * 0.5, ny0 = unY(bb, 152), nx0 = 70; pose = { ...pose, arm: [...pose.arm], fore: [...pose.fore], thigh: [...pose.thigh], shin: [...pose.shin] };
+  if (headAt) { const a = pose.lean; x = headAt[0] - (f * Math.sin(a) * tor + f * (nx0 * Math.cos(hr) - ny0 * Math.sin(hr)) * S - f * 40 * Math.sin(hr) * S); seat = headAt[1] - (-Math.cos(a) * tor - (nx0 * Math.sin(hr) + ny0 * Math.cos(hr)) * S - 40 * Math.cos(hr) * S); }
   const go = (p, a, l) => [p[0] + f * Math.sin(a) * l, p[1] + Math.cos(a) * l], hip = [x, seat !== null ? seat : y - (pose.sit ? leg * 0.53 : leg * 0.985) - pose.bob * H + (pose.drop || 0) * H], up = (l) => [hip[0] + f * Math.sin(pose.lean) * l, hip[1] - Math.cos(pose.lean) * l], neck = up(tor), mark = new Uint8Array(b.w * b.h);
   const solid = (parts, o = {}) => shape(b, L, parts, { keySide, mark, ...o, blend: (o.blend ?? 0.02) * H });
+  // hands and feet that must touch something are solved backwards from the thing they touch
+  const bend = (p, to, l1, l2, way) => { const dx = (to[0] - p[0]) * f, dy = to[1] - p[1], d = clamp(Math.hypot(dx, dy), Math.abs(l1 - l2) + 0.5, l1 + l2 - 0.5), a = Math.atan2(dx, dy) + way * Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1)), m = [Math.sin(a) * l1, Math.cos(a) * l1]; return [a, Math.atan2(dx - m[0], dy - m[1])]; };
+  if (grab) grab.forEach((g, i) => { if (g) [pose.arm[i], pose.fore[i]] = bend(up(tor * 0.86), g, armL * 0.48, armL * 0.43 + 0.02 * k, -1); }); if (feet) feet.forEach((g, i) => { if (g) [pose.thigh[i], pose.shin[i]] = bend(hip, g, leg * 0.5, leg * 0.44, 1); });
   const lw = 1 + (wd - 1) * 0.6, legs = (i, dark) => { const kn = go(hip, pose.thigh[i], leg * 0.5), an = go(kn, pose.shin[i], leg * 0.44), ft = pose.foot ? pose.foot[i] : 0, toe = [an[0] + f * 0.052 * k * Math.cos(ft), an[1] + 0.016 * k + 0.05 * k * Math.sin(ft)]; const sk = look.bare || skirt ? look.skin : TR;
     solid([[[an[0] - f * 0.006 * k, an[1] + 0.012 * k], toe, 0.02 * k, 0.0155 * k, SH]], { dark, soleY: ft ? null : an[1] + 0.03 * k }); solid([[hip, kn, 0.05 * k * lw, 0.035 * k * lw, sk], [kn, an, 0.034 * k * lw, 0.0215 * k, sk]], { dark, blend: 0.012, join: [hip, 0.075 * k] }); return [kn, an]; };
   const sh = up(tor * 0.86), hands = [], elbows = [], arms = (i, dark) => { const el = go(sh, pose.arm[i], armL * 0.48), hn = go(el, pose.fore[i], armL * 0.43), cl = look.cloth, cuff = [lerp(el[0], hn[0], 0.86), lerp(el[1], hn[1], 0.86)], tip = go(hn, pose.fore[i] + 0.12, 0.034 * k), th = go(hn, pose.fore[i] + 0.8, 0.02 * k);
     solid([[cuff, hn, 0.0135 * k, 0.0165 * k, look.skin], [hn, tip, 0.0165 * k, 0.0095 * k, look.skin], [hn, th, 0.008 * k, 0.0065 * k, look.skin]], { dark, blend: 0.006 }); solid([[sh, el, 0.033 * k * lw, 0.024 * k * lw, cl], [el, cuff, 0.024 * k * lw, 0.0185 * k, cl]], { dark, blend: 0.01, join: [sh, 0.05 * k] }); hands[i] = tip; elbows[i] = el; };
-  const S = headH / 292, nb = up(tor * 1.0), hr = rot - pose.lean * 0.5, ny0 = unY(bb, 152), nx0 = 70, hx = nb[0] - (-f) * (nx0 * Math.cos(-hr * -1) - ny0 * Math.sin(hr)) * S, hy = nb[1] - (nx0 * Math.sin(hr) + ny0 * Math.cos(hr)) * S, HP = { x: hx, y: hy, rot: hr, size: S / look.size, flip, body: false, face, tear, keySide, cut: 200 };
+  const nb = up(tor * 1.0), hx = nb[0] - (-f) * (nx0 * Math.cos(hr) - ny0 * Math.sin(hr)) * S, hy = nb[1] - (nx0 * Math.sin(hr) + ny0 * Math.cos(hr)) * S, HP = { x: hx, y: hy, rot: hr, size: S / look.size, flip, body: false, face, tear, keySide, cut: 200 };
   if (!pose.oneArm) arms(1, 0.6); legs(1, 0.66); person(b, look, L, t, HP);
   const ln = legs(0, 1);
   if (skirt) { const mid = pose.sit ? [lerp(hip[0], ln[0][0], 0.92), lerp(hip[1], ln[0][1], 0.92)] : [hip[0] + f * 0.006 * H, hip[1] + skirt * H]; solid([[hip, mid, 0.062 * k * wd, pose.sit ? 0.05 * k : 0.078 * k * wd, look.legs || cl]].concat(pose.sit ? [[mid, [mid[0] + f * 0.006 * H, mid[1] + skirt * 0.62 * H], 0.05 * k, 0.052 * k, look.legs || cl]] : []), { blend: 0.012, join: [hip, 0.07 * k] }); }
@@ -157,18 +162,19 @@ export function figure(b, look, light, t, { x, y, H, pose, flip = false, trouser
   if (STYLE[look.style] !== 'curls') person(b, look, L, t, { ...HP, only: 'hair' });
   if (carry) { const el = go(sh, pose.arm[0], armL * 0.48), hn = go(el, pose.fore[0], armL * 0.43); carry(b, hn, el, S); }
   arms(0, 1);
-  return { hand: hands[0], elbow: elbows[0], hip, neck: nb, head: headPoint(look, HP, 0, -40), pose: HP, S, knee: ln[0], foot: ln[1], shoulder: sh };
+  return { hand: hands[0], elbow: elbows[0], hip, neck: nb, head: headPoint(look, HP, 24, -112), pose: HP, S, knee: ln[0], foot: ln[1], shoulder: sh };
 }
 
 // ---- the family in "A whole life in one brain" ----
 const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)), INK = [0.15, 0.12, 0.17], SNOW = [0.9, 0.89, 0.92], PEACH = [0.98, 0.76, 0.62], EB = [0.24, 0.15, 0.11];
 const MEI = { nose: 0.9, bridge: 0.55, lips: -0.18, chin: -0.25, forehead: 0.4, brow: -0.35, cheek: 0.5, eye: -1.2 };
+const TINY = { nose: 1.7, bridge: 0.7, lips: -0.25, chin: -1.1, forehead: 0.7, brow: -1, cheek: 1.2, eye: 0 };
 const base = { baby: 0, size: 1, iris: EB, skin: PEACH, hair: INK, f: MEI, lash: 1, fem: 1, wide: 0.9, legs: [0.32, 0.36, 0.56] };
 const DRESS = [[0.96, 0.92, 0.8], [0.98, 0.8, 0.42], [0.98, 0.8, 0.42], [0.4, 0.7, 0.66], [0.94, 0.5, 0.42], [0.42, 0.6, 0.86], [0.56, 0.72, 0.42], [0.96, 0.7, 0.3]];
 export const CAST = {
   /** the person whose brain this is: straight dark hair that greys, a small nose, warm pale skin */
   you: (age, cloth) => {
-    if (age < 13) return { ...base, baby: age < 1 ? 1 : lerp(0.88, 0.14, clamp((age - 1) / 12)), size: lerp(0.62, 0.93, Math.pow(clamp(age / 13), 0.6)), style: age < 0.8 ? 'fuzz' : age < 3 ? 'crop' : age < 6 ? 'bobFringe' : 'pony', cloth: cloth || DRESS[Math.min(7, Math.floor(age))], lash: age > 2 ? 1 : 0, wide: age < 4 ? 1.05 : 0.95 };
+    if (age < 13) return { ...base, baby: age < 1 ? 1 : lerp(0.88, 0.14, clamp((age - 1) / 12)), size: lerp(0.62, 0.93, Math.pow(clamp(age / 13), 0.6)), style: age < 0.8 ? 'fuzz' : age < 3 ? 'crop' : age < 6 ? 'bobFringe' : 'pony', f: age < 1 ? TINY : MEI, cloth: cloth || DRESS[Math.min(7, Math.floor(age))], lash: age > 2 ? 1 : 0, wide: age < 4 ? 1.05 : 0.95 };
     const g = smooth(44, 72, age); return { ...base, style: age < 16 ? 'pony' : age < 24 ? 'long' : age < 33 ? 'wavy' : age < 40 ? 'lowbun' : age < 60 ? 'bob' : 'lowbun', hair: mix(INK, SNOW, g), old: smooth(48, 74, age), glasses: age > 60, cloth: cloth || [0.3, 0.4, 0.6], wide: lerp(0.88, 1.02, smooth(20, 60, age)), ring: age > 16 };
   },
   gran: { ...base, style: 'bun', hair: [0.8, 0.79, 0.84], old: 1, glasses: true, cloth: [0.62, 0.36, 0.5], legs: [0.38, 0.3, 0.42], skirt: 0.3, wide: 1.08, f: { ...MEI, chin: 0.1, heavy: 0.4 }, skin: [0.94, 0.72, 0.58] },
@@ -177,7 +183,7 @@ export const CAST = {
   /** best friend, later partner: big build, red hair, freckles, a beard once grown */
   tom: (age, cloth) => { const g = smooth(48, 74, age), kid = age < 13; return { baby: kid ? 0.42 : age < 18 ? 0.06 : 0, size: kid ? 0.88 : 1.02, style: kid ? 'short' : age < 24 ? 'curly' : age < 60 ? 'short' : 'receding', hair: mix([0.86, 0.4, 0.16], SNOW, g), skin: [1.0, 0.76, 0.66], freckle: 1, iris: [0.3, 0.56, 0.6], beard: age < 22 ? 0 : 2, old: smooth(50, 74, age), wide: kid ? 1 : 1.18, belly: smooth(30, 60, age), cloth: cloth || [0.36, 0.52, 0.42], legs: [0.5, 0.42, 0.34], f: { nose: -0.15, bridge: -0.1, lips: -0.35, chin: 0.5, brow: 0.35, heavy: 0.5 } }; },
   /** their daughter: mother's face, father's colouring */
-  ida: (age, cloth) => ({ ...base, baby: age < 1 ? 1 : age < 13 ? lerp(0.86, 0.14, clamp((age - 1) / 12)) : 0, size: age < 1 ? 0.62 : 0.94, style: age < 1 ? 'fuzz' : age < 20 ? 'wavy' : 'pony', hair: [0.5, 0.24, 0.14], skin: [1.0, 0.78, 0.66], freckle: age > 2, iris: [0.34, 0.5, 0.36], cloth: cloth || [0.86, 0.5, 0.36], f: { ...MEI, nose: 0.5, bridge: 0.2, chin: 0.1 } }),
+  ida: (age, cloth) => ({ ...base, baby: age < 1 ? 1 : age < 13 ? lerp(0.86, 0.14, clamp((age - 1) / 12)) : 0, size: age < 1 ? 0.62 : 0.94, style: age < 1 ? 'fuzz' : age < 20 ? 'wavy' : 'pony', hair: [0.5, 0.24, 0.14], skin: [1.0, 0.78, 0.66], freckle: age > 2, iris: [0.34, 0.5, 0.36], cloth: cloth || [0.86, 0.5, 0.36], f: age < 1 ? TINY : { ...MEI, nose: 0.5, bridge: 0.2, chin: 0.1 } }),
   /** city friends: each their own person */
   amara: { ...base, style: 'cloud', hair: [0.2, 0.12, 0.12], skin: [0.5, 0.3, 0.22], f: { lips: 0.12, chin: 0.1, cheek: 0.6 }, cloth: [0.95, 0.74, 0.26], wide: 0.95, ring: true },
   ravi: { baby: 0, size: 1, style: 'short', hair: [0.16, 0.12, 0.14], skin: [0.74, 0.5, 0.36], iris: EB, beard: 1, f: { nose: -0.35, bridge: -0.4, brow: 0.6, lips: -0.1, chin: 0.2 }, cloth: [0.3, 0.6, 0.66], wide: 1.02, glasses: true },
