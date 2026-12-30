@@ -49,8 +49,9 @@ def main(wavs, out):
         for l in s["lines"]:
             x, sr = sf.read(f"{wavs}/{l['wav']}")
             x, i = S.soften(np.asarray(x, float), sr), int((s["start"] + l["at"]) * S.SR)
-            a, b = spans[s["ch"]]  # just above this age's own music, so she never jumps out of it
-            x = x * level(mix[int(a * S.SR):int(b * S.SR)].mean(1)) / level(x) * 10 ** (ABOVE / 20)
+            a, b = spans[s["ch"]]  # just above the music playing at that moment, steadied by this age's usual level
+            near, usual = level(mix[max(0, i - S.SR):i + len(x) + 3 * S.SR].mean(1)), level(mix[int(a * S.SR):int(b * S.SR)].mean(1))
+            x = x * near ** 0.75 * usual ** 0.25 / level(x) * 10 ** (ABOVE / 20)
             voice[i:i + len(x)] += x[: n - i]
     env = np.convolve((np.abs(voice[::480]) > 0.004).astype(float), np.hanning(300) / 150, "same")
     for i in range(0, n, S.SR * 60):  # the music barely leans back while she speaks

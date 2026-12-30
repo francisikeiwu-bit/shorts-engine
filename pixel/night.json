@@ -10,7 +10,14 @@
 "cues": [
 3.0
 ],
-"lines": []
+"lines": [
+{
+"at": 4.0,
+"len": 4.66,
+"text": "Goodnight. This is a whole life, in one brain.",
+"wav": "line-00.wav"
+}
+]
 },
 {
 "id": "womb",
@@ -23,7 +30,14 @@
 15.75,
 26.47
 ],
-"lines": []
+"lines": [
+{
+"at": 7.0,
+"len": 1.772,
+"text": "It begins in the dark.",
+"wav": "line-01.wav"
+}
+]
 },
 {
 "id": "climb",
@@ -37,7 +51,14 @@
 29.19,
 40.91
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 3.552,
+"text": "New cells are born deep inside, and they climb.",
+"wav": "line-02.wav"
+}
+]
 },
 {
 "id": "climb2",
@@ -50,7 +71,14 @@
 11.77,
 24.74
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 2.881,
+"text": "Most of them will stay with you for your whole life.",
+"wav": "line-03.wav"
+}
+]
 },
 {
 "id": "hear",
@@ -63,7 +91,14 @@
 12.14,
 25.14
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 4.224,
+"text": "Then, one evening, a sound. It is someone singing.",
+"wav": "line-04.wav"
+}
+]
 },
 {
 "id": "breath",
@@ -77,7 +112,14 @@
 30.31,
 45.37
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 1.622,
+"text": "Your first breath.",
+"wav": "line-05.wav"
+}
+]
 },
 {
 "id": "arms",
@@ -90,7 +132,14 @@
 14.45,
 28.72
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 3.685,
+"text": "This is your grandmother. She is singing the same song.",
+"wav": "line-06.wav"
+}
+]
 },
 {
 "id": "cortex0",
@@ -104,7 +153,14 @@
 22.91,
 35.72
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 3.41,
+"text": "Inside, the cells begin to reach for one another.",
+"wav": "line-07.wav"
+}
+]
 },
 {
 "id": "newsleep",
@@ -117,7 +173,14 @@
 13.7,
 27.18
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 2.809,
+"text": "And you sleep. Growing is enough.",
+"wav": "line-08.wav"
+}
+]
 },
 {
 "id": "song0",
@@ -130,7 +193,14 @@
 12.26,
 27.87
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 4.352,
+"text": "A few small cells have learned that song. We will come back to them.",
+"wav": "line-09.wav"
+}
+]
 },
 {
 "id": "step",
@@ -143,7 +213,14 @@
 18.21,
 29.54
 ],
-"lines": []
+"lines": [
+{
+"at": 7.0,
+"len": 2.099,
+"text": "You are one year old.",
+"wav": "line-10.wav"
+}
+]
 },
 {
 "id": "steps2",
@@ -155,7 +232,14 @@
 4.5,
 16.65
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 2.34,
+"text": "You fall. You get up again.",
+"wav": "line-11.wav"
+}
+]
 },
 {
 "id": "cereb",
@@ -168,7 +252,14 @@
 15.96,
 26.87
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 3.707,
+"text": "At the back, a smaller brain is learning how to balance.",
+"wav": "line-12.wav"
+}
+]
 },
 {
 "id": "purk",
@@ -195,7 +286,14 @@
 13.73,
 28.04
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 4.361,
+"text": "Along the nerves to your legs, small cells wrap the wires in white.",
+"wav": "line-13.wav"
+}
+]
 },
 {
 "id": "arms1",
@@ -208,7 +306,14 @@
 12.79,
 25.18
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 3.145,
+"text": "And one afternoon, you cross the whole room.",
+"wav": "line-14.wav"
+}
+]
 },
 {
 "id": "nap1",
@@ -221,7 +326,14 @@
 12.62,
 27.08
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 3.809,
+"text": "While you nap, those steps are folded away, and kept.",
+"wav": "line-15.wav"
+}
+]
 },
 {
 "id": "words",
@@ -234,7 +346,14 @@
 16.29,
 33.44
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 2.935,
+"text": "You are four, and full of words.",
+"wav": "line-16.wav"
+}
+]
 },
 {
 "id": "why",
@@ -247,7 +366,14 @@
 17.45,
 29.8
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 2.404,
+"text": "Why does the moon come with us in the car?",
+"wav": "line-17.wav"
+}
+]
 },
 {
 "id": "energy",
@@ -273,7 +399,14 @@
 17.31,
 29.47
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 3.173,
+"text": "Most moments pass through here, and go on their way.",
+"wav": "line-18.wav"
+}
+]
 },
 {
 "id": "hippo2",
@@ -286,7 +419,14 @@
 10.11,
 24.91
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 4.688,
+"text": "But this one stays. Rain at the window, and somebody humming.",
+"wav": "line-19.wav"
+}
+]
 },
 {
 "id": "dark",
@@ -298,7 +438,14 @@
 4.5,
 13.21
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 3.31,
+"text": "At bedtime, the wardrobe is not quite closed.",
+"wav": "line-20.wav"
+}
+]
 },
 {
 "id": "amyg",
@@ -311,7 +458,14 @@
 14.85,
 24.79
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 3.542,
+"text": "Something small, deep inside, keeps watch.",
+"wav": "line-21.wav"
+}
+]
 },
 {
 "id": "catreveal",
@@ -324,7 +478,14 @@
 13.93,
 23.28
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 1.333,
+"text": "It was only the cat.",
+"wav": "line-22.wav"
+}
+]
 },
 {
 "id": "read",
@@ -337,7 +498,14 @@
 16.73,
 28.12
 ],
-"lines": []
+"lines": [
+{
+"at": 7.0,
+"len": 3.93,
+"text": "You are seven. These were only shapes, last year.",
+"wav": "line-23.wav"
+}
+]
 },
 {
 "id": "letters",
@@ -350,7 +518,14 @@
 15.53,
 27.95
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 0.844,
+"text": "Moon.",
+"wav": "line-24.wav"
+}
+]
 },
 {
 "id": "bike",
@@ -363,7 +538,14 @@
 14.93,
 23.37
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 2.18,
+"text": "She let go three trees ago.",
+"wav": "line-25.wav"
+}
+]
 },
 {
 "id": "bikecereb",
@@ -389,7 +571,14 @@
 13.08,
 26.02
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 2.715,
+"text": "This is Tom. He lives at the end of the road.",
+"wav": "line-26.wav"
+}
+]
 },
 {
 "id": "childsleep",
@@ -402,7 +591,14 @@
 11.39,
 26.87
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 3.382,
+"text": "Tonight, clear water washes the day away.",
+"wav": "line-27.wav"
+}
+]
 },
 {
 "id": "teennight",
@@ -415,7 +611,14 @@
 18.54,
 31.75
 ],
-"lines": []
+"lines": [
+{
+"at": 7.0,
+"len": 3.929,
+"text": "You are thirteen, and your night begins a little later now.",
+"wav": "line-28.wav"
+}
+]
 },
 {
 "id": "hypo",
@@ -428,7 +631,14 @@
 15.36,
 32.04
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 4.577,
+"text": "In the middle of the brain, something starts to pulse, like a lighthouse.",
+"wav": "line-29.wav"
+}
+]
 },
 {
 "id": "hormone",
@@ -454,7 +664,14 @@
 14.0,
 24.93
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 4.038,
+"text": "You go to bed one height, and wake up very slightly another.",
+"wav": "line-30.wav"
+}
+]
 },
 {
 "id": "mum13",
@@ -467,7 +684,14 @@
 11.87,
 24.61
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 2.934,
+"text": "You say that you are fine. She lets you have it.",
+"wav": "line-31.wav"
+}
+]
 },
 {
 "id": "prune",
@@ -480,7 +704,14 @@
 13.06,
 29.79
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 4.161,
+"text": "The paths you use are kept. The others are allowed to fade.",
+"wav": "line-32.wav"
+}
+]
 },
 {
 "id": "love",
@@ -493,7 +724,14 @@
 20.64,
 30.53
 ],
-"lines": []
+"lines": [
+{
+"at": 7.0,
+"len": 4.636,
+"text": "You are seventeen. Tom is telling you something about the swings.",
+"wav": "line-33.wav"
+}
+]
 },
 {
 "id": "vta",
@@ -506,7 +744,14 @@
 13.02,
 26.69
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 2.381,
+"text": "Your brain has just picked a person.",
+"wav": "line-34.wav"
+}
+]
 },
 {
 "id": "synapse",
@@ -532,7 +777,14 @@
 10.74,
 24.35
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 1.984,
+"text": "Your heart has heard about it too.",
+"wav": "line-35.wav"
+}
+]
 },
 {
 "id": "firstkiss",
@@ -545,7 +797,14 @@
 13.8,
 20.26
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 3.404,
+"text": "It is getting dark, and neither of you is going home.",
+"wav": "line-36.wav"
+}
+]
 },
 {
 "id": "leave",
@@ -558,7 +817,14 @@
 17.48,
 31.82
 ],
-"lines": []
+"lines": [
+{
+"at": 7.0,
+"len": 4.011,
+"text": "You are twenty-six. You say that you will be back soon.",
+"wav": "line-37.wav"
+}
+]
 },
 {
 "id": "city26",
@@ -571,7 +837,14 @@
 12.01,
 29.28
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 1.761,
+"text": "The same moon is here, too.",
+"wav": "line-38.wav"
+}
+]
 },
 {
 "id": "pfc",
@@ -584,7 +857,14 @@
 13.16,
 29.33
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 3.546,
+"text": "Behind your forehead, the last part is almost finished.",
+"wav": "line-39.wav"
+}
+]
 },
 {
 "id": "white26",
@@ -610,7 +890,14 @@
 10.7,
 22.7
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 3.037,
+"text": "Whatever you did not finish will still be there tomorrow.",
+"wav": "line-40.wav"
+}
+]
 },
 {
 "id": "chair",
@@ -623,7 +910,14 @@
 19.67,
 32.66
 ],
-"lines": []
+"lines": [
+{
+"at": 7.0,
+"len": 3.567,
+"text": "You are thirty-one. The red chair is empty.",
+"wav": "line-41.wav"
+}
+]
 },
 {
 "id": "grief",
@@ -636,7 +930,14 @@
 13.04,
 26.45
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 4.799,
+"text": "Every morning, your brain still expects her. And then it learns again.",
+"wav": "line-42.wav"
+}
+]
 },
 {
 "id": "cry",
@@ -648,7 +949,14 @@
 4.5,
 16.07
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 2.017,
+"text": "The body knows how to do this.",
+"wav": "line-43.wav"
+}
+]
 },
 {
 "id": "memgran",
@@ -661,7 +969,14 @@
 11.3,
 24.15
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 2.285,
+"text": "And here, she is quite safe.",
+"wav": "line-44.wav"
+}
+]
 },
 {
 "id": "held",
@@ -674,7 +989,14 @@
 11.08,
 21.76
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 2.534,
+"text": "Your mother comes, and stands beside you.",
+"wav": "line-45.wav"
+}
+]
 },
 {
 "id": "baby34",
@@ -686,7 +1008,14 @@
 9.9,
 18.85
 ],
-"lines": []
+"lines": [
+{
+"at": 7.0,
+"len": 5.379,
+"text": "You are thirty-four, and there is somebody new. Her name is Ida.",
+"wav": "line-46.wav"
+}
+]
 },
 {
 "id": "parent",
@@ -699,7 +1028,14 @@
 11.08,
 25.37
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 3.888,
+"text": "Out of all the sounds in the city, you would wake for this one.",
+"wav": "line-47.wav"
+}
+]
 },
 {
 "id": "oxy",
@@ -725,7 +1061,14 @@
 11.35,
 21.55
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 2.509,
+"text": "And without thinking, you begin to hum.",
+"wav": "line-48.wav"
+}
+]
 },
 {
 "id": "gold",
@@ -737,7 +1080,14 @@
 4.5,
 11.55
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 3.621,
+"text": "Here they are. The small cells that we left glowing.",
+"wav": "line-49.wav"
+}
+]
 },
 {
 "id": "mumknows",
@@ -749,7 +1099,14 @@
 4.5,
 11.93
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 1.523,
+"text": "Your mother knows that song.",
+"wav": "line-50.wav"
+}
+]
 },
 {
 "id": "tomhome",
@@ -762,7 +1119,14 @@
 14.09,
 24.58
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 2.06,
+"text": "Everyone you love is asleep.",
+"wav": "line-51.wav"
+}
+]
 },
 {
 "id": "late47",
@@ -775,7 +1139,14 @@
 18.21,
 30.14
 ],
-"lines": []
+"lines": [
+{
+"at": 7.0,
+"len": 2.99,
+"text": "You are forty-seven, and it is raining.",
+"wav": "line-52.wav"
+}
+]
 },
 {
 "id": "cort",
@@ -800,7 +1171,14 @@
 12.58,
 23.97
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 3.838,
+"text": "Some of the branches have drawn in. They are only folded.",
+"wav": "line-53.wav"
+}
+]
 },
 {
 "id": "fine47",
@@ -813,7 +1191,14 @@
 11.72,
 22.63
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 3.466,
+"text": "Ida says that she is fine. You leave the lamp on.",
+"wav": "line-54.wav"
+}
+]
 },
 {
 "id": "swing47",
@@ -826,7 +1211,14 @@
 11.31,
 32.02
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 2.744,
+"text": "From here, the path begins to go up.",
+"wav": "line-55.wav"
+}
+]
 },
 {
 "id": "walk52",
@@ -839,7 +1231,14 @@
 17.58,
 29.45
 ],
-"lines": []
+"lines": [
+{
+"at": 7.0,
+"len": 4.329,
+"text": "You are fifty-two. One foot, and then the other.",
+"wav": "line-56.wav"
+}
+]
 },
 {
 "id": "grow52",
@@ -852,7 +1251,14 @@
 13.41,
 32.27
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 2.724,
+"text": "And something small begins to grow again.",
+"wav": "line-57.wav"
+}
+]
 },
 {
 "id": "unfold",
@@ -865,7 +1271,14 @@
 10.74,
 27.74
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 2.013,
+"text": "The folded branches open.",
+"wav": "line-58.wav"
+}
+]
 },
 {
 "id": "bench52",
@@ -878,7 +1291,14 @@
 15.43,
 25.55
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 4.077,
+"text": "You tell Tom that you were not fine. He says, I know.",
+"wav": "line-59.wav"
+}
+]
 },
 {
 "id": "piano",
@@ -891,7 +1311,14 @@
 13.26,
 22.34
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 3.367,
+"text": "It is not that note. And then, there it is.",
+"wav": "line-60.wav"
+}
+]
 },
 {
 "id": "sleep52",
@@ -904,7 +1331,14 @@
 10.21,
 22.56
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 1.37,
+"text": "You sleep better now.",
+"wav": "line-61.wav"
+}
+]
 },
 {
 "id": "words68",
@@ -917,7 +1351,14 @@
 17.9,
 28.87
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 3.9,
+"text": "You are sixty-eight, and you have more words than ever.",
+"wav": "line-62.wav"
+}
+]
 },
 {
 "id": "slow68",
@@ -930,7 +1371,14 @@
 19.3,
 30.1
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 1.822,
+"text": "They take the longer way round.",
+"wav": "line-63.wav"
+}
+]
 },
 {
 "id": "calm68",
@@ -943,7 +1391,14 @@
 12.92,
 30.67
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 2.287,
+"text": "The bad days weigh a little less.",
+"wav": "line-64.wav"
+}
+]
 },
 {
 "id": "sea68",
@@ -956,7 +1411,14 @@
 11.21,
 25.28
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 2.877,
+"text": "The water comes in. The water goes out.",
+"wav": "line-65.wav"
+}
+]
 },
 {
 "id": "breathsea",
@@ -981,7 +1443,14 @@
 4.5,
 13.95
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 3.331,
+"text": "Ida calls on Sundays. She asks you why.",
+"wav": "line-66.wav"
+}
+]
 },
 {
 "id": "eighty",
@@ -994,7 +1463,14 @@
 20.52,
 31.68
 ],
-"lines": []
+"lines": [
+{
+"at": 7.0,
+"len": 4.144,
+"text": "You are eighty. The red chair fits you very well.",
+"wav": "line-67.wav"
+}
+]
 },
 {
 "id": "map80",
@@ -1007,7 +1483,14 @@
 10.53,
 23.37
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 3.966,
+"text": "Some of the lights have gone out. But look. This one is on.",
+"wav": "line-68.wav"
+}
+]
 },
 {
 "id": "gold80",
@@ -1020,7 +1503,14 @@
 11.75,
 28.47
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 2.09,
+"text": "They still know every note.",
+"wav": "line-69.wav"
+}
+]
 },
 {
 "id": "ida80",
@@ -1032,7 +1522,14 @@
 4.5,
 17.48
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 2.588,
+"text": "Ida is at the door, with somebody new.",
+"wav": "line-70.wav"
+}
+]
 },
 {
 "id": "sing80",
@@ -1044,7 +1541,14 @@
 4.5,
 13.78
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 1.179,
+"text": "And you sing.",
+"wav": "line-71.wav"
+}
+]
 },
 {
 "id": "newcells",
@@ -1056,7 +1560,14 @@
 4.5,
 16.09
 ],
-"lines": []
+"lines": [
+{
+"at": 2.6,
+"len": 4.777,
+"text": "In a very new brain, a few small cells turn towards the sound.",
+"wav": "line-72.wav"
+}
+]
 },
 {
 "id": "sea80",
@@ -1081,7 +1592,14 @@
 20.57,
 31.71
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 2.534,
+"text": "All your own cells are ready to rest, too.",
+"wav": "line-73.wav"
+}
+]
 },
 {
 "id": "end2",
@@ -1093,7 +1611,14 @@
 4.5,
 12.99
 ],
-"lines": []
+"lines": [
+{
+"at": 5.0,
+"len": 0.79,
+"text": "Goodnight.",
+"wav": "line-74.wav"
+}
+]
 }
 ]
 }
