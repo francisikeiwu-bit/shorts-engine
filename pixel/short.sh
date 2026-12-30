@@ -16,5 +16,5 @@ v="-c:v libx264 -preset medium -b:v ${rate}k -maxrate $((rate * 2))k -bufsize $(
 ffmpeg -v error -y -f concat -safe 0 -i "$tmp/list" $v -pass 1 -an -f null /dev/null
 if [[ $sound == *.wav ]]; then a="-c:a aac -b:a 320k -aac_tns 0 -aac_pns 0"; else a="-c:a copy"; fi
 ffmpeg -v error -y -f concat -safe 0 -i "$tmp/list" -i "$sound" -map 0:v -map 1:a $v -pass 2 $a -movflags +faststart "$out"
-want=$(python3 -c "print(round($dur * 30) + 28)"); got=$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of csv=p=0 "$out")
+want=$(python3 -c "print(int($dur * 30 + 0.5) + 28)"); got=$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of csv=p=0 "$out")
 [[ $want == "$got" ]] || { echo "expected $want frames, got $got: the loop would jump" >&2; exit 1; }
