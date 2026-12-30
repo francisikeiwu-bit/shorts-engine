@@ -248,3 +248,57 @@ def drop_bar(t0, root, last=False, wub=False, up=0, silent=()):
     for s, m, n in (RIFF_END if last else RIFF[root]):
         if s not in silent:
             dark_lead(t0 + s * B / 4, m + up, n * B / 4 * 0.95, 0.16)
+
+
+# ---- groove kit, measured against the club track Francis sent as a guide (130 BPM; kicks on sixteenths 0 4 8 11 14; most of the weight in sub, warm bass and low mids; little treble; full from the first second) ----
+JERSEY = (0, 4, 8, 11, 14)
+
+
+def balance(kick=1.0, bass=1.0, synth=1.0, fx=1.0):
+    """Turn whole groups up or down before the master, so that the tune is not buried under the drum."""
+    for k, g in dict(kick=kick, bass=bass, synth=synth, fx=fx).items():
+        bus[k] *= g
+
+
+def round_bass(t0, m, d, g, slide=0.0):
+    """Warm, full bass: a clean sub with soft harmonics that a phone speaker can still play. slide: semitones it glides up from."""
+    t = tt(d)
+    p = 2 * np.pi * np.cumsum(hz(m - slide * np.exp(-t * 22))) / SR
+    x = np.sin(p) + 0.55 * np.sin(2 * p) + 0.38 * np.sin(3 * p) + 0.2 * np.sin(4 * p) + 0.1 * np.sin(5 * p)
+    put("bass", t0, fade(np.tanh(1.1 * x) * (0.65 + 0.35 * np.exp(-t * 7)) * np.minimum(1, (d - t) * 30), 0.004, 0.015), g)
+
+
+def keys(t0, notes, d, g):
+    """Soft electric piano chord."""
+    t = tt(d)
+    for i, m in enumerate(notes):
+        f = hz(m)
+        x = np.sin(2 * np.pi * f * t + 1.1 * np.exp(-t * 6) * np.sin(2 * np.pi * f * t)) + 0.16 * np.sin(2 * np.pi * f * 7.01 * t) * np.exp(-t * 26) + 0.25 * np.sin(np.pi * f * t)
+        put("synth", t0 + 0.005 * i, fade(x * np.exp(-t * 2.0) * np.minimum(1, (d - t) * 25), 0.003, 0.03), g, 0.5 * (i / max(1, len(notes) - 1) * 2 - 1))
+
+
+VOWEL = {"a": (800, 1180, 2750), "o": (460, 820, 2600), "e": (480, 1850, 2550), "u": (340, 700, 2350)}
+
+
+def vox(t0, m, d, g, v="a", to=None, pan=0.0, scoop=1.5):
+    """A sung chop: buzz through the shape of a mouth, gliding from one vowel to another."""
+    t = tt(d)
+    f = hz(m - scoop * np.exp(-t * 28)) * (1 + 0.007 * np.sin(2 * np.pi * 5.6 * t) * np.clip(t * 5 - 0.6, 0, 1))
+    o = sum(2 * ((np.cumsum(f * det) / SR + 0.31 * j) % 1) - 1 for j, det in enumerate((0.996, 1.004))) + 0.12 * rnd.standard_normal(len(t))
+    k = np.clip(t / d * 1.6, 0, 1)
+    y = 0
+    for n, a in enumerate((1.0, 0.75, 0.3)):
+        for w, e in ((VOWEL[v][n], 1 - k), (VOWEL[to or v][n], k)):
+            y = y + a * e * flt(o, "band", [w * 0.86, w * 1.16])
+    put("synth", t0, fade((y + 0.18 * flt(o, "low", 420)) * np.minimum(1, t * 60) * np.minimum(1, (d - t) * 22), 0.004, 0.03), g, pan)
+
+
+def shaker(t0, g):
+    t = tt(0.06)
+    put("fx", t0, flt(rnd.standard_normal(len(t)), "band", [4200, 9500]) * np.sin(np.pi * t / 0.06) ** 2, g, -0.3)
+
+
+def snap(t0, g):
+    """Finger snap with a small room behind it."""
+    t = tt(0.16)
+    put("fx", t0, flt(rnd.standard_normal(len(t)), "band", [1500, 3600]) * (np.exp(-t * 90) + 0.25 * np.exp(-t * 22)), g, 0.12)

@@ -1,7 +1,7 @@
 # Daily BrainXplain shorts: make, check, queue
 
-Three shorts a day (12 PM, 3 PM and 6 PM UK time) through Saturday 2 January 2027, then two (12 PM and 6 PM) unless Francis
-says otherwise, on YouTube and TikTok, through Buffer. Francis does not review them first
+At least three shorts a day, every day (12 PM, 3 PM and 6 PM UK time; Francis 2026-12-30: "Keep 3 a day minimum"), on YouTube
+and TikTok, through Buffer. Francis does not review them first
 (2026-12-30), so the checks below stand in for that review. If a short fails any of them, leave its slot empty.
 
 ## 1. Before drawing
@@ -36,6 +36,18 @@ says otherwise, on YouTube and TikTok, through Buffer. Francis does not review t
 10. The everyday scene builds to a real climax, the moment where it goes wrong or peaks for that person.
 11. It ends with a biological resolution: what settles, wears off, repairs or treats it, seen in the body, then the person.
 
+12. Eating, drinking, smoking, sniffing: the item touches the lips (or nostrils) and the fingers hold it, in every shot, and it
+    changes (a bite is missing, the glass empties, the sweet is gone). Use `holding` from `pixel/props.mjs`; look at the moment
+    of contact full size.
+13. Those items are drawn like the people: same pixel size, dark outline and shading (`item` in `pixel/props.mjs`).
+14. No cut without context. `tale.mjs` dives into the part of the body that comes next and back out, and shows a small body map;
+    give a shot without a `where` an `area`. Read the labels alone, in order: they must tell the whole story, and each new
+    place, time or organ must follow from the one before.
+15. The person is visible to the very end. The opening music is enjoyable in its own right (see `shorts-music.md` in memory).
+16. Shorts about drugs or things that go wrong end in a specific, named pathology, with each organ stage explained on the way.
+    Other shorts need not.
+17. The sound was made for this version of the picture (`short.sh` refuses a different length).
+
 ## 4. Queue it
 - `upload_asset` with the exact file size, `curl -X PUT --data-binary @file URL`, then `create_post` with `customScheduled`.
 - TikTok: `schedulingType: automatic`, `thumbnailOffset: 200` (the title card).
@@ -45,7 +57,13 @@ says otherwise, on YouTube and TikTok, through Buffer. Francis does not review t
 
 ## 5. Afterwards
 Update `shorts-log.md` and `posting.md`, commit and push the episode code, and tell Francis in one or two lines what is queued.
-Check that the previous day's posts went out; report failures. If a plan limit stops the run, queue what passed and stop.
+Check that the previous day's posts went out; report failures.
+
+Storage (Francis said yes to this, 2026-12-30 14:54 UTC): delete the project copy of a short (`body-brain/NAME-post.mp4`) once it has
+been live for a week on BOTH TikTok and YouTube. Check both first: a YouTube post only goes live when Francis taps it, so a sent
+reminder is not proof. Its code must be committed and pushed before the copy goes. This never covers films, drafts (the ADHD
+remake) or anything else.
+ If a plan limit stops the run, queue what passed and stop.
 
 ## Shorts that lead to an hour-long film (one a week, in place of a normal short)
 - Made from clips of the film: 61 to 75 seconds, reframed to 9:16 with labels redrawn or kept whole, its own upbeat cut of the

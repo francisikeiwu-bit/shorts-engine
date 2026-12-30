@@ -5,6 +5,11 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); name=$1; sound=$2; out=$3; tmp=$(mktemp -d); trap 'rm -r "$tmp"' EXIT
 dur=$(node --input-type=module -e "process.argv.splice(1, 0, 'x'); console.log((await import('$here/$name.mjs')).DUR)")
+python3 - "$dur" "$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$sound")" <<'PY' || exit 1
+import sys
+want, got = float(sys.argv[1]) + 28 / 30, float(sys.argv[2])
+if abs(want - got) > 0.1: sys.exit(f"the sound is {got:.2f} s but the picture is {want:.2f} s: they were made for different versions")
+PY
 export THREADS=1; step=${STEP:-6}
 jobs=("node $here/loopcard.mjs $name --head 3 $tmp/000.mp4") ; i=1
 last=${TAIL:-$(python3 -c "import math; print(math.floor($dur) - 3)")}

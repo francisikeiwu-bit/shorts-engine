@@ -9,7 +9,7 @@ const u = (x) => (x - EX) / 172;
 const top = (x) => { const k = u(x); return EY - 88 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(k + 0.04), 2.1)), 0.72) + 14 * k; };
 const bot = (x) => { const k = u(x); return EY + 58 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(k), 2.3)), 0.85) + 14 * k; };
 
-export function makeEye({ iris, brow = [[28, 10, 26], [84, 34, 58], [40, 16, 34]], glitter = true, beams = false } = {}) {
+export function makeEye({ iris, brow = [[28, 10, 26], [84, 34, 58], [40, 16, 34]], glitter = true, beams = false, heart = true } = {}) {
   const irisRamp = iris ? ramp(...iris) : IRIS;
   const still = new Buf(W, H), b = new Buf(W, H), R = rng(6);
   const z = (x, y) => { // face relief: brow ridge, socket, lids, nose side
@@ -54,7 +54,8 @@ export function makeEye({ iris, brow = [[28, 10, 26], [84, 34, 58], [40, 16, 34]
     // reflections: the neon heart and a cyan strip
     if (shut < 0.3 && read >= 0) for (let l = 0; l < 6; l++) for (let i = 0; i < 26; i++) b.rect(ix - 40 + i, iy - 34 + l * 4, 1, 3, l % 2 && noise(i * 0.5, l) > 0.35 ? [150, 110, 90] : [255, 240, 208], 0.9); // the page, reflected
     if (beams) for (const s of [-1, 1]) { b.glow(ix - 16 + s * 13, iy - 26, 30, [255, 240, 200], 0.9, 4); for (let j = -8; j <= 8; j++) for (let i = -8; i <= 8; i++) if (Math.hypot(i, j) < 8) b.set(ix - 16 + s * 13 + i, iy - 26 + j, [255, 254, 240]); } // two headlights, reflected
-    if (shut < 0.3 && read < 0 && !beams) for (let i = 0; i < 200; i++) { const a = (i / 200) * TAU, x = ix - 27 + 0.95 * 16 * Math.sin(a) ** 3, y = iy - 26 - 0.95 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)); b.rect(Math.round(x), Math.round(y), 2, 2, [255, 120 + beat * 90, 200]); }
+    if (!heart && shut < 0.3) for (let i = -9; i <= 9; i++) { const h = 30 * Math.exp(-((i / 5) ** 2)) * (0.7 + 0.5 * noise(i * 0.3, t * 5)) + 3; for (let j = 0; j < h; j++) b.rect(ix - 28 + i, iy - 14 - j, 1, 1, j < h * 0.4 ? [255, 246, 200] : [255, 160, 60]); } // a campfire, reflected
+    if (heart && shut < 0.3 && read < 0 && !beams) for (let i = 0; i < 200; i++) { const a = (i / 200) * TAU, x = ix - 27 + 0.95 * 16 * Math.sin(a) ** 3, y = iy - 26 - 0.95 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)); b.rect(Math.round(x), Math.round(y), 2, 2, [255, 120 + beat * 90, 200]); }
     if (shut < 0.3 && !beams) for (let j = 0; j < 30; j++) b.rect(ix + 38 + Math.round(j * 0.25), iy - 32 + j, 5, 1, [170, 236, 255], 0.85); if (shut < 0.3) b.rect(ix - 44, iy + 22, 7, 5, [255, 255, 255], 0.9);
     for (const [x, y0, s, l, dir] of lash) for (let j = 0; j < l; j++) { const k = j / l, X = x + s * j * 0.75, Y = (dir < 0 ? lerp(y0, bot(x), shut) : y0) + 0.8 * Math.sin(t * 9 + x) + dir * (j * 0.9 * (dir < 0 ? 1 - 1.6 * shut : 1) - k * k * l * (dir < 0 ? 0.35 : 0.1)), w = k < 0.5 ? 3 : k < 0.8 ? 2 : 1; b.rect(Math.round(X), Math.round(Y), w, 1, dir < 0 ? [16, 5, 20] : [46, 16, 38]); }
     return b;

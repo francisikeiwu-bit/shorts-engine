@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 import synth
-from synth import B, SR, boom, bus, clap, ducking, fade, flt, hat, hz, kick, lubdub, master, pad, put, reese, riser, roll, snare, sub, tt
+from synth import JERSEY, balance, keys, round_bass, shaker, snap, vox, B, SR, boom, bus, clap, ducking, fade, flt, hat, hz, kick, lubdub, master, pad, put, reese, riser, roll, snare, sub, tt
 
 BARS = 39
 BAR = 4 * B
@@ -98,33 +98,73 @@ def groove(a, b, g=1.0, riff=0.0, chop=1.0, drums=1.0, low=1.0, cut=3600, lazy=0
                     strings(t, m, d * B / 4 * 0.9, riff, cut)
 
 
-# 0-5.5: the party, the first glass, ethanol on its way
-groove(0, 3.5, 0.9, riff=0.045, chop=0.9)
-fizz(0.3, 20, 2.0), fizz(2 * BAR + 0.4, 50, 1.8, 0.07)
-for i in range(8):  # down it goes
+# The good part of the night: a warm bounce with a sung hook. Fmaj9 G6 Em7 Am9, one bar each.
+VIBE = [(29, (57, 60, 64, 67)), (31, (57, 59, 62, 64)), (28, (55, 59, 62, 67)), (33, (55, 60, 64, 71))]
+HOOK = [(0, 72, 2, "o"), (3, 76, 2, "a"), (6, 74, 1, "o"), (8, 72, 3, "a"), (14, 69, 2, "u"), (16, 71, 2, "o"), (19, 74, 2, "a"), (22, 71, 1, "o"), (24, 67, 5, "a"),
+        (32, 71, 2, "o"), (35, 74, 2, "a"), (38, 76, 1, "e"), (40, 79, 3, "a"), (46, 76, 2, "o"), (48, 76, 3, "a"), (52, 74, 2, "o"), (55, 72, 5, "a"), (62, 69, 2, "u")]
+BASSLINE = ((0, 0, 3), (4, 0, 2), (8, 0, 2), (11, 12, 1), (12, 7, 1), (14, 0, 2))
+
+
+def vibe(a, b, g=1.0, hook=0.0, chords=1.0, drums=1.0, low=1.0, sparkle=0.0, shift=0.0, start=0):
+    """shift: bars to move it by; start: which bar of the phrase it opens on."""
+    for s in range(int(round(a * 16)), int(round(b * 16))):
+        q = s - int(round(a * 16)) + start * 16
+        k = q % 16
+        t = s * B / 4 + shift * BAR + (0.016 if k % 2 else 0)
+        root, notes = VIBE[(q // 16) % 4]
+        if drums:
+            if k in JERSEY:
+                kick(t, (1.0, 0, 0, 0, 1.0, 0, 0, 0, 0.95, 0, 0, 0.8, 0, 0, 0.85)[k] * drums)
+            if k in (4, 12):
+                snap(t, 0.55 * drums), clap(t, 0.2 * drums)
+            shaker(t, (0.1, 0.05, 0.16, 0.06)[k % 4] * drums)
+            if k % 4 == 2:
+                hat(t, 0.1 * drums, 0.07)
+        if low:
+            for p, m, d in BASSLINE:
+                if p == k:
+                    round_bass(t, root + 12 + m, d * B / 4 * 0.96, 0.5 * low, 2 if p in (11, 14) else 0)
+        if chords and k in (0, 3, 6, 10, 13):
+            keys(t, notes, B * (0.9 if k in (0, 10) else 0.45), 0.075 * chords * g)
+        if sparkle and k % 2 == 0:
+            bell(t, (notes[(q // 2) % 4]) + 24, 0.03 * sparkle, 0.6 * (-1) ** (q // 2))
+        if hook:
+            for p, m, d, v in HOOK:
+                if p == q % 64:
+                    vox(t, m, d * B / 4 * 0.98, 0.17 * hook, v, "a" if v != "a" else "o", 0.12)
+                    vox(t + 1.5 * B, m, d * B / 4 * 0.6, 0.035 * hook, v, None, 0.7 * (-1) ** p)
+
+
+# 0-5.5: the party, the first glass, ethanol on its way: the hook is there from the first beat
+vibe(0, 3.5, hook=1.0)
+fizz(0.3, 14, 2.0, 0.035), fizz(2 * BAR + 0.4, 40, 1.8, 0.06)
+for i in range(3):  # down it goes
     x = tt(0.09)
-    if i < 3:
-        put("fx", 2 * BAR + 1.0 + 0.42 * i, fade(np.sin(2 * np.pi * np.cumsum(260 + 180 * x / 0.09) / SR) * np.sin(np.pi * x / 0.09)), 0.34)
-groove(3.5, 5.5, 0.85, chop=0.5, cut=1800)
-for i in range(16):
-    bell(3.5 * BAR + i * B / 2, (69, 72, 76, 79, 81, 79, 76, 72)[i % 8], 0.07 + 0.004 * i, 0.5 * (-1) ** i)
-riser(4.5 * BAR, BAR, 1.0), roll(4.5 * BAR, 4, 0.7)
-# 5.5-8.5: the glow: full strings
-boom(5.5 * BAR, 1.0)
-groove(5.5, 8.5, 1.05, riff=0.075, chop=1.1)
-for bar in (6, 7):
-    pad(bar * BAR, BAR, [m + 12 for m in CH[bar % 4][1]], 0.02, 2200)
-cheer(7 * BAR, 2.4, 0.05)
-# 8.5-11: GABA: the brake: everything soft and low, then ethanol leans on it
-groove(8.5, 9.5, 0.8, chop=0.4, cut=1500)
-groove(9.5, 11, 0.95, riff=0.04, chop=0.6, cut=1100, lazy=0.5)
+    put("fx", 2 * BAR + 1.0 + 0.42 * i, fade(np.sin(2 * np.pi * np.cumsum(260 + 180 * x / 0.09) / SR) * np.sin(np.pi * x / 0.09)), 0.3)
+vibe(3.5, 5, start=3, chords=0.9, sparkle=1.6, hook=0)
+vibe(5, 5.5, drums=0, low=0.6, chords=1.0, sparkle=1.0), riser(4.75 * BAR, 0.75 * BAR, 0.7)
+# 5.5-8.5: the glow: the hook in two voices over wide chords
+boom(5.5 * BAR, 0.8)
+vibe(5.5, 8.5, hook=1.1, chords=1.1, sparkle=1.0)
+for i in range(3):
+    pad((5.5 + i) * BAR, BAR, [m + 12 for m in VIBE[i][1]], 0.02, 2400)
+    for p, m, d, v in HOOK:  # a third above, quieter
+        if i * 16 <= p < (i + 1) * 16:
+            vox(5.5 * BAR + p * B / 4, m + (4 if m % 12 in (0, 5, 7) else 3), d * B / 4 * 0.95, 0.06, v, None, -0.5)
+cheer(7 * BAR, 2.4, 0.04)
+# 8.5-11: GABA: the brake: half the drums, then ethanol leans on it and it all goes warm and slow
+vibe(8.5, 9.5, start=3, chords=0.8, sparkle=1.2)
+vibe(9.5, 11, hook=0.7, chords=1.0, drums=0.75)
 for i in range(9):
     x = tt(0.22)
-    put("fx", 8.5 * BAR + 1.35 + i * 0.2, np.sin(2 * np.pi * np.cumsum(520 - 26 * i - 500 * x) / SR) * np.exp(-x * 14), 0.24, 0.5 * (-1) ** i)
+    put("fx", 8.5 * BAR + 1.35 + i * 0.2, np.sin(2 * np.pi * np.cumsum(520 - 26 * i - 500 * x) / SR) * np.exp(-x * 14), 0.14, 0.5 * (-1) ** i)
 # 11-13.5: the filter goes off, the secret comes out
-groove(11, 12.5, 0.95, riff=0.055, chop=0.7, cut=1700, lazy=0.7)
+vibe(11, 12.5, hook=0.85, chords=0.9, start=1)
 x = tt(1.2)
 put("synth", 11 * BAR + 0.6, fade(np.sin(2 * np.pi * np.cumsum(600 * np.exp(-x * 1.6)) / SR) * np.exp(-x * 1.4), 0.01, 0.2), 0.12)
+first = {k: v.copy() for k, v in bus.items()}
+for v in bus.values():
+    v[:] = 0
 # 13.5-17: balance goes: the groove trips over itself, seasick
 groove(12.5, 16, 1.0, riff=0.06, chop=0.8, cut=2200, lazy=1.6)
 for i in range(7):
@@ -252,23 +292,34 @@ x = tt(0.42)  # and the tape runs back
 put("fx", 37 * BAR - 0.42, fade(synth.saw(180 + 2600 * (x / 0.42) ** 2, x) * (0.6 + 0.4 * np.sin(2 * np.pi * 22 * x)) * x / 0.42, 0.02, 0.01), 0.12)
 # 37-39: nine o'clock again
 boom(37 * BAR, 0.6)
-groove(37, 39, 0.9, riff=0.045, chop=0.9)
-fizz(37 * BAR + 0.3, 24, 2.4)
+last = {k: v.copy() for k, v in bus.items()}
+for v in bus.values():
+    v[:] = 0
+vibe(0, 2, hook=1.0, shift=37)
+fizz(37 * BAR + 0.3, 14, 2.0, 0.035)
+LEVEL = dict(kick=0.62, bass=1.25, synth=1.7, fx=1.0)
+for k in bus:
+    bus[k] = (bus[k] + first[k]) * LEVEL[k] + last[k] * dict(kick=0.85, bass=1.0, synth=1.25, fx=1.0)[k]
 
 
 def card(L, S0, C):
     """Two glasses touch, two beats of the groove."""
     bell(L, 93, 0.22, -0.3), bell(L + 0.05, 98, 0.16, 0.3), riser(L - 0.6, 0.6, 1.0), boom(L, 0.6), fizz(L, 24, 0.9)
+    root, notes = VIBE[3]
     for k in range(8):
         t = S0 + k * B / 4
-        if k % 4 == 0:
-            kick(t, 1.0)
-        hat(t, (0.05, 0.08, 0.24, 0.08)[k % 4])
-        if k % 2 == 0:
-            bassline(t, 28 + (12 if k % 4 == 2 else 0), B / 2 * 0.85, 0.55)
-        if k % 4 > 1:
-            guitar(t, (56, 59, 62, 64), 0.08, k % 2 == 1)
+        if k in (0, 3, 6):
+            kick(t, 0.9), keys(t, notes, B * 0.6, 0.075)
+        if k == 4:
+            snap(t, 0.55), clap(t, 0.2)
+        shaker(t, (0.1, 0.05, 0.16, 0.06)[k % 4])
+        if k in (0, 3, 6):
+            round_bass(t, root + 12, B / 2 * 0.95, 0.5)
+        if k in (4, 6):
+            vox(t, (67, 69)[k // 6], B / 2 * 0.95, 0.17, "u", "a", 0.12)
+    for k in bus:
+        bus[k] *= LEVEL[k]
 
 
 quiet = lambda s: 82 <= s < 86 or 126 <= s < 130 or 142 <= s < 148
-master(sys.argv[1], ducking([s for s in range(BARS * 4) if not quiet(s)], lambda s: 0.6))
+master(sys.argv[1], ducking([s for s in range(BARS * 4) if not quiet(s)], lambda s: 0.42 if s < 50 or s >= 148 else 0.6))

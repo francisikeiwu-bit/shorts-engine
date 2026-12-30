@@ -5,7 +5,7 @@ import { MOL } from './nose.mjs';
 
 export const W = 440, H = 740;
 const CX = 220, BOT = 372, TOP = 462; // underside of the terminal, top of the spine
-const PUMPS = [98, 178, 262, 342], SITES = [138, 220, 302], RECS = [62, 101, 140, 180, 220, 260, 300, 339, 378];
+export const PUMPS = [98, 178, 262, 342], SITES = [138, 220, 302], RECS = [62, 101, 140, 180, 220, 260, 300, 339, 378];
 
 // Terminal outline as half-width per row: a neck that swells into a bulb with a flat underside.
 const half = (y) => {
@@ -200,7 +200,7 @@ export function makeSynapse({ mol = P.dopamine, hue = null, pumps = true } = {})
       for (let j = 0; j < 6; j++) { const a = j * 1.05 + i; if (open < 0.85) b.blit(DOPA[j % 3], s + Math.cos(a) * 5 * (1 - open * 0.3), BOT - 6 + Math.sin(a) * 4 * (1 - open) + open * 9); }
     });
     // transporters
-    DATS.forEach((x, i) => {
+    DATS.forEach((x, i) => { if (i >= (ev.have ?? 9)) return; // ev.have: how many pumps are left
       const block = ev.coke > 0.42 + i * 0.09 && !(ev.leave > 0.25 + i * 0.12), since = ev.coke - 0.42 - i * 0.09, hit = block ? Math.max(0, 1 - since * 3) : 0;
       b.rect(x - 15, BOT - 8, 31, 15, P.axonLipid[0]);
       b.blit(DAT[datBusy[i] > 0.1 && !block ? 1 : 0], x, BOT - 1 + 3 * bt, { to: block ? (hit > 0 ? [255, 255, 255] : [58, 62, 92]) : null, lit: block ? (hit > 0 ? hit : 0.55) : 0 });

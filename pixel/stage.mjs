@@ -40,6 +40,12 @@ export function wipe(k, drawNext) {
   if (hw < OW / 2 - 6) for (const x of [OW / 2 - hw - 6, OW / 2 + hw]) { out.rect(x - 9, 0, 24, OH, P.ice, 0.3); out.rect(x, 0, 6, OH, P.cream); }
 }
 
+/** Round opening at [cx, cy] of the picture on out. inside: the next scene grows inside the circle; otherwise the old scene shrinks into it. k runs 0..1. */
+const kept = new Buf(OW, OH);
+export function iris(k, [cx, cy], inside, drawNext) {
+  kept.d.set(out.d); drawNext({ x0: 0, x1: OW }); const X = (cx + BX) * S, Y = (cy + BY) * S, far = Math.hypot(Math.max(X, OW - X), Math.max(Y, OH - Y)) + 12, r = far * (inside ? k ** 1.6 : (1 - k) ** 1.6), q = 6; // edge in blocks, so it is as pixelated as the picture
+  for (let y = 0; y < OH; y++) { const dy = (Math.floor(y / q) + 0.5) * q - Y; for (let x = 0; x < OW; x += q) { const d = Math.hypot((x / q + 0.5) * q - X, dy); if (Math.abs(d - r) < 5) { for (let i = x; i < Math.min(OW, x + q); i++) out.d.set(P.cream, (y * OW + i) * 3); continue; } if ((d < r) === inside) continue; const a = (y * OW + x) * 3, b = (y * OW + Math.min(OW, x + q)) * 3; out.d.set(kept.d.subarray(a, b), a); } }
+}
 export const hud = { rect: (x, y, w, h, c, a = 1) => out.rect(Math.round((x + BX) * S), Math.round((y + BY) * S), Math.round(w * S), Math.round(h * S), c, a) };
 export const small = { rect: (x, y, w, h, c) => out.rect(x + BX * S, y + BY * S, w, h, c) }; // glyph pixels of 4 device pixels
 function hline(x0, y0, x1, y1, c) { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1)); for (let i = 0; i <= n; i++) hud.rect(Math.round(lerp(x0, x1, i / n)) + 1, Math.round(lerp(y0, y1, i / n)) + 1, 1, 1, P.dark, 0.7); for (let i = 0; i <= n; i++) hud.rect(Math.round(lerp(x0, x1, i / n)), Math.round(lerp(y0, y1, i / n)), 1, 1, c); }
@@ -58,6 +64,13 @@ export function place(t, from, str) {
   hud.rect(x - 7, y - 4, 32 + n * 12, 22, P.ice, 0.94);
   for (const [i, j, w, h] of [[2, 0, 6, 2], [0, 2, 2, 6], [8, 2, 2, 6], [2, 8, 6, 2], [9, 9, 3, 3], [11, 11, 3, 3]]) hud.rect(x - 2 + i, y + j, w, h, P.dark); // magnifier
   text(hud, str.slice(0, n), x + 18, y, P.dark, 2);
+}
+/** Where in the body the picture is: a small figure at the top right with a beating dot at [mx, my] (0..1 of the figure). */
+const FIG = [[0.5, 0.09, 5, 6], [0.5, 0.2, 2, 4], [0.5, 0.33, 8, 7], [0.5, 0.45, 6, 8], [0.5, 0.54, 7, 5], [0.19, 0.38, 2, 13], [0.81, 0.38, 2, 13], [0.36, 0.77, 3, 16], [0.64, 0.77, 3, 16]];
+export function bodyMap(t, [mx, my], a = 1) {
+  const x = LW - 53, y = WIDE ? 18 : 38, w = 40, h = 74; if (a <= 0.02) return; hud.rect(x, y, w, h, P.dark, 0.82 * a); hud.rect(x, y + h, w, 2, P.ice, a);
+  for (const g of [1, 0]) for (const [fx, fy, rx, ry] of FIG) for (let j = -ry - g; j <= ry + g; j++) { const m = Math.floor((rx + g) * Math.sqrt(Math.max(0, 1 - (j / (ry + g + 0.5)) ** 2)) + 0.4); hud.rect(x + 7 + fx * 26 - m, y + 5 + fy * 64 + j, 2 * m + 1, 1, g ? P.ice : [44, 58, 104], a); }
+  const X = x + 7 + mx * 26, Y = y + 5 + my * 64, r = 3 + 5 * ((t * 1.07) % 1); for (let i = 0; i < 20; i++) hud.rect(X + Math.cos(i * 0.314) * r, Y + Math.sin(i * 0.314) * r, 1, 1, P.amber, a * (1 - (r - 3) / 5)); hud.rect(X - 3, Y - 3, 7, 7, P.dark, a); hud.rect(X - 2, Y - 2, 5, 5, P.amber, a);
 }
 /** Soft out-of-focus shapes drifting past the lens, for depth. */
 export function motes(t, col, a = 1, n = 13) {
