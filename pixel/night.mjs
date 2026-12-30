@@ -225,6 +225,7 @@ let wayLabel = { x: null };
 function drawWayLabel() { const { a, x, y, z, way } = wayLabel; if (x === null) return; const h = soft(a), r = clamp(15 * z, 16, 62); for (const sx of [-1, 1]) for (const sy of [-1, 1]) { h.rect(x + sx * r - (sx > 0 ? 9 : 0), y + sy * r - 1, 10, 2, P.cream); h.rect(x + sx * r - (sx > 0 ? 1 : 0), y + sy * r - (sy > 0 ? 9 : 0), 2, 10, P.cream); } big(a, way.name, way.sub, [x, y], x < 330 ? 390 : 40, 92, AMB); wayLabel.x = null; }
 
 // ---- the film ----
+const CARD = process.env.CARD0 && fs.readFileSync(process.env.CARD0); // first frame of the title card, raw rgb24
 const byId = Object.fromEntries(PLAN.shots.map((s) => [s.id, s])), prev = out.d.slice(), held = out.d.slice(), held2 = out.d.slice();
 export const missing = PLAN.shots.filter((s) => !SC[s.id]).map((s) => s.id);
 function paint(sh, T) {
@@ -237,13 +238,13 @@ function paint(sh, T) {
   if (mixIn > 0) for (const l of sc.labels) { const a = L(l.line) + 0.6, e = Math.min(l.end !== undefined ? L(l.end) - 0.4 : main - 1, main - 1), g = lv * smooth(a, a + 1.4, u) * (1 - smooth(e - 1.2, e, u)); if (g <= 0.01) continue; const [x, y] = pt(l.at), X = clamp(x, 8, LW - 8), Y = clamp(y, 8, LH - 40); if (l.k === 'E') big(g, l.str, l.sub, [X, Y], l.lx, l.ly, l.col); else name(g, l.str, [X, Y], l.sd, l.ly); }
   const h = soft(lv), age = AGE[sh.ch], first = PLAN.shots.find((s) => s.ch === sh.ch), stampA = T - first.start; if (age !== undefined) { const str = sh.id === 'newcells' ? 'NEWBORN' : `AGE ${age}`, w = textW(str, 2) + 20; h.rect(13, 16, w, 26, P.dark, 0.76); h.rect(13, 42, w, 2, P.amber); text(h, str, 23, 22, P.cream, 2); } else if (sh.ch === 0) { h.rect(13, 16, 164, 26, P.dark, 0.76); h.rect(13, 42, 164, 2, P.amber); text(h, 'BEFORE BIRTH', 23, 22, P.cream, 2); }
   if (sc.title) { const g = soft(lv * smooth(0.6, 2, way && way.kind !== 'seen' ? u : U)), w = textW(sc.title, 2) + 20; g.rect(13, 46, w, 21, P.ice, 0.9); text(g, sc.title, 23, 50, P.dark, 2); }
-  if (sh.id === 'settle') { const g = smooth(1, 4, u) * (1 - smooth(L(0) + 8, L(0) + 11, u)), q = soft(g); const s1 = 'A WHOLE LIFE', s2 = 'IN ONE BRAIN'; for (const [s, y] of [[s1, 100], [s2, 142]]) { const x = Math.round((LW - textW(s, 5)) / 2); text(q, s, x + 2, y + 2, P.dark, 5); text(q, s, x, y, P.cream, 5); } }
   captions(sh, U);
 }
 export function frame(T) {
   let i = PLAN.shots.findIndex((s) => T < s.start + s.dur); if (i < 0) i = PLAN.shots.length - 1; const sh = PLAN.shots[i], u = T - sh.start;
   if (i > 0 && u < FADE / 2) { paint(PLAN.shots[i - 1], T); prev.set(out.d); paint(sh, T); mix(0.5 + u / FADE); } else if (i < PLAN.shots.length - 1 && u > sh.dur - FADE / 2) { paint(sh, T); prev.set(out.d); paint(PLAN.shots[i + 1], T); mix(0.5 - (sh.dur - u) / FADE); } else paint(sh, T);
-  const f = Math.min(smooth(0, 4, T), smooth(DUR, DUR - 7, T)); if (f < 1) for (let j = 0; j < out.d.length; j++) out.d[j] *= f;
+  // the title card runs straight into the first frame, and the last frames melt into the card again, so a replay has no seam
+  const f = smooth(DUR, DUR - 7, T), g = CARD ? smooth(DUR - 6, DUR - 1 / FPS, T) : 0; if (f < 1) for (let j = 0; j < out.d.length; j++) out.d[j] = out.d[j] * f + (g && CARD[j] * g);
 }
 const mix = (k) => { const a = smooth(0, 1, k), d = out.d; for (let j = 0; j < d.length; j++) d[j] = prev[j] + (d[j] - prev[j]) * a; };
 

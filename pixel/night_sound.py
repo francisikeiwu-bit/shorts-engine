@@ -1,4 +1,4 @@
-"""Sound for the hour: night_sound.py wav_dir out.wav. Sleep music that changes with each age (sleep.py) under the narrator."""
+"""Sound for the hour: night_sound.py wav_dir out.wav [seconds of title card before the film]. Sleep music that changes with each age (sleep.py) under the narrator."""
 import json
 import os
 import sys
@@ -31,8 +31,14 @@ def one(job):
     return at, S.bed(secs, MOOD[ch], 20 + ch)
 
 
-def main(wavs, out):
-    plan = json.load(open(f"{HERE}/night.json"))
+def main(wavs, out, lead=0):
+    plan, lead = json.load(open(f"{HERE}/night.json")), float(lead)
+    plan["dur"] += lead
+    for s in plan["shots"]:
+        s["start"] += lead
+    plan["shots"][0]["start"], plan["shots"][0]["dur"] = 0, plan["shots"][0]["dur"] + lead  # the music begins with the card
+    for l in plan["shots"][0]["lines"]:
+        l["at"] += lead
     n, spans = int((plan["dur"] + 0.5) * S.SR), {}
     for s in plan["shots"]:
         a, _ = spans.get(s["ch"], (s["start"], 0))
