@@ -228,7 +228,7 @@ def weeks(a, b):
         i, k = (s - n) // 8, (s - n) % 8
         h, root, notes = here(s)
         t, p = at(s), i / 5
-        if k in (0, 5) or i > 1 and k == 3 or i > 3 and k % 2 == 0:
+        if k in (0, 5) or i > 1 and k == 3:
             kick(t, 1.1 if k == 0 else 0.75)
         if k == 4 or i > 2 and k == 7:
             snare(t, 0.5 + 0.1 * p), clap(t, 0.3)
@@ -278,7 +278,7 @@ def telly(a, b):
         tune(s, 0.08, -12, 1.4, 0.7)
 
 
-scene(8.5, 9.5, lambda a, b: high(a, b, 0.15, 0.45), lead=0.25), scene(9.5, 12, lambda a, b: high(a, b, 0.6, 0.9)), scene(12, 14.5, lambda a, b: high(a, b, 0.9, 1.0))
+scene(8.5, 9.5, lambda a, b: high(a, b, 0.1, 0.2), lead=0.25), scene(9.5, 12, lambda a, b: high(a, b, 0.25, 0.4)), scene(12, 14.5, lambda a, b: high(a, b, 0.4, 0.5))
 scene(14.5, 16, skips), scene(16, 17, lambda a, b: worn(a, b, 0.25)), scene(17, 18.5, lambda a, b: worn(a, b, 0.6, 0.95))
 scene(18.5, 21.5, weeks), scene(21.5, 23.5, sparks), scene(23.5, 26, telly, lead=0.5)
 
@@ -298,35 +298,69 @@ def mutter(t0, g, pan, n=5, m=47):
 # The voices: one in the months, two in the years, a room full on the last night, one left over in the quiet.
 for b0, g, pan, n, m in ((19.1, 0.12, 0.8, 3, 45), (20.1, 0.17, -0.8, 4, 49), (20.85, 0.22, 0.8, 4, 45), (21.35, 0.2, -0.85, 3, 50), (22.2, 0.24, 0.85, 4, 46), (23.1, 0.27, -0.85, 5, 50), (31.4, 0.2, 0.9, 4, 45)):
     mutter(b0 * BAR, g * (2.4 if b0 < 24 else 1.2), pan, n, m)
-VOICES = curve((23.6, 0.42), (25.5, 0.6), (27.5, 0.72), (30, 0.85), (30.4, 0.2))
+VOICES = curve((23.6, 0.42), (25.5, 0.6), (27.5, 0.95), (30, 1.15), (30.4, 0.3))
 b0, i = 23.75, 0
 while b0 < 30.1:  # closer and closer together
     mutter(b0 * BAR, float(VOICES(b0)), 0.9 * (-1) ** i, 4 + i % 3, (45, 50, 43, 52)[i % 4])
     b0, i = b0 + max(0.2, 0.6 - 0.075 * i * 0.6), i + 1
-# 26-27.5: the way up: A, B flat, B, a step at a time towards E
-climb(26 * BAR, 6, (33, 34, 35), ((57, 61, 64, 67), (58, 62, 65, 70), (59, 63, 66, 69)), 0.95)
-for p, m, dd in LEAD:
-    if p < 24:
-        talk(26 * BAR + at(p), m, dd * B / 4, 0.1)
-# 27.5-30: psychosis, on E: his own tune, too high and answered from the other side
-for s in range(int(27.5 * 16), 30 * 16):
-    k, t, p = (s - 8) % 16, s * B / 4, (s / 16 - 27.5) / 2.5
-    if k in (0, 3, 6, 8, 11, 14):
-        kick(t, 1.08)
-    if k in (4, 12):
-        snare(t, 0.65), clap(t, 0.4)
-    hat(t, 0.2)
-    if k % 2 == 0:
-        reese(t, (28, 28, 34, 28, 29, 28, 27, 35)[k // 2], B * 0.46, 0.62, 900 + 1300 * p)
-        reese(t, (28, 28, 34, 28, 29, 28, 27, 35)[k // 2] + 12, B * 0.46, 0.25, 2400)
-    strings(t, (88, 83, 89, 82)[s % 4], B / 4 * 0.6, 0.04 + 0.02 * p, 6000)
-    if k % 8 == 0:
-        strings(t, 76 + (k == 8), 2 * B * 0.95, 0.055, 3600), strings(t, 71 - (k == 8), 2 * B * 0.95, 0.05, 3600)
-    for q, m, dd in LEAD:
-        if q == (s - 440) % 32:
-            talk(t, m + 12, dd * B / 4, 0.1), talk(t + B / 2, m, dd * B / 4, 0.07)
-# 30-30.5: down the stairs into E, and a quiet room: the same funk, small, for one whole phrase
-tumble(30 * BAR, (88, 86, 83, 81, 79, 76, 74, 71), lambda t, m, g: (strings(t, m, B / 4 * 0.9, 0.06, 4200), reese(t, 35, B / 4 * 0.9, 0.45, 900)))
+def closing(a, b):
+    """No faster, only nearer: the same slow heart, the bass a step higher every two beats, held notes that swell."""
+    n = int(a * 16)
+    for s in steps(a, b):
+        i, t = s - n, at(s)
+        p, j = i / ((b - a) * 16), i // 8
+        root, notes = (33, 34, 35)[j], ((57, 61, 64, 67), (58, 62, 65, 70), (59, 63, 66, 69))[j]
+        if i % 4 == 0:
+            kick(t, 0.85 + 0.15 * p)
+        if i % 8 == 0:
+            reese(t, root, 2 * B * 0.96, 0.6 + 0.08 * p, 700 + 700 * p), rhodes(t, notes, 1.9 * B, 0.075)
+            for m in (notes[1] + 12, notes[3] + 12):
+                strings(t, m, 2 * B, 0.03 + 0.03 * p, 2200 + 1800 * p)
+        if i % 8 == 4:
+            snare(t, 0.4 + 0.12 * p)
+        hat(t, 0.07 + 0.05 * p) if i % 2 == 0 else None
+        for q, m, dd in LEAD:
+            if q == i:
+                talk(t, m, dd * B / 4 * 1.7, 0.1), talk(t + B, m - 12, dd * B / 4 * 1.7, 0.06)
+
+
+def people(a, b):
+    """Psychosis: slow and enormous. Half the speed of the funk, every note held until it bends, his own tune sung by three of him at once."""
+    n = int(a * 16)
+    for s in steps(a, b):
+        i, t = s - n, at(s)
+        k, p = i % 16, i / ((b - a) * 16)
+        if k in (0, 3, 10):
+            kick(t, 1.2 if k != 3 else 0.9)
+        if k == 8:
+            snare(t, 0.75), clap(t, 0.5), boom(t, 0.4)
+        if i % 2 == 0:
+            hat(t, 0.16 if k % 4 == 0 else 0.1, 0.1)
+        if k % 8 == 0:
+            root = (28, 29, 28, 34, 28)[i // 8]
+            reese(t, root, 2 * B * 0.98, 0.95, 1100 + 900 * p), reese(t, root + 12, 2 * B * 0.98, 0.35, 2200)
+            for m in (71, 76, 77, 82):  # people standing too close together
+                strings(t, m + (i // 8) % 2, 2 * B, 0.05 + 0.02 * p, 3400 + 1500 * p)
+            rhodes(t, (52, 59, 62, 65), 1.9 * B, 0.07)
+        for q, m, dd in LEAD:
+            if q == i % 32:
+                for up, late, g in ((0, 0, 0.12), (-12, 0.5 * B, 0.1), (6, B, 0.07)):
+                    talk(t + late, m + up, dd * B / 4 * 1.8, g)
+
+
+def melt(a, b):
+    """It lets go: one long slide down to the first note of the quiet room."""
+    x = tt((b - a) * BAR)
+    u = x / x[-1]
+    for m, g in ((88, 0.05), (82, 0.045), (76, 0.05), (52, 0.09)):
+        f = np.cumsum(hz(m) * 2 ** (-u * u * 14 / 12)) / SR
+        o = sum(2 * ((f * d + 0.3 * j) % 1) - 1 for j, d in enumerate((0.994, 1.006)))
+        put("synth" if m > 60 else "bass", a * BAR, fade(flt(o, "low", 3200) * (1 - 0.75 * u), 0.01, 0.06), g * (1 if m > 60 else 5))
+    kick(a * BAR, 1.0), kick(a * BAR + B, 0.7), snare(a * BAR + B, 0.3)
+
+
+scene(26, 27.5, closing), scene(27.5, 30, people), scene(30, 30.5, melt)
+# 30.5-33: a quiet room: the same funk, small, for one whole phrase
 for s in range(40):
     bar_of(int(30.5 * 16) + s, s, 30.5 * BAR + at(s))
 # what happens on top
@@ -348,11 +382,12 @@ for q in range(104, 132):
 n = tt(4 * BAR)
 put("fx", ba(23.5), fade(flt(rnd.standard_normal(len(n)), "band", [1800, 6000]) * np.sin(np.pi * n / n[-1]), 0.3, 0.3), 0.03, 0.3)  # television with nothing on
 pad(ba(22), 8.5 * BAR, (40, 47, 52), 0.02, 900)
-sweep(curve((0, 11000), (6, 11000), (8.5, 7000), (9.5, 4200), (11, 6500), (12.5, 3200), (14.4, 5000), (15.9, 2600), (16.3, 10000), (18.5, 6000), (21.5, 9000), (23.3, 11000), (23.8, 2400), (25.6, 4000), (27.4, 15000), (30.2, 15000), (30.8, 1600), (32, 2600), (33.5, 11000), (36, 11000)), "synth", "bass")
-seasick(curve((0, 0), (6.5, 0), (8.5, 0.3), (9.7, 0.8), (13, 1.1), (15.8, 1.0), (16.2, 0.15), (18.5, 0.3), (21.5, 0.6), (25.5, 0.8), (27.5, 0.9), (30.3, 0.9), (30.8, 0.2), (33, 0), (36, 0)), "synth", "bass")
-double(curve((0, 0), (7.5, 0), (9.7, 0.6), (13, 0.9), (15.8, 0.8), (16.2, 0.05), (18.5, 0.2), (21.5, 0.5), (25.5, 0.6), (27.5, 0.85), (30.3, 0.85), (31, 0.2), (33, 0), (36, 0)), "synth")
-dirt(curve((0, 0), (16, 0), (18.5, 0.2), (21.5, 0.5), (23.5, 0.55), (25.5, 0.65), (27.5, 0.95), (30.3, 0.95), (30.7, 0.05), (36, 0)), "synth", "bass")
-ride(curve((0, 0.86), (16, 0.84), (18.5, 0.82), (19.5, 0.8), (21.4, 0.72), (22.5, 0.82), (23.6, 0.95), (25.5, 0.92), (27.5, 1.02), (30.3, 1.02), (30.7, 0.86), (36, 0.86)), "kick", "synth", "bass")
+sweep(curve((0, 11000), (6, 11000), (8.5, 7000), (9.5, 4200), (11, 6500), (12.5, 3200), (14.4, 5000), (15.9, 2600), (16.3, 10000), (18.5, 6000), (21.5, 9000), (23.3, 11000), (23.8, 2400), (25.6, 4000), (27.3, 8000), (27.7, 14000), (30.2, 14000), (30.8, 1600), (32, 2600), (33.5, 11000), (36, 11000)), "synth", "bass")
+# the high only leans a little; from there it creeps, and never lets go of what it has taken, until the last night
+seasick(curve((0, 0), (6.5, 0), (9.5, 0.2), (14.5, 0.35), (18.5, 0.45), (21.5, 0.65), (25.5, 0.95), (27.5, 1.25), (30.3, 1.7), (30.8, 0.2), (33, 0), (36, 0)), "synth", "bass")
+double(curve((0, 0), (7.5, 0), (9.7, 0.2), (14.5, 0.32), (18.5, 0.4), (21.5, 0.55), (25.5, 0.75), (27.5, 0.95), (30.3, 1), (31, 0.2), (33, 0), (36, 0)), "synth")
+dirt(curve((0, 0), (14.5, 0), (18.5, 0.12), (21.5, 0.32), (25.5, 0.58), (27.3, 0.72), (27.7, 0.95), (30, 1), (30.3, 1), (30.7, 0.05), (36, 0)), "synth", "bass")
+ride(curve((0, 0.86), (16, 0.84), (18.5, 0.82), (19.5, 0.8), (21.4, 0.7), (22.5, 0.76), (23.6, 0.88), (25.5, 0.84), (27.3, 0.82), (27.6, 1.14), (30.3, 1.14), (30.7, 0.86), (36, 0.86)), "kick", "synth", "bass")
 
 
 def card(L, S0, C):

@@ -54,7 +54,10 @@ and TikTok, through Buffer. Francis does not review them first
     One piece: all scenes play the same chords and the same tune at the same beat, so each can hand over to the next. A new part may
     sing over the end of the last one (`lead`) when it is in key and meant as harmony. Otherwise the old part lets go at the line.
     Proportional build: the climb starts at the first repeat, not on the last night. Every week, year and organ is a step louder, busier
-    and more torn (`dirt`) than the one before, with a new step on every cut of the montage. The named pathology is the loudest.
+    and more torn (`dirt`) than the one before, with a new step on every cut of the montage. The named pathology is the loudest:
+    at least 2 dB over every scene before it, so hold the build back (`ride`, `dirt`) and open up on the downbeat of the crisis.
+    A climax may be slow: for a drug that slows the mind, make it heavier and more bent, not faster (`people` in `sound_weed.py`).
+    The first high only leans a little; the distortion then creeps in and never drops back until the crisis is over.
     The ending: a run down (`tumble`), the tune once more, low, then the loop.
     Check: `python pixel/joins.py sound.wav` (no HOLE, no LEVEL jump over 6 dB; the climax holds the loudest bar; GROOVE flags at scene
     changes and GRID flags on swung or drunk beats are fine) and `python pixel/tone.py sound.wav 0,6,8.5,...` with the bar where each
