@@ -219,10 +219,10 @@ function wayIn(sh, way, u, T, lv) {
     K = wide(way.near ? [o ? [0, o[0], o[1], 2.6] : [0, ...c0], ...end] : [[0, ...far(way)], [3.6, ...c0], ...end], u);
     if (!way.near) { a0 = 5.8; k = 1 - smooth(3.2, 5.8, u); if (k > 0) { drawPortrait(way, sh.id, K); if (k < 1) held2.set(out.d); } } }
   if (k < 1) project(buf, K, T * 0.5, { sway: 0 }); if (k > 0 && k < 1) for (let i = 0; i < out.d.length; i++) out.d[i] = lerp(out.d[i], held2[i], k);
-  const [x, y] = toScreen(K, ...at), a = lv * smooth(a0, a0 + 1.2, u) * (1 - smooth(S0 - 1.9, S0 - 0.9, u)); wayLabel.x = null; if (a > 0.01) wayLabel = { a, x, y, z: K.z, way };
+  const [x, y] = toScreen(K, ...at), a = lv * smooth(a0, a0 + 1.2, u) * (1 - smooth(S0 - 1.9, S0 - 0.9, u)); wayLabel.x = null; if (a > 0.01) wayLabel = { a, x, y, z: K.z, way: { ...way, id: sh.id } };
 }
 let wayLabel = { x: null };
-function drawWayLabel() { const { a, x, y, z, way } = wayLabel; if (x === null) return; const h = soft(a), r = clamp(15 * z, 16, 62); for (const sx of [-1, 1]) for (const sy of [-1, 1]) { h.rect(x + sx * r - (sx > 0 ? 9 : 0), y + sy * r - 1, 10, 2, P.cream); h.rect(x + sx * r - (sx > 0 ? 1 : 0), y + sy * r - (sy > 0 ? 9 : 0), 2, 10, P.cream); } big(a, way.name, way.sub, [x, y], x < 330 ? 390 : 40, 92, AMB); wayLabel.x = null; }
+function drawWayLabel() { const { a, x, y, z, way } = wayLabel; if (x === null) return; const side = (made['side' + way.id] ??= x); /* the label keeps the side it started on */ if (process.env.DBG) console.log(way.id, Math.round(side), Math.round(x), a.toFixed(2), side < 330 === x < 330 ? '' : 'HOP'); const h = soft(a), r = clamp(15 * z, 16, 62); for (const sx of [-1, 1]) for (const sy of [-1, 1]) { h.rect(x + sx * r - (sx > 0 ? 9 : 0), y + sy * r - 1, 10, 2, P.cream); h.rect(x + sx * r - (sx > 0 ? 1 : 0), y + sy * r - (sy > 0 ? 9 : 0), 2, 10, P.cream); } big(a, way.name, way.sub, [x, y], side < 330 ? 390 : 40, 92, AMB); wayLabel.x = null; }
 
 // ---- the film ----
 const CARD = process.env.CARD0 && fs.readFileSync(process.env.CARD0); // first frame of the title card, raw rgb24
