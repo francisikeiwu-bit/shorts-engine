@@ -10,7 +10,7 @@ Everything is drawn by code: no image files, no paid services.
 - `chronic.mjs`: the same episode, a look at where the damage will happen, then weeks, months and years of use, ending in a heart attack
 - `adhd.mjs`: ADHD, part one; `sound_adhd.py` is a placeholder track; `network.mjs`: prefrontal network, signal against noise; `makeClub('desk')`: the bedroom and its person
 - `avatar.mjs`: the BrainXplain profile photo, three versions (`x`, `head`, `scan`)
-- `banner.mjs`: the TikTok profile background that goes with the `scan` photo
+- `banner.mjs`: the TikTok profile background, still or as a 6 second loop, that goes with the `scan` photo
 - `synth.py`: shared synth kit; `sound_chronic.py`: the chronic soundtrack
 - `sound_cocaine.py`: its soundtrack and effects, synthesised (numpy, scipy)
 
