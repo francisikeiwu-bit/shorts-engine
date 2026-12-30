@@ -31,4 +31,10 @@ Every body scene labels the anatomy on screen (`tag`) as well as the events (`ev
 
 ## The hour-long bedtime version
 
-`night.txt` (script) > `night.py model_dir wav_dir [woman|man]` (free Kokoro voice, writes `night.json` with every timing) > `night_sound.py wav_dir out.wav` (sleep music per age under the voice) > `CRF=32 PRESET=fast night_render.py out_dir` (one HEVC file per scene, resumable, about 80 minutes on 4 cores) > join with ffmpeg `concat`. Scenes and labels are in `night.mjs`, people in `cast.mjs`, organs in `flesh.mjs`. Check stills with `node night.mjs --shots id:0.8 dir`. Each shot must be rendered whole, because the synapse is a running simulation.
+1. `night.txt` is the script: very few lines, and some shots have none. `night_ways.json` says how each body shot is reached (the whole head or body first, then the travel in). `night_cues.json` holds scene lengths and label times.
+2. Voice: `night_eleven.py` reads the script once with ElevenLabs in Actions (voice.yml, mode `night`; paid, so never run it twice for one script). `night_cut.py read_dir out_dir` cuts the raw read into lines, free. `night.py` is the older free Kokoro layout.
+3. `night_plan.py lines_dir` writes `night.json`. `night_sound.py lines_dir out.wav [card seconds]` makes sleep music per age with the voice about 3 dB above it.
+4. `CARD0=card0.rgb CRF=34 PRESET=fast night_render.py out_dir [seconds] [quiet]` renders two pieces per scene, resumable, 60 to 80 minutes on 4 cores. `quiet` renders only what comes after the last spoken line, so it can start before the voice exists. `CARD0` is the title card's first frame as raw rgb24; the ending melts into it.
+5. Join the title card and the pieces with ffmpeg `concat`.
+
+Scenes and labels are in `night.mjs`, people in `cast.mjs`, organs in `flesh.mjs`. Check stills with `node night.mjs --shots id:0.8,id:@5 dir` (share of the shot, or seconds into it). The synapse shot must be rendered whole, because it is a running simulation; it has no lines, so it is one piece.
