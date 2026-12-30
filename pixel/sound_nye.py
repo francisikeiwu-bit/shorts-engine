@@ -1,4 +1,4 @@
-"""Soundtrack for the New Year's Eve alcohol short: a disco house party that goes out of tune with her, loses midnight, and comes back sober. A minor to C major."""
+"""Soundtrack for the New Year's Eve alcohol short: a disco house party that goes out of tune with her, loses midnight, comes back every night a little faster and darker, and breaks. A minor."""
 import sys
 
 import numpy as np
@@ -6,7 +6,7 @@ import numpy as np
 import synth
 from synth import B, SR, boom, bus, clap, ducking, fade, flt, hat, hz, kick, lubdub, master, pad, put, reese, riser, roll, snare, sub, tt
 
-BARS = 36
+BARS = 39
 BAR = 4 * B
 DUR = BARS * BAR
 synth.start(DUR, 57)
@@ -19,7 +19,7 @@ RIFF = [(0, 76, 3), (3, 74, 3), (6, 72, 2), (8, 76, 2), (10, 79, 4), (14, 76, 2)
 
 def drift(t):
     """How far out of tune the room is, in semitones, at time t: nothing at nine, seasick by half past eleven."""
-    k = np.clip((t / BAR - 11) / 7, 0, 1) * (t / BAR < 22.5)
+    k = np.clip((t / BAR - 11) / 6, 0, 1) * (t / BAR < 21.5)
     return k * 0.55 * np.sin(2 * np.pi * t / (BAR * 0.8))
 
 
@@ -125,37 +125,34 @@ for i in range(9):
 groove(11, 12.5, 0.95, riff=0.055, chop=0.7, cut=1700, lazy=0.7)
 x = tt(1.2)
 put("synth", 11 * BAR + 0.6, fade(np.sin(2 * np.pi * np.cumsum(600 * np.exp(-x * 1.6)) / SR) * np.exp(-x * 1.4), 0.01, 0.2), 0.12)
-groove(12.5, 13.25, 1.0, riff=0.07, chop=0.9, lazy=0.7)
-x = tt(0.5)  # the record scratches as it is said
-put("fx", 13.25 * BAR, fade(flt(rnd.standard_normal(len(x)), "band", [600, 3000]) * np.abs(np.sin(2 * np.pi * 6 * x)) * np.exp(-x * 3)), 0.4)
 # 13.5-17: balance goes: the groove trips over itself, seasick
-groove(13.5, 17, 1.0, riff=0.06, chop=0.8, cut=2200, lazy=1.6)
+groove(12.5, 16, 1.0, riff=0.06, chop=0.8, cut=2200, lazy=1.6)
 for i in range(7):
-    reese((13.5 + i * 0.5) * BAR, CH[int(13.5 + i * 0.5) % 4][0] + 12 + (i % 3) - 1, B * 1.8, 0.34, 420)
+    reese((12.5 + i * 0.5) * BAR, CH[int(12.5 + i * 0.5) % 4][0] + 12 + (i % 3) - 1, B * 1.8, 0.34, 420)
 # 17-19: the hippocampus: a music box of the riff, dropping notes until there are none
-for bar in (17, 18):
+for bar in (16, 17):
     pad(bar * BAR, BAR, CH[bar % 4][1], 0.03, 900)
     for q in range(4):
         kick(bar * BAR + q * B, 0.75), bassline(bar * BAR + (q + 0.5) * B, CH[bar % 4][0], B * 0.4, 0.45)
 for i, (s, m, d) in enumerate(RIFF):
     if i < 6 or i in (7, 10):
-        bell(17 * BAR + s * B / 4, m, 0.24, 0.3 * (-1) ** i)
-riser(18 * BAR, BAR, 1.2), roll(18 * BAR, 4, 0.8)
+        bell(16 * BAR + s * B / 4, m, 0.24, 0.3 * (-1) ** i)
+riser(17 * BAR, BAR, 1.2), roll(17 * BAR, 4, 0.8)
 # 19-22.5: three, two, one
 for i in range(3):
-    t = 19 * BAR + i * 2 * B
+    t = 18 * BAR + i * 2 * B
     boom(t, 0.8), bell(t, 69 + 2 * i, 0.4), bell(t, 57 + 2 * i, 0.3)
     for q in range(8):
         kick(t + q * B / 4, 0.6 + 0.05 * q * (i + 1)), hat(t + q * B / 4, 0.14 + 0.04 * i)
         strings(t + q * B / 4, 76 + 2 * i + (q % 2), B / 4 * 0.8, 0.05 + 0.012 * i, 3000)
-M = 20.5 * BAR
+M = 19.5 * BAR
 boom(M, 1.4), cheer(M - 0.1, 3.0, 0.16)
 for i, m in enumerate((72, 76, 79, 84)):
     bell(M + i * 0.06, m, 0.3, 0.4 * (-1) ** i)
 for i in range(9):
     crack(M + 0.1 + i * 0.31, 0.5 - 0.02 * i)
-groove(20.5, 21.75, 1.15, riff=0.1, chop=1.2)
-n0, n1 = int((M + 0.95) * SR), int(22.5 * BAR * SR)  # the sound of midnight is being lost with the picture
+groove(19.5, 20.75, 1.15, riff=0.1, chop=1.2)
+n0, n1 = int((M + 0.95) * SR), int(21.5 * BAR * SR)  # the sound of midnight is being lost with the picture
 k = np.linspace(0, 1, n1 - n0)[:, None]
 for name in bus:
     seg = bus[name][n0:n1]
@@ -164,56 +161,99 @@ for name in bus:
     hole = flt(hole.astype(float), "low", 60)
     bus[name][n0:n1] = (seg * (1 - np.clip(k * 1.7, 0, 1)) + dull * np.clip(k * 1.7, 0, 1)) * (1 - hole * np.clip(k * 3, 0, 1) * 0.85) * np.clip((1 - k) * 3.2, 0, 1)
 x = tt(1.7)
-put("fx", 21.55 * BAR, fade(np.sin(2 * np.pi * 2900 * x) * np.sin(np.pi * x / 1.7), 0.3, 0.4), 0.03)
-# 22.5-25: the small hours: organs working in the dark
-boom(22.5 * BAR, 0.6)
-for s in range(int(22.5 * 8), 25 * 8):
-    bar = s // 8
-    bassline(s * B / 2, CH[bar % 4][0], B * 0.4, 0.4 if s % 2 == 0 else 0.26)
-    bell(s * B / 2, CH[bar % 4][1][s % 4] + (12 if s % 8 > 4 else 0), 0.08, 0.5 * (-1) ** s)
-    hat(s * B / 2, 0.07)
-    if s % 2 == 0:
-        kick(s * B / 2, 0.6)
-for bar in (23, 24):
-    pad(bar * BAR, BAR, [m - 12 for m in CH[bar % 4][1]], 0.03, 600)
-riser(24.25 * BAR, 0.75 * BAR, 1.3)
-# 25-29: rebound and hangover: the party riff again, too loud, too bright, pounding in the temples
-boom(25 * BAR, 1.2)
-for s in range(25 * 16, 27 * 16):
+put("fx", 20.55 * BAR, fade(np.sin(2 * np.pi * 2900 * x) * np.sin(np.pi * x / 1.7), 0.3, 0.4), 0.03)
+# 21.5-24.5: rebound and hangover: the riff again, too bright, then the pulse in her temples
+boom(21.5 * BAR, 1.2)
+for s in range(int(21.5 * 16), 23 * 16):
     t, k = s * B / 4, s % 16
-    kick(t, 1.0) if k % 2 == 0 else None
-    hat(t, 0.24)
+    if k % 2 == 0:
+        kick(t, 0.95)
+    hat(t, 0.22)
     for q, m, d in RIFF:
         if q == s % 32:
-            strings(t, m + 12, d * B / 4 * 0.8, 0.05, 7000), strings(t, m + 13, d * B / 4 * 0.8, 0.022, 7000)
+            strings(t, m + 12, d * B / 4 * 0.8, 0.05, 7000), strings(t, m + 13, d * B / 4 * 0.8, 0.02, 7000)
     if k % 4 == 2:
-        reese(t, 34, B * 0.45, 0.6, 1300)
-for bar in (27, 28):
-    pad(bar * BAR, BAR, (46, 57, 60, 64), 0.022, 700)
-    for q in range(4):
-        lubdub((bar * 4 + q) * B, 1.15), hat((bar * 4 + q + 0.5) * B, 0.09)
-        sub((bar * 4 + q) * B, 33, B * 0.7, 0.35)
-    bell(bar * BAR + 0.1, 76, 0.13, -0.4), bell((bar + 0.5) * BAR, 72, 0.11, 0.4)
-# 29-30.5: the video: her own midnight, small and tinny
-s0 = {n: v.copy() for n, v in bus.items()}
-for v in bus.values():
-    v[:] = 0
-groove(29, 30.5, 0.9, riff=0.09, chop=1.0)
-cheer(29 * BAR + 0.2, 2.4, 0.14)
-for name in bus:
-    bus[name][:] = flt(flt(bus[name], "high", 520), "low", 3300) * 0.42 + s0[name]
-pad(29 * BAR, 1.5 * BAR, (45, 52, 57, 60), 0.03, 800)
+        reese(t, 34, B * 0.45, 0.55, 1300)
+for q in range(23 * 4, int(24.5 * 4)):
+    lubdub(q * B, 1.15), hat((q + 0.5) * B, 0.09), sub(q * B, 33, B * 0.7, 0.35)
+pad(23 * BAR, 1.5 * BAR, (46, 57, 60, 64), 0.022, 700)
+bell(23 * BAR + 0.1, 76, 0.13, -0.4), bell(23.5 * BAR, 72, 0.11, 0.4)
+riser(24 * BAR, 0.5 * BAR, 0.8)
+# 24.5-30: every night: the same party tune, each time shorter, louder, more worn
+boom(24.5 * BAR, 0.8), fizz(24.5 * BAR + 0.3, 30, 1.2, 0.07)
+groove(24.5, 25.5, 0.95, riff=0.06, chop=0.9)
+groove(25.5, 27, 1.0, riff=0.05, chop=0.7, cut=1500)
+for i in range(6):
+    x = tt(0.24)
+    put("fx", 25.5 * BAR + 0.3 + i / 3, fade(np.sin(2 * np.pi * np.cumsum(620 - 60 * i - 700 * x) / SR) * np.exp(-x * 12)), 0.26, 0.5 * (-1) ** i)
+for i in range(6):  # half a bar each
+    t = (27 + i / 2) * BAR
+    boom(t, 0.45 + 0.07 * i), clap(t, 0.4), riser(t + B, B, 0.5 + 0.1 * i)
+    root = (33, 38, 31, 32, 34, 28)[i]
+    for s in range(8):
+        u = t + s * B / 4
+        if s % 4 == 0 or i > 3 and s % 2 == 0:
+            kick(u, 1.05)
+        hat(u, 0.14 + 0.02 * i), bassline(u, root + (12 if s % 4 == 2 else 0), B / 4 * 0.85, 0.5)
+        strings(u, (76, 76, 74, 72, 76, 79, 76, 72)[s] + (0, 0, 1, 1, 2, 3)[i], B / 4 * 0.8, 0.055 + 0.008 * i, 2600 + 500 * i)
+    if i % 3 == 0:
+        bell(t + 0.3, 93, 0.14, 0.3)
+    if i > 2:
+        reese(t, root + 12, B * 1.8, 0.3 + 0.06 * i, 700)
+# 30-31.5: the liver: half time, heavy
+boom(30 * BAR, 1.2)
 for q in range(6):
-    lubdub(29 * BAR + q * B, 0.6)
-riser(30 * BAR, 0.5 * BAR, 0.7)
-# 30.5-36: it clears: C major, in tune, on time
-boom(30.5 * BAR, 0.7)
-groove(30.5, 32, 0.8, chop=0.6, cut=2400)
-groove(32, 33.5, 0.9, riff=0.05, chop=0.8)
-groove(33.5, 36, 0.98, riff=0.06, chop=0.95)
-for i, s in enumerate(range(int(30.5 * 8), int(33.5 * 8))):
-    bell(s * B / 2, (72, 76, 79, 83, 84, 83, 79, 76)[i % 8], 0.11, 0.5 * (-1) ** i)
-fizz(33.5 * BAR, 16, 2.0)
+    t = 30 * BAR + q * B
+    if q % 2 == 0:
+        kick(t, 1.1), reese(t, (28, 28, 27)[q // 2], 1.8 * B, 0.62, 520)
+    else:
+        snare(t, 0.45)
+    hat(t + B / 2, 0.1)
+for i, (s, m, d) in enumerate(RIFF[:6]):
+    bell(30 * BAR + s * B / 2, m - 12 - (i > 3), 0.14, 0.3 * (-1) ** i)
+# 31.5-32.5: one day without: no beat, just the shaking
+for i in range(30):
+    x = tt(0.05)
+    put("synth", 31.5 * BAR + i * B / 8, fade(np.sin(2 * np.pi * hz(88 + (i % 2)) * x) * np.exp(-x * 60)), 0.05 + 0.004 * i, 0.4 * (-1) ** i)
+for q in range(4):
+    lubdub((31.5 * 4 + q) * B, 0.8 + 0.1 * q)
+pad(31.5 * BAR, BAR, (45, 46, 57), 0.03, 900)
+riser(31.5 * BAR, BAR, 1.4), roll(32 * BAR, 2, 0.9)
+# 32.5-35.5: the storm: everything the brake used to hold
+boom(32.5 * BAR, 1.3)
+for s in range(int(32.5 * 16), int(35.5 * 16)):
+    t, k = s * B / 4, s % 16
+    if s >= 34 * 16:
+        if k % 4 in (0, 3) or k % 8 == 6:
+            kick(t, 1.2)
+        if k % 8 == 4:
+            snare(t, 0.6), clap(t, 0.4)
+        if k % 2 == 0:
+            reese(t, (28, 28, 29, 28, 31, 28, 34, 33)[k // 2], B * 0.46, 0.85, 1100 + 900 * (k % 4 == 0))
+        strings(t, (88, 87, 91, 82)[s % 4], B / 4 * 0.6, 0.05, 6500)
+    else:
+        if k % 2 == 0:
+            kick(t, 0.9)
+        strings(t, 64 + (s - 520) * 0.75, B / 4 * 0.8, 0.05, 4500), bassline(t, 28, B / 4 * 0.85, 0.55)
+    hat(t, 0.2)
+riser(33.25 * BAR, 0.75 * BAR, 1.5), roll(33.5 * BAR, 2, 0.9)
+boom(34 * BAR, 1.5)
+# 35.5-37: the glass, the ringing, a pulse that slows
+G = 35.5 * BAR + 0.42
+for i in range(30):
+    x = tt(0.5)
+    put("fx", G + 0.25 * rnd.random() ** 2, fade(np.sin(2 * np.pi * rnd.uniform(2500, 8500) * x) * np.exp(-x * rnd.uniform(12, 40)), 0.001, 0.05), 0.09, rnd.uniform(-0.7, 0.7))
+boom(G, 0.9)
+x = tt(2.0)
+put("fx", G + 0.1, fade(np.sin(2 * np.pi * 3100 * x) * np.exp(-x * 1.6), 0.02, 0.4), 0.05)
+for t, g in ((0.9, 0.8), (1.6, 0.55), (2.35, 0.3)):
+    lubdub(35.5 * BAR + t, g)
+x = tt(0.42)  # and the tape runs back
+put("fx", 37 * BAR - 0.42, fade(synth.saw(180 + 2600 * (x / 0.42) ** 2, x) * (0.6 + 0.4 * np.sin(2 * np.pi * 22 * x)) * x / 0.42, 0.02, 0.01), 0.12)
+# 37-39: nine o'clock again
+boom(37 * BAR, 0.6)
+groove(37, 39, 0.9, riff=0.045, chop=0.9)
+fizz(37 * BAR + 0.3, 24, 2.4)
 
 
 def card(L, S0, C):
@@ -230,5 +270,5 @@ def card(L, S0, C):
             guitar(t, (56, 59, 62, 64), 0.08, k % 2 == 1)
 
 
-quiet = lambda s: 86 <= s < 90 or 108 <= s < 122
+quiet = lambda s: 82 <= s < 86 or 126 <= s < 130 or 142 <= s < 148
 master(sys.argv[1], ducking([s for s in range(BARS * 4) if not quiet(s)], lambda s: 0.6))
