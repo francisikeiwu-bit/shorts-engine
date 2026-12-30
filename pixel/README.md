@@ -9,6 +9,7 @@ Everything is drawn by code: no image files, no paid services.
 - `cocaine.mjs`: the single-use cocaine episode: scenario, route, whole body, brain, systemic effects, back to the person with a window onto the organ behind each reaction (`inset`), then it wears off
 - `chronic.mjs`: the same episode, a look at where the damage will happen, then weeks, months and years of use, ending in a heart attack
 - `adhd.mjs`, `sound_adhd.py`: ADHD, part one; `study.mjs`: its bedroom and its person, seen whole; `network.mjs`: prefrontal network, signal against noise
+- `trauma.mjs`, `sound_trauma.py`: trauma: a night drive, how it is stored, a reminder three months later, and recovery; `car.mjs`: inside a car (rain, headlights, day) and its driver; `kitchen.mjs`: her kitchen by day, at 3 AM and in the flashback; `fear.mjs`: head from the side with thalamus, amygdala, hippocampus and prefrontal brake
 - `life.mjs` (widescreen, 10 minutes), `sound_life.py`, `narrate.py`: a whole life in one brain; `people.mjs` + `figure.mjs`: one family at every age; `sets.mjs`: places; `mind.mjs`, `tissue.mjs`: brain and tissue scenes
 - `synth.py`: shared synth kit; `sound_chronic.py`: the chronic soundtrack
 - `sound_cocaine.py`: its soundtrack and effects, synthesised (numpy, scipy)
@@ -16,6 +17,7 @@ Everything is drawn by code: no image files, no paid services.
 ```
 pixel/render.sh cocaine /tmp/out.mp4                         # parallel render with sound, a few minutes
 CUTS="0 13 26 35.7 50 65 81 97.5 999" pixel/render.sh chronic /tmp/chronic.mp4
+CUTS="0 5 10 15 20 25 31 37 43 48 53 58 64 70 99" THREADS=1 pixel/render.sh trauma /tmp/trauma.mp4
 node pixel/cocaine.mjs --still 1.2,6.5,25 /tmp/still_        # check single moments
 ```
 
