@@ -7,12 +7,13 @@ on:
         required: true
         default: samples
         type: choice
-        options: [samples, narrators, eleven_audition, short, night]
+        options: [samples, narrators, eleven_audition, short, night, night_fetch]
       short:
         description: "Video id (folder under videos/) when mode is short"
         required: false
 permissions:
   contents: write
+  actions: read
 jobs:
   voice:
     runs-on: ubuntu-latest
@@ -21,8 +22,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
-      - if: inputs.mode != 'night'
+      - if: inputs.mode != 'night_fetch'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
+      - if: "!startsWith(inputs.mode, 'night')"
         run: |
           pip install "torch==2.5.1" --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt -r requirements-voice.txt && python -m spacy download en_core_web_sm
@@ -31,6 +33,15 @@ jobs:
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: pip install numpy soundfile pyyaml && python -m pixel.night_eleven out/night
+      - name: Copy a finished bedtime read to the previews release (buys nothing; short = run id)
+        if: inputs.mode == 'night_fetch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.short }}
+        run: |
+          mkdir -p out/night && gh run download "$RUN" -D /tmp/read
+          (cd /tmp/read && zip -qr "$GITHUB_WORKSPACE/out/night/night-voice-$RUN.zip" .)
+          gh release upload previews "out/night/night-voice-$RUN.zip" --clobber
       - name: Voice samples
         if: inputs.mode == 'samples'
         run: |
@@ -64,7 +75,7 @@ jobs:
           path: out/
           retention-days: 30
       - name: Publish to the "previews" release (easy to open from GitHub)
-        if: inputs.mode != 'night'
+        if: "!startsWith(inputs.mode, 'night')"
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
