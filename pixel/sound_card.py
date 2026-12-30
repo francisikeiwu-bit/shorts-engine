@@ -18,7 +18,7 @@ from synth import B, SR, boom, flt, fade, lubdub, pad, pluck, riser, tt
 name, dest = sys.argv[1:3]
 C = 28 / 30  # the card, as in loopcard.mjs
 PRE = 1.5    # room before the loop point while the card is being written
-FRAMES = {"trauma": 2250, "adhd": 1800, "cocaine": 2194, "chronic": 3713}[name]  # length of the episode's picture
+FRAMES = {"trauma": 2250, "adhd": 1800, "cocaine": 2194, "chronic": 3713, "song": 2138}[name]  # length of the episode's picture
 taken, ep = {}, {"__name__": "episode"}
 if name == "chronic":  # two soundtracks already mastered one after the other: keep the finished sound and lay the card over it
     with tempfile.TemporaryDirectory() as tmp:
@@ -51,6 +51,12 @@ elif name == "chronic":  # the heart that stopped starts again, twice, badly
     for k in (0, 1):
         lubdub(L + k * B, 1.5), synth.reese(L + (k + 0.5) * B, 37, B * 0.45, 0.6, 700)
         synth.stab(L + k * B, B * 0.7, synth.CHORDS[37], 0.05, 1500)
+elif name == "song":  # the last question hangs, then the beat is heard through the wall again
+    riser(L - 0.6, 0.6, 1.0), boom(L, 0.6), pad(L - 0.2, C + 0.4, (45, 57, 61, 64), 0.03, 900)
+    for i, m in enumerate((69, 73, 76, 81)):
+        ep["box"](S0 + i * B / 2, m, 0.3, 0.4 * (-1) ** i)
+    for k in (0, 1):
+        synth.kick(S0 + k * B, 0.9), synth.reese(S0 + (k + 0.5) * B, 33, B * 0.45, 0.5, 500)
 else:  # the counter clicks up to six, the riff turns round, the clock keeps going
     for i, m in enumerate((60, 65, 68, 72, 75, 80)):
         pluck(L - 0.35 + 0.07 * i, m, 0.22 + 0.04 * i, 0.4 * (-1) ** i, 3600, 0.3)

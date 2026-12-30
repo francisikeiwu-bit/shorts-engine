@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # Build a finished short, title card and loop included, small enough to post: short.sh trauma sound.(wav|mp4) out.mp4
-# The sound is the output of sound_card.py, or an earlier finished video whose soundtrack is kept. Set MB for another file size.
+# The sound is the output of sound_card.py, or an earlier finished video whose soundtrack is kept. Set MB for another file size,
+# and TAIL to the start of the last shot when its scenery scrolls (trauma: the drive), because the loop shifts that shot in time.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); name=$1; sound=$2; out=$3; tmp=$(mktemp -d); trap 'rm -r "$tmp"' EXIT
 dur=$(node --input-type=module -e "process.argv.splice(1, 0, 'x'); console.log((await import('$here/$name.mjs')).DUR)")
 export THREADS=1; step=${STEP:-6}
 jobs=("node $here/loopcard.mjs $name --head 3 $tmp/000.mp4") ; i=1
-last=$(python3 -c "import math; print(math.floor($dur) - 3)")
-for ((a = 3; a < last; a += step)); do b=$((a + step < last ? a + step : last)); jobs+=("node $here/$name.mjs --part $a $b $tmp/$(printf %03d $i).mp4"); i=$((i + 1)); done
+last=${TAIL:-$(python3 -c "import math; print(math.floor($dur) - 3)")}
+while read -r a b; do jobs+=("node $here/$name.mjs --part $a $b $tmp/$(printf %03d $i).mp4"); i=$((i + 1)); done < <(python3 -c "
+a, z = 3.0, float($last)
+while a < z: print(a, min(a + $step, z)); a += $step")
 jobs+=("node $here/loopcard.mjs $name --tail $last $tmp/999.mp4")
 printf '%s\n' "${jobs[@]}" | xargs -P "$(nproc)" -I{} bash -c '{}'
 for f in "$tmp"/???.mp4; do echo "file $f"; done > "$tmp/list"

@@ -38,3 +38,4 @@ Every body scene labels the anatomy on screen (`tag`) as well as the events (`ev
 5. Join the title card and the pieces with ffmpeg `concat`.
 
 Scenes and labels are in `night.mjs`, people in `cast.mjs`, organs in `flesh.mjs`. Check stills with `node night.mjs --shots id:0.8,id:@5 dir` (share of the shot, or seconds into it). The synapse shot must be rendered whole, because it is a running simulation; it has no lines, so it is one piece.
+- `song.mjs`, `sound_song.py`: the short made from the hour film's scenes. `LIST` picks scenes from `night.mjs` by name and gives each its own upright camera, speed and labels; copy it for the next film short. `upright.mjs` must be imported first.

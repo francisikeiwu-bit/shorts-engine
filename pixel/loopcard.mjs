@@ -23,12 +23,17 @@ const EP = {
     scene: (u, opt) => { heart ??= makeHeart(); const b = (((u + C) % BEAT) + BEAT) % BEAT, z = 1.12 * (1 + 0.05 * squeeze(b)); project(heart.draw(u + 20, { beat: squeeze(b), tight: 0.4, clot: 1, dead: 0.72, flow: 0.5 }), { x: 236, y: 372, z }, u, { ...opt, sway: 0 }); },
     lines: [() => title('WHAT YEARS OF', 122, 4, CREAM), () => title('C*CAINE', 162, 7, RED), () => title('DO TO YOUR BODY', 226, 3, CREAM)], hop: 2 },
 };
+Object.assign(EP, {
+  // the card is the opening shot, but the ending is another place: the front blends out of the card, the back wipes open to it
+  song: { mod: './song.mjs', at: [304, 136, 1.6], high: true, same: true, veil: [[24, 4, 14], (y) => 0.93 * smooth(300, 190, y) + 0.8 * smooth(540, 640, y)],
+    scene: (u) => cover0(u), lines: [() => title('WHAT YOUR BRAIN', 122, 3, CREAM), () => title('KEEPS', 152, 9, GOLD), () => title('FOR 80 YEARS', 224, 4, CREAM)], hop: 2 },
+});
 let heart; const squeeze = (b) => Math.exp(-((b / 0.13 - 0.7) ** 2)) + 0.4 * Math.exp(-((b / 0.1 - 2.6) ** 2));
-const [name, mode, when, dest] = process.argv.slice(2), ep = EP[name], { frame, DUR } = await import(ep.mod);
+const [name, mode, when, dest] = process.argv.slice(2), ep = EP[name], { frame, DUR, cover: cover0 } = await import(ep.mod);
 const crop = (l) => { let y0 = LH, y1 = 0; for (let i = 0; i < l.a.length; i++) if (l.a[i] > 0) { const y = Math.floor(i / LW); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return { ...l, y0, y1 }; };
 const made = {}, sheet = (k, f) => (made[k] ??= crop(layer(LW, LH, f)));
 function lay(l, dy) { const by = BY * S + dy, bx = BX * S; for (let Y = Math.max(0, l.y0 * S + by); Y < Math.min(OH, (l.y1 + 1) * S + by); Y++) for (let X = bx; X < OW - bx; X++) { const i = Math.floor((Y - by) / S) * LW + Math.floor((X - bx) / S), a = l.a[i]; if (a > 0) { const q = (Y * OW + X) * 3; for (let j = 0; j < 3; j++) out.d[q + j] += (l.d[i * 3 + j] - out.d[q + j]) * a; } } }
-Object.assign(card, { x: ep.at[0], y: Math.max(ep.at[1], 324 / ep.at[2]), z: ep.at[2] });
+Object.assign(card, { x: ep.at[0], y: ep.high ? ep.at[1] : Math.max(ep.at[1], 324 / ep.at[2]), z: ep.at[2] });
 
 /** u: seconds from the start of the episode, so the card is -C..0. The tail passes u - C - DUR. */
 const cover = (u) => smooth(-C - 0.5, -C, u) * (1 - smooth(-0.24, 0.3, u));
@@ -40,8 +45,8 @@ function openTo(q, paint) { stage.set(out.d); paint(); const next = out.d.slice(
 function shade(k) { const [col, f] = ep.veil; for (let y = 0; y < OH; y++) for (let x = 0; x < OW; x++) { const X = Math.floor(x / S) - BX, Y = Math.floor(y / S) - BY, v = clamp(f(Y, X)) * k; if (v <= 0) continue; const q = Math.min(1, Math.floor(v * 10 + bayer(X + BX, Y + BY)) / 10), i = (y * OW + x) * 3; for (let j = 0; j < 3; j++) out.d[i + j] += (col[j] - out.d[i + j]) * q; } }
 export function draw(t, tail) {
   const u = tail ? t - DUR - C : t, k = cover(u); card.shift = tail ? C : 0;
-  if (!ep.scene) { card.k = k; card.paint = ep.paint; frame(t); if (k > 0) shade(k); }
-  else if (tail) { frame(t); const q = smooth(-C - 0.5, -C - 0.12, u); if (q > 0) openTo(q, () => { ep.scene(u, {}); shade(1); }); }
+  if (!ep.scene || (ep.same && !tail)) { card.k = k; card.paint = ep.paint; frame(t); if (k > 0) shade(k); }
+  else if (tail) { card.k = 0; frame(t); const q = smooth(-C - 0.5, -C - 0.12, u); if (q > 0) openTo(q, () => { ep.scene(u, {}); shade(1); }); }
   else if (u < 0) { ep.scene(u, {}); shade(1); const q = smooth(-0.3, 0, u); if (q > 0) { openTo(q, () => frame(t)); } }
   else frame(t);
   const beat = (((u + C) % BEAT) + BEAT) % BEAT, hop = u < -C ? 0 : Math.round(-8 * Math.exp(-9 * beat) * smooth(0, 0.05, beat)), n = ep.count ? clamp(Math.ceil((u + C + 0.36) / 0.07), 1, ep.count) : 0;

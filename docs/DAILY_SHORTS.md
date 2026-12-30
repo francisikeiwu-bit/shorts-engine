@@ -17,7 +17,7 @@ Two shorts a day, 12 PM and 6 PM UK time, on YouTube and TikTok, through Buffer.
 - Drug videos: show the act of taking it, but obscured and stylised (weed: a visibly "magic" brownie). Labels name the active
   chemical, censored where needed but still recognisable (C*CAINE). Same spelling in the caption and title.
 - Lay labels out in the 360 x 640 picture; `stage.mjs` adds the margin that tall phones crop.
-- `python pixel/sound_card.py NAME sound.wav`, then `pixel/short.sh NAME sound.wav out.mp4` (about 88 MB; Buffer takes up to 100).
+- `python pixel/sound_card.py NAME sound.wav`, then `pixel/short.sh NAME sound.wav out.mp4` (about 88 MB; Buffer takes up to 100). If the last shot's scenery scrolls (a drive, clouds), set `TAIL=` to just before that shot starts, or the scenery jumps where the pieces join.
 
 ## 3. Check every one of these on the finished file
 1. Soundtrack: its own tune, not a re-key of an earlier one, and it follows the story.

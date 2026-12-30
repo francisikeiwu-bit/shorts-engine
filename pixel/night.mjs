@@ -48,7 +48,7 @@ const SC = {};
 /** Room scene: draw(u, t, c) paints RB and returns named points; from/to are slow camera positions [x, y, zoom]. */
 const room = (id, title, from, to, draw, labels = []) => { SC[id] = { title, labels, from, to, sway: 0, buf: (u, t, c) => [RB, draw(u, t, c) || {}] }; };
 /** Inside the body: mk() makes the organ, opt(u, c) sets its state; c.at(i, a, b) runs 0..1 from line i. */
-const flesh = (id, title, from, to, mk, opt, labels = [], pace = 0.42) => { SC[id] = { title, labels, from, to, sway: 1, buf: (u, t, c) => (c.T = t, 0) || [mk().draw((id === 'synapse' ? u + 14 : t) * pace, opt(u, c)), {}] }; };
+const flesh = (id, title, from, to, mk, opt, labels = [], pace = 0.42) => { SC[id] = { title, labels, from, to, sway: 1, buf: (u, t, c, more) => (c.T = t, 0) || [mk().draw((id === 'synapse' ? u + 14 : t) * pace, { ...opt(u, c), ...more }), {}] }; };
 const E = (line, str, sub, at, lx, ly, col = AMB, end) => ({ k: 'E', line, end, str, sub, at, lx, ly, col }), N = (line, str, at, sd, ly, end) => ({ k: 'N', line, end, str, at, sd, ly });
 const v = (k) => (_, p) => p[k];
 
@@ -249,7 +249,8 @@ export function frame(T) {
 const mix = (k) => { const a = smooth(0, 1, k), d = out.d; for (let j = 0; j < d.length; j++) d[j] = prev[j] + (d[j] - prev[j]) * a; };
 
 const encode = (args) => spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `${OW}x${OH}`, '-r', `${FPS}`, '-i', '-', ...args], { stdio: ['pipe', 'inherit', 'inherit'] });
-const [mode, ...rest] = process.argv.slice(2);
+const [mode, ...rest] = process.argv[1]?.endsWith('night.mjs') ? process.argv.slice(2) : [];
+export { SC, byId, wires, stream, unborn };
 if (mode === '--shots') { // --shots id[:0..1],id dir : one still per shot at the given point
   for (const s of rest[0] === 'all' ? PLAN.shots.map((q) => q.id) : rest[0].split(',')) { const [id, k = '0.8'] = s.split(':'), sh = byId[id]; const p = encode(['-frames:v', '1', '-vf', `scale=${rest[2] || 960}:-1:flags=area`, `${rest[1]}/${String(PLAN.shots.indexOf(sh)).padStart(2, '0')}-${id}-${k}.png`]); frame(sh.start + (k.startsWith("@") ? Number(k.slice(1)) : Number(k) * sh.dur)); p.stdin.end(Buffer.from(out.d)); await new Promise((r) => p.on('close', r)); }
 } else if (mode === '--part') { // --part from to out.mkv
