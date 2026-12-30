@@ -13,6 +13,8 @@ Everything is drawn by code: no image files, no paid services.
 - `life.mjs` (widescreen, 10 minutes), `sound_life.py`, `narrate.py`: a whole life in one brain; `people.mjs` + `figure.mjs`: one family at every age; `sets.mjs`: places; `mind.mjs`, `tissue.mjs`: brain and tissue scenes
 - `avatar.mjs`: the BrainXplain profile photo, three versions (`x`, `head`, `scan`)
 - `cover.mjs`: title card covers, 6 px per art pixel (`first`, `years`, `adhd`, `life`); keep titles inside the middle 3:4
+- `loopcard.mjs`, `sound_card.py`: every short opens on a looping title card (28 frames: the cover, moving) and its ending runs back into it. `--head`/`--tail` render only the parts that change; the middle is stream-copied between keyframes from the finished video and joined as MPEG-TS. Add an episode in `EP`; its first and last shots take `card` from `stage.mjs`
+- `nightcard.mjs`: the same for the sleep film, 10 s widescreen, dissolving into the film's first frame
 - `synth.py`: shared synth kit; `sound_chronic.py`: the chronic soundtrack
 - `sound_cocaine.py`: its soundtrack and effects, synthesised (numpy, scipy)
 

@@ -15,6 +15,9 @@ export function cam(keys, t, w = 440, h = 740) {
 }
 /** Beat punch: the frame sets this and every camera leans in with it. */
 export const rig = { pump: 0, bulge: 0 }; // bulge swells the middle of the picture like a chest
+/** Looping title card (loopcard.mjs sets it). k: how much of the cover is showing; shift: seconds the card adds after the last frame; x, y, z: the cover's framing. */
+export const card = { k: 0, shift: 0, x: 0, y: 0, z: 1, paint: null };
+export const lean = (c) => (card.k > 0 ? { x: lerp(c.x, card.x, card.k), y: lerp(c.y, card.y, card.k), z: Math.exp(lerp(Math.log(c.z), Math.log(card.z), card.k)) } : c);
 export const toScreen = (c, x, y) => [(x - c.x) * c.z + LW / 2, (y - c.y) * c.z + LH / 2];
 
 /** Enlarge a scene with sharp pixels; tissue breathes by whole pixels. Only columns x0..x1 are written. */

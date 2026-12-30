@@ -9,13 +9,13 @@ import { makeSynapse } from './synapse.mjs';
 import { makeBody } from './body.mjs';
 import { makeHeart } from './heart.mjs';
 import { makeHippo } from './flesh.mjs';
-import { FPS, rig, place, motes, cam, toScreen, project, wipe, stamp, event, tag, brackets, inset, run } from './stage.mjs';
+import { FPS, card, lean, rig, place, motes, cam, toScreen, project, wipe, stamp, event, tag, brackets, inset, run } from './stage.mjs';
 
 const BAR = 4 * BEAT, DUR = 40 * BAR, W = 0.33, RED = [255, 96, 72], TEAL = [60, 210, 170], ICE = [120, 206, 255], GOLD = P.amber, GREEN = [130, 236, 120], PINK = [255, 130, 200];
 const [EYE, B1, BODY, HEART, B2, SYN, B25, HIP, KIT, B3, STARTLE, CHEST, FLASH, NIGHT, B4, CALM, DRIVE] = [3, 4.5, 8, 10.5, 12, 13.5, 16.5, 17.75, 20, 22, 24.5, 26.5, 28.5, 30.5, 32.5, 35.5, 37.5].map((b) => b * BAR);
 const STOP = 2.1 * BAR, SQUEAL = KIT + BAR + 0.1, AGAIN = CALM + 1.0;
 export const CUES = { EYE, B1, BODY, HEART, B2, SYN, B25, HIP, KIT, B3, STARTLE, CHEST, FLASH, NIGHT, B4, CALM, DRIVE, STOP, SQUEAL, AGAIN, DUR };
-const pulse = (t) => Math.exp(-7 * ((t % BEAT) / BEAT)), thump = (t) => { const f = (t % BEAT) / BEAT; return Math.exp(-(((f - 0.08) / 0.09) ** 2)) + 0.45 * Math.exp(-(((f - 0.42) / 0.09) ** 2)); };
+const pulse = (t) => Math.exp(-7 * ((((t % BEAT) + BEAT) % BEAT) / BEAT)), thump = (t) => { const f = (t % BEAT) / BEAT; return Math.exp(-(((f - 0.08) / 0.09) ** 2)) + 0.45 * Math.exp(-(((f - 0.42) / 0.09) ** 2)); };
 const made = {}, get = (k, f) => (made[k] ??= f());
 const car = () => get('car', makeCar), room = () => get('room', makeKitchen), fear = () => get('fear', makeFear), body = () => get('body', makeBody), heart = () => get('heart', makeHeart);
 const hip = () => get('hip', () => { const h = makeHippo(), o = new Buf(420, 720); return { draw(t, a) { const s = h.draw(t, a); for (let y = 0; y < 420; y++) for (let x = 0; x < 720; x++) { const i = (y * 720 + x) * 3, k = (x * 420 + y) * 3; o.d[k] = s.d[i]; o.d[k + 1] = s.d[i + 1]; o.d[k + 2] = s.d[i + 2]; } return o; } }; });
@@ -23,8 +23,9 @@ const shards = () => get('shards', () => { const b = new Buf(440, 740); b.copy(c
 
 function roadShot(t, opt) {
   const s = Math.min(t, STOP), hit = t >= STOP, u = t - STOP, o = { road: s, rt: s, beam: smooth(1.15 * BAR, STOP, s) ** 1.6, brace: smooth(STOP - 0.3, STOP, s), face: t > STOP - 0.22 ? 'talk' : 'rest', wide: t > STOP - 0.3, beat: pulse(t), sway: 0.008 * Math.sin(s * 5.3) + (s > STOP - 0.5 ? 0.02 * Math.sin(s * 30) : 0), flash: hit ? 0.8 * Math.exp(-u * 7) : 0 };
-  const src = car().draw(s, o), e = car().point(-74, -40), c = cam([[0, 214, 400, 0.88], [STOP, 214, 396, 1.02], [EYE - 0.55, 230, 380, 1.2], [EYE, e[0], e[1], 8]], t);
-  project(src, c, t, { ...opt, sway: 0 }); if (opt.x1 !== undefined) return;
+  if (card.k > 0) Object.assign(o, { beam: Math.max(o.beam, 0.86 * card.k), brace: card.k, wide: card.k > 0.5, sway: o.sway * (1 - card.k) });
+  const src = car().draw(s, o), e = car().point(-74, -40), c = lean(cam([[0, 214, 400, 0.88], [STOP, 214, 396, 1.02], [EYE - 0.55, 230, 380, 1.2], [EYE, e[0], e[1], 8]], t)); card.paint?.(src, car(), t);
+  project(src, c, t, { ...opt, sway: 0 }); if (opt.x1 !== undefined || t < 0) return;
   if (!hit) { stamp(t, 0, '9 PM', 'pause'); event(t, 0.25, 2.1, 'ALMOST HOME', ...toScreen(c, 280, 330), 24, 112, P.amber, 'THE ROAD SHE TAKES EVERY DAY'); event(t, 2.25, STOP, 'HEADLIGHTS', ...toScreen(c, 60, 380), 24, 112, RED, 'WRONG SIDE OF THE ROAD'); }
   else { stamp(t, STOP, '0.1 SECONDS', 'slow'); if (u > 0.35) brackets(...toScreen(c, ...e), lerp(60, 26, smooth(0.35, 0.6, u)) * (1 + 5 * smooth(EYE - STOP - 0.45, EYE - STOP, u))); }
 }
@@ -135,15 +136,16 @@ function calmShot(t, opt) {
   stamp(t, CALM, 'ANOTHER MORNING', 'fast'); event(t, AGAIN, AGAIN + 1.25, 'BRAKES SQUEAL', ...toScreen(c, 110, 392), 24, 112, P.ice, 'THE SAME SOUND'); event(t, AGAIN + 1.35, DRIVE - W, 'JUST A CAR', ...HP(c, -76, -40), 24, 112, TEAL, 'SHE KEEPS HOLD OF HER MUG'); if (t > AGAIN + 1.3) return; inset(u, 0.4, z, fear().draw(t, { hear: sq ? 1 : 0, fast: sq ? 1 : 0, alarm: sq ? 0.5 : 0.1, brake: 1, hip: 1, dim: 0.5, beat: pulse(t) }), [196, 340], 0.55, HP(c, 0, -70), 240, 172);
 }
 function driveShot(t, opt) {
-  const u = t - DRIVE, dusk = smooth(DUR - 0.75, DUR - 0.05, t), src = car().draw(t, { road: t - DUR, rt: t - DUR, day: 1 - dusk, face: dusk < 0.3 && u > 0.6 ? 'smile' : 'rest', beat: pulse(t), sway: 0.008 * Math.sin((t - DUR) * 5.3) }), c = cam([[DRIVE - W, 220, 400, 1.12], [DUR - 0.8, 214, 400, 0.94], [DUR, 214, 400, 0.88]], t), z = DUR - DRIVE - 0.8;
-  project(src, c, t, { ...opt, sway: 0 }); if (opt.x1 !== undefined) return;
+  const u = t - DRIVE, at = t - DUR - card.shift, dusk = smooth(DUR - 0.75, DUR - 0.05, t), src = car().draw(card.shift ? at : t, { beam: 0.86 * card.k, brace: card.k, wide: card.k > 0.5, road: at, rt: at, day: 1 - dusk, face: dusk < 0.3 && u > 0.6 ? 'smile' : 'rest', beat: pulse(t), sway: 0.008 * Math.sin(at * 5.3) * (1 - card.k) }), c = lean(cam([[DRIVE - W, 220, 400, 1.12], [DUR - 0.8, 214, 400, 0.94], [DUR, 214, 400, 0.88]], t)), z = DUR - DRIVE - 0.8;
+  card.paint?.(src, car(), at); project(src, c, t, { ...opt, sway: 0 }); if (opt.x1 !== undefined) return;
   if (t < DUR - 0.75) stamp(t, DRIVE, 'ONE DAY', 'fast'); event(u, 0.3, z, 'THE SAME ROAD', ...toScreen(c, 214, 446), 24, 112, TEAL, 'HER HANDS ARE STEADY');
 }
 const SHOTS = [[0, roadShot], [EYE, eyeShot], [B1, alarmShot], [BODY, bodyShot], [HEART, heartShot], [B2, fileShot], [SYN, synShot], [B25, fileShot], [HIP, hipShot], [KIT, kitchenShot], [B3, againShot], [STARTLE, reactShot], [NIGHT, nightShot], [B4, healShot], [CALM, calmShot], [DRIVE, driveShot]];
 const PUNCH = [[0, 0, 0.006], [EYE, 0.04, 0.016], [B1, 0.085, 0.024], [BODY, 0.06, 0.03], [HEART, 0.13, 0.042], [B2, 0.085, 0.024], [SYN, 0.1, 0.03], [B25, 0.085, 0.024], [HIP, 0.08, 0.024], [KIT, 0, 0.005], [B3, 0.1, 0.03], [STARTLE, 0.02, 0.016], [CHEST, 0.04, 0.026], [FLASH, 0.05, 0.03], [NIGHT, 0.01, 0.008], [B4, 0.05, 0.014], [CALM, 0, 0.004], [DRIVE, 0, 0.004]]; // bulge, camera
-function frame(t) {
-  const [, bulge, pump] = PUNCH.findLast(([at]) => t >= at); rig.bulge = bulge * pulse(t); rig.pump = pump * pulse(t);
-  let i = SHOTS.length - 1; while (t < SHOTS[i][0]) i--; SHOTS[i][1](t, {});
+export { DUR };
+export function frame(t) {
+  const [, bulge, pump] = PUNCH.findLast(([at]) => Math.max(t, 0) >= at); rig.bulge = bulge * pulse(t); rig.pump = pump * pulse(t);
+  let i = SHOTS.length - 1; while (i && t < SHOTS[i][0]) i--; SHOTS[i][1](t, {});
   if (i < SHOTS.length - 1) { const [at, next] = SHOTS[i + 1]; if (t > at - W) wipe(smooth(at - W, at, t), (o) => next(t, o)); }
 }
-if (process.argv[1].endsWith('trauma.mjs')) await run(frame, DUR, process.argv.slice(2));
+if (process.argv[1]?.endsWith('trauma.mjs')) await run(frame, DUR, process.argv.slice(2));

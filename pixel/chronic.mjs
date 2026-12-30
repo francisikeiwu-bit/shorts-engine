@@ -124,7 +124,8 @@ function lastSniff(t) {
   if (t > TONIGHT + 0.95) brackets(286, 556, lerp(80, 40, smooth(0.95, 1.25, t - TONIGHT))); // the chest this time, not the nose
 }
 
-function frame(t) {
+export { DUR };
+export function frame(t) {
   if (t < MAP) return once(t);
   if (t < START) {
     rig.pump = 0.03 * pulse(t); rig.bulge = (t < INTO ? 0.04 : 0.1) * pulse(t); const seq = [[MAP, mapShot], [INTO, coronaryShot], [INSIDE, healthyShot], [START]]; let i = 0; while (t >= seq[i + 1][0]) i++;
@@ -140,4 +141,4 @@ function frame(t) {
   const next = [[TONIGHT, lastSniff], [TONIGHT + BAR, clotShot], [HEART, heartShot], [FALL, fallShot], [1e9]]; let i = 0; while (t >= next[i + 1][0]) i++;
   next[i][1](t, {}); const at = next[i + 1][0]; if (t > at - W) wipe(smooth(at - W, at, t), (o) => next[i + 1][1](t, o));
 }
-if (process.argv[1].endsWith('chronic.mjs')) await run(frame, DUR, process.argv.slice(2));
+if (process.argv[1]?.endsWith('chronic.mjs')) await run(frame, DUR, process.argv.slice(2));

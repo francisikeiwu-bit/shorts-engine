@@ -7,17 +7,19 @@ import { makeBrain, NAC, PFC, VTA, at as inHead } from './brain.mjs';
 import { makeSynapse } from './synapse.mjs';
 import { makeNetwork } from './network.mjs';
 import { makeBody } from './body.mjs';
-import { FPS, rig, place, motes, cam, toScreen, project, wipe, stamp, event, tag, brackets, inset, run } from './stage.mjs';
+import { FPS, card, lean, rig, place, motes, cam, toScreen, project, wipe, stamp, event, tag, brackets, inset, run } from './stage.mjs';
 
 const BAR = 4 * BEAT, DUR = 32 * BAR, W = 0.33, TEAL = [60, 210, 170], ROSE = [240, 100, 190];
 const [EYE, BRAIN, SYN, NET, BUZZ, REWARD, BODY, BACK, LOCK, DAWN] = [2, 4, 8, 11, 14.5, 16, 19, 21, 27, 29].map((b) => b * BAR);
-const pulse = (t) => Math.exp(-7 * ((t % BEAT) / BEAT));
+const pulse = (t) => Math.exp(-7 * ((((t % BEAT) + BEAT) % BEAT) / BEAT));
 const made = {}, get = (k, f) => (made[k] ??= f());
 const room = () => get('room', () => makeStudy()), brain = () => get('brain', makeBrain), net = () => get('net', makeNetwork), body = () => get('body', makeBody);
 
+/** What the title card changes in the room: phone lit and picked up, a smile at it. */
+const toCover = (slump, tilt) => (card.k > 0 ? { phone: card.k, look: card.k, reach: card.k, slump: slump * (1 - card.k), tilt: tilt * (1 - card.k), face: card.k > 0.5 ? 'smile' : 'rest' } : {});
 function deskShot(t, opt) {
-  const o = { page: t / BEAT, beat: pulse(t) * 0.3, hour: 23, tilt: 0.03 * Math.sin(t * 1.6), slump: 1 - smooth(0, 1.2, t) }, e = room().point(o, -74, -40), c = cam([[0, 220, 390, 0.86], [2.3, 214, 390, 0.98], [EYE, e[0], e[1], 9]], t);
-  project(room().draw(t, o), c, t, { ...opt, sway: 0 }); if (opt.x1 !== undefined) return;
+  const o = { page: t / BEAT + 30, beat: pulse(t) * 0.3, hour: 23, tilt: 0.03 * Math.sin(t * 1.6), slump: 1 - smooth(0, 1.2, t), ...toCover(1 - smooth(0, 1.2, t), 0.03 * Math.sin(t * 1.6)) }, e = room().point(o, -74, -40), c = lean(cam([[0, 220, 390, 0.86], [2.3, 214, 390, 0.98], [EYE, e[0], e[1], 9]], t));
+  project(room().draw(t, o), c, t, { ...opt, sway: 0 }); if (opt.x1 !== undefined || t < 0) return;
   stamp(t, 0, '11 PM', 'pause'); event(t, 0.25, 2.3, 'ONE PAGE TO READ', ...toScreen(c, ...spots.book), 24, 112, P.amber, 'THE EXAM IS NEXT WEEK');
   if (t > 2.3) brackets(...toScreen(c, ...e), lerp(60, 26, smooth(2.3, 2.6, t)) * (1 + 5 * smooth(2.9, EYE, t)));
 }
@@ -85,9 +87,9 @@ function backShot(t, opt) {
   if (i === 2) event(v, 0.05, z, 'CHECKS THE PHONE', ...toScreen(c, 322, 440), 14, 112, P.amber, 'REWARD NOW BEATS REWARD LATER');
 }
 function dawnShot(t, opt) {
-  const u = t - DAWN, sun = smooth(0.2, 2.4, u), up = smooth(3.2, 3.8, u), end = smooth(DUR - 0.8, DUR - 0.1, t), p = { page: 0, phone: 1 - smooth(3.2, 3.5, u), dawn: sun * (1 - end), beat: pulse(t) * 0.3, reach: 1 - up, look: 1 - up, face: u < 3.3 ? 'smile' : 'rest', slump: up * (1 - end), hour: end > 0.5 ? 23 : 5 };
-  const c = cam([[DAWN - W, 262, 400, 1.2], [DAWN + 3, 240, 390, 1.06], [DUR - 0.8, 220, 390, 0.9], [DUR, 220, 390, 0.86]], t);
-  project(room().draw(t, p), c, t, { ...opt, sway: 0 }); if (opt.x1 !== undefined) return;
+  const u = t - DAWN, sun = smooth(0.2, 2.4, u), up = smooth(3.2, 3.8, u), end = smooth(DUR - 0.8, DUR - 0.1, t), p = { page: 0, phone: 1 - smooth(3.2, 3.5, u), dawn: sun * (1 - end), beat: pulse(t) * 0.3, reach: 1 - up, look: 1 - up, face: u < 3.3 ? 'smile' : 'rest', slump: up * (1 - end), hour: end > 0.5 ? 23 : 5, ...toCover(up * (1 - end), 0) };
+  const c = lean(cam([[DAWN - W, 262, 400, 1.2], [DAWN + 3, 240, 390, 1.06], [DUR - 0.8, 220, 390, 0.9], [DUR, 220, 390, 0.86]], t));
+  project(room().draw(card.shift ? t - DUR - card.shift : t, p), c, t, { ...opt, sway: 0 }); if (opt.x1 !== undefined) return;
   if (t < DUR - 0.7) stamp(t, DAWN, '5 AM', 'fast'); const H = (x, y) => toScreen(c, ...room().point(p, x, y));
   if (u < 3.0) inset(u, 0.2, 3.0, net().draw(t, { tune: 1, beat: pulse(t) }), [220, 330], 0.3, H(-60, -90), 240);
   event(u, 0.2, 3.0, 'HYPERFOCUS', ...H(-74, -40), 14, 112, P.amber, 'EVERYTHING ELSE DISAPPEARED'); event(u, 3.3, DUR - DAWN - 0.6, 'STILL ON PAGE ONE', ...toScreen(c, ...spots.book), 14, 112, P.ice);
@@ -95,9 +97,10 @@ function dawnShot(t, opt) {
 
 const SHOTS = [[0, deskShot], [EYE, eyeShot], [BRAIN, brainShot], [SYN, synShot], [NET, netShot], [BUZZ, buzzShot], [REWARD, rewardShot], [BODY, bodyShot], [BACK, backShot], [LOCK, netShot], [DAWN, dawnShot]];
 const PUNCH = [[0, 0.015, 0.006], [EYE, 0.04, 0.016], [BRAIN, 0.085, 0.024], [SYN, 0.1, 0.03], [NET, 0.12, 0.036], [BUZZ, 0.03, 0.014], [REWARD, 0.11, 0.034], [BODY, 0.06, 0.03], [BACK, 0.03, 0.02], [LOCK, 0.13, 0.04], [DAWN, 0.015, 0.008]]; // bulge, camera
-function frame(t) {
-  const [, bulge, pump] = PUNCH.findLast(([at]) => t >= at); rig.bulge = bulge * pulse(t); rig.pump = pump * pulse(t);
-  let i = SHOTS.length - 1; while (t < SHOTS[i][0]) i--; SHOTS[i][1](t, {});
+export { DUR };
+export function frame(t) {
+  const [, bulge, pump] = PUNCH.findLast(([at]) => Math.max(t, 0) >= at); rig.bulge = bulge * pulse(t); rig.pump = pump * pulse(t);
+  let i = SHOTS.length - 1; while (i && t < SHOTS[i][0]) i--; SHOTS[i][1](t, {});
   if (i < SHOTS.length - 1) { const [at, next] = SHOTS[i + 1]; if (t > at - W) wipe(smooth(at - W, at, t), (o) => next(t, o)); }
 }
-if (process.argv[1].endsWith('adhd.mjs')) await run(frame, DUR, process.argv.slice(2));
+if (process.argv[1]?.endsWith('adhd.mjs')) await run(frame, DUR, process.argv.slice(2));

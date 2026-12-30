@@ -8,7 +8,7 @@ import { makeBody } from './body.mjs';
 import { makeBrain, VTA, NAC, PFC, LC, at as inHead } from './brain.mjs';
 import { makeHeart } from './heart.mjs';
 import { makeEye } from './eye.mjs';
-import { FPS, rig, place, motes, cam, toScreen, project, wipe, stamp, event, tag, brackets, inset, run } from './stage.mjs';
+import { FPS, card, lean, rig, place, motes, cam, toScreen, project, wipe, stamp, event, tag, brackets, inset, run } from './stage.mjs';
 
 const BAR = 240 / 128, DUR = 39 * BAR, W = 0.33;
 const [NOSE, POWDER, BODY, BRAIN, SYN, DROP, LIT, SYS, HEART, EYE, BACK, FADE, CRASH] = [2, 4, 9, 11, 14, 17, 19, 22.5, 24.5, 29, 31, 35, 37].map((b) => b * BAR);
@@ -45,18 +45,20 @@ function synAt(t) {
 /** The heart's squeeze: resting pace for its first bar, then double. */
 const thump = (t) => { const p = t % (t >= HEART - W && t < HEART + BAR ? 2 * BEAT : BEAT); return Math.exp(-((p / 0.13 - 0.7) ** 2)) + 0.4 * Math.exp(-((p / 0.1 - 2.6) ** 2)); };
 
+/** The title card's person: head back at the peak, lights up, the brain showing through (card.paint). */
+const peak = (p) => (card.k > 0 ? { ...p, x: lerp(p.x, 256, card.k), y: lerp(p.y, 470, card.k), rot: lerp(p.rot, 0.06, card.k), high: card.k > 0.5, talk: false, collar: card.k } : p), lights = (b) => (card.k > 0 ? { vivid: card.k, beat: lerp(b, 0.55 + 0.45 * b, card.k) } : {});
 function clubShot(t, opt) {
   club ??= makeClub();
   const beat = pulse(t);
   if (t < NOSE + 0.1) {
-    const p = pose(t), n = club.point(p, -101, 29), c = cam(CAM0.map((k, i) => (i === 3 ? [k[0], n[0], n[1], k[3]] : k)), t), dust = [];
+    const p = peak(pose(t)), n = club.point(p, -101, 29), c = lean(cam(CAM0.map((k, i) => (i === 3 ? [k[0], n[0], n[1], k[3]] : k)), t)), dust = [];
     for (const g of DUST) { const k = (t - g.s) / g.d; if (k < 0 || k > 1) continue; const e = k * k, y0 = club.COUNTER + 20 + g.y; dust.push({ x: lerp(g.x, n[0], e) + Math.sin(k * 9 + g.a) * g.w * (1 - k) * 0.6, y: lerp(y0, n[1] + 3, k * (0.4 + 0.6 * k)), r: g.r }); }
-    project(club.draw(t, p, { lines: 1 - smooth(0.55, 1.8, t), dust, beat: beat * 0.5, flick: Math.abs(t - 0.21) < 0.035 ? 0.35 : 1 }), c, t, { ...opt, sway: 0 });
+    const src = club.draw(t, p, { lines: 1 - smooth(0.55, 1.8, t), dust, beat: beat * 0.5, flick: Math.abs(t - 0.21) < 0.035 ? 0.35 : 1, ...lights(beat * 0.5) }); card.paint?.(src, club, t, p); project(src, c, t, { ...opt, sway: 0 });
     if (t > 2.05) brackets(...toScreen(c, ...n), lerp(70, 26, smooth(2.05, 2.3, t)) * (1 + smooth(2.6, NOSE, t) * 5));
   } else {
     const late = t >= CRASH - W, u = t - BACK, k = smooth(-0.3, 0.7, u), down = late ? smooth(CRASH - W, CRASH + 0.9, t) : 0, pound = smooth(BACK + 5.5, BACK + 6, t) * (1 - down), bob = Math.sin(((t / BEAT) % 1) * Math.PI) * 11 * (1 - down) + beat * 5 * pound, sway = Math.sin((t / BAR) * TAU) * 12 * (1 - down), end = smooth(DUR - 1.5, DUR - 0.2, t);
-    const p = { x: lerp(262, 268, k) + sway + down * 2, y: lerp(352, 316, k) + bob + down * 34 - end * 5, rot: lerp(lerp(-0.3, 0.1, k) + 0.012 * bob + 0.012 * sway, -0.25, down), high: !late || t < CRASH + 0.3, talk: u > 3.75 && u < 5.6 && noise(t * 8, 3) + 0.25 * Math.sin(t * 31) > 0.5 }, c = cam(late ? CAM4 : CAM3, t);
-    project(club.draw(t, p, { vivid: smooth(0, 0.9, u) * (1 - down), beat: beat * (1 - down * 0.8), flick: 1 - 0.32 * down * (1 - end) - (Math.abs(t - CRASH - 0.5) < 0.04 || Math.abs(t - CRASH - 0.68) < 0.03 ? 0.4 : 0), lines: smooth(DUR - 1.6, DUR - 0.9, t), fade: down * (1 - end) }), c, t, { ...opt, sway: 0 });
+    const p = peak({ x: lerp(262, 268, k) + sway + down * 2, y: lerp(352, 316, k) + bob + down * 34 - end * 5, rot: lerp(lerp(-0.3, 0.1, k) + 0.012 * bob + 0.012 * sway, -0.25, down), high: !late || t < CRASH + 0.3, talk: u > 3.75 && u < 5.6 && noise(t * 8, 3) + 0.25 * Math.sin(t * 31) > 0.5 }), c = lean(cam(late ? CAM4 : CAM3, t)), at = late && card.shift ? t - DUR - card.shift : t;
+    const src = club.draw(at, p, { vivid: smooth(0, 0.9, u) * (1 - down), beat: beat * (1 - down * 0.8), flick: 1 - 0.32 * down * (1 - end) - (Math.abs(t - CRASH - 0.5) < 0.04 || Math.abs(t - CRASH - 0.68) < 0.03 ? 0.4 : 0), lines: smooth(DUR - 1.6, DUR - 0.9, t), fade: down * (1 - end), ...lights(beat * (1 - down * 0.8)) }); card.paint?.(src, club, at, p); project(src, c, t, { ...opt, sway: 0 });
     if (opt.x1 !== undefined) return;
     const H = (x, y) => toScreen(c, ...club.point(p, x, y));
     if (late) {
@@ -188,12 +190,12 @@ const SHOTS = [[0, clubShot], [NOSE, noseShot], [BODY, bodyShot], [BRAIN, brainS
 // how hard the picture swells and leans in on the beat: more in the brain, more again at the synapse, most in the heart
 const PUNCH = [[0, 0.02, 0.008], [NOSE, 0.03, 0.01], [BODY, 0.04, 0.02], [BRAIN, 0.085, 0.026], [SYN, 0.05, 0.016], [DROP - 0.1, 0.125, 0.042], [LIT, 0.11, 0.034], [SYS, 0.05, 0.026], [HEART, 0.15, 0.06], [EYE, 0.05, 0.026], [BACK, 0.03, 0.034], [FADE, 0.07, 0.02], [CRASH, 0, 0]];
 function frame(t) {
-  const [, bulge, pump] = PUNCH.findLast(([at]) => t >= at), hit = t >= HEART && t < EYE ? thump(t) : pulse(t); rig.bulge = bulge * hit; rig.pump = pump * hit;
-  let i = SHOTS.length - 1; while (t < SHOTS[i][0]) i--;
+  const [, bulge, pump] = PUNCH.findLast(([at]) => Math.max(t, 0) >= at), hit = t >= HEART && t < EYE ? thump(t) : pulse(t); rig.bulge = bulge * hit; rig.pump = pump * hit;
+  let i = SHOTS.length - 1; while (i && t < SHOTS[i][0]) i--;
   SHOTS[i][1](t, {});
   if (i === SHOTS.length - 1) { if (t < DUR - 0.75) stamp(t, FADE, '90 MINUTES', 'fast'); return; }
   if (t >= BACK && t < FADE) stamp(t, COKE, '20 MINUTES', 'fast');
   const [at, next] = SHOTS[i + 1]; if (t > at - W) wipe(smooth(at - W, at, t), (o) => next(t, o)); // finishes exactly on the bar
 }
-if (process.argv[1].endsWith('cocaine.mjs')) await run(frame, DUR, process.argv.slice(2));
+if (process.argv[1]?.endsWith('cocaine.mjs')) await run(frame, DUR, process.argv.slice(2));
 export { frame, BAR, BEAT, DUR, pulse, scenes };

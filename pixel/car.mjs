@@ -11,6 +11,7 @@ const mixL = (a, b, k) => Object.fromEntries(Object.keys(a).map((q) => [q, a[q].
 const inPoly = (p, x, y) => { let s = false; for (let a = 0, c = p.length - 1; a < p.length; c = a++) if (p[a][1] > y !== p[c][1] > y && x < ((p[c][0] - p[a][0]) * (y - p[a][1])) / (p[c][1] - p[a][1]) + p[a][0]) s = !s; return s; };
 const SIDE = [[196, 236], [440, 226], [440, 462], [66, 470]], FRONT = [[-2, 222], [166, 226], [22, 462], [-2, 462]], WHEEL = [122, 494];
 
+const mod = (a, n) => ((a % n) + n) % n; // the road runs through time zero, so times can be negative
 export function makeCar() {
   const alb = new Float32Array(W * H * 3), sl = new Float32Array(W * H), glass = new Uint8Array(W * H), night = new Buf(W, H), beam = new Buf(W, H), day = new Buf(W, H), b = new Buf(W, H);
   const put = (x, y, c, s = 0) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; const i = y * W + x; alb[i * 3] = c[0]; alb[i * 3 + 1] = c[1]; alb[i * 3 + 2] = c[2]; sl[i] = s; glass[i] = 0; };
@@ -35,7 +36,7 @@ export function makeCar() {
   let last = null;
   /** o: road = distance travelled, rt = time of the rain (stop it to freeze the world), beam 0..1 oncoming headlights, day 0..1, brace 0..1, face, flash 0..1 white */
   function draw(t, o = {}) {
-    const { road = t, rt = t, beam: bm = 0, day: dy = 0, beat = 0 } = o, lampX = ((road * 150) % 640) - 60, sweep = (1 - dy) * Math.exp(-(((lampX - 250) / 120) ** 2));
+    const { road = t, rt = t, beam: bm = 0, day: dy = 0, beat = 0 } = o, lampX = mod(road * 150, 640) - 60, sweep = (1 - dy) * Math.exp(-(((lampX - 250) / 120) ** 2));
     for (let y = 220; y < 475; y++) for (let x = 0; x < W; x++) if (glass[y * W + x]) {
       const k = (y - 226) / 240, far = x - road * 60, near = x - road * 210; let n = tone(SKYN, k * 0.9, x, y, 1), d = tone(SKYD, k * 1.1, x, y, 1); const cl = fbm(far * 0.012 + 40, y * 0.03); if (cl > 0.56 && k < 0.6) { d = [250, 246, 238]; n = [22, 28, 58]; }
       const hill = 372 - 26 * fbm(far * 0.014, 3) * 1.6, tree = 420 - 74 * Math.pow(fbm(near * 0.02, 9), 1.2) - 12 * noise(near * 0.16, 2);
@@ -45,8 +46,8 @@ export function makeCar() {
     }
     if (dy < 0.6) { const X = lampX; for (let y = 262; y < 424; y++) b.rect(Math.round(X), y, 3, 1, [30, 34, 58], 1 - dy); for (let i = 0; i < 26; i++) b.rect(Math.round(X) - i, 260, 1, 3, [30, 34, 58], 1 - dy); b.glow(X - 26, 268, 74, [255, 170, 70], 0.75 * (1 - dy), 5); b.rect(Math.round(X) - 34, 263, 16, 5, [255, 236, 180], 1 - dy); b.glow(X - 26, 440, 34, [255, 160, 60], 0.4 * (1 - dy), 3); }
     if (bm > 0) { const r = lerp(3, 34, bm ** 2), X = lerp(74, 48, bm), Y = lerp(410, 352, bm); for (const s of [-1, 1]) b.glow(X + s * lerp(5, 38, bm ** 2), Y, 24 + 150 * bm, [255, 236, 190], 0.4 + 0.5 * bm, 7); for (const s of [-1, 1]) { const x = X + s * lerp(5, 38, bm ** 2); for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.hypot(i, j) < r) b.set(x + i, Y + j, Math.hypot(i, j) > r * 0.75 ? [255, 236, 170] : [255, 255, 250]); } }
-    if (dy < 1) for (let i = 0; i < 150; i++) { const v = 330 + 160 * noise(i, 4), y = 216 + ((noise(i, 7) * 260 + rt * v) % 262), x = (noise(i, 2) * W + (y - 216) * 0.34 + rt * 40) % W, l = 7 + 9 * noise(i, 9); for (let q = 0; q < l; q++) b.mix(x + q * 0.34, y + q, bm > 0.3 ? [255, 246, 220] : [150, 180, 230], (0.4 + 0.4 * bm) * (1 - dy)); }
-    if (dy < 1) for (let i = 0; i < 90; i++) { const k = (noise(i, 31) + rt * 0.05 * noise(i, 33)) % 1, x = noise(i, 21) * W + 3 * Math.sin(k * 30 + i), y = 228 + k * 232; b.mix(x, y, [220, 236, 255], 0.75 * (1 - dy)); b.mix(x, y + 1, [220, 236, 255], 0.5 * (1 - dy)); b.mix(x + 1, y + 1, [60, 76, 130], 0.7 * (1 - dy)); }
+    if (dy < 1) for (let i = 0; i < 150; i++) { const v = 330 + 160 * noise(i, 4), y = 216 + mod(noise(i, 7) * 260 + rt * v, 262), x = mod(noise(i, 2) * W + (y - 216) * 0.34 + rt * 40, W), l = 7 + 9 * noise(i, 9); for (let q = 0; q < l; q++) b.mix(x + q * 0.34, y + q, bm > 0.3 ? [255, 246, 220] : [150, 180, 230], (0.4 + 0.4 * bm) * (1 - dy)); }
+    if (dy < 1) for (let i = 0; i < 90; i++) { const k = mod(noise(i, 31) + rt * 0.05 * noise(i, 33), 1), x = noise(i, 21) * W + 3 * Math.sin(k * 30 + i), y = 228 + k * 232; b.mix(x, y, [220, 236, 255], 0.75 * (1 - dy)); b.mix(x, y + 1, [220, 236, 255], 0.5 * (1 - dy)); b.mix(x + 1, y + 1, [60, 76, 130], 0.7 * (1 - dy)); }
     for (let i = 0; i < W * H; i++) if (!glass[i]) for (let c = i * 3; c < i * 3 + 3; c++) b.d[c] = lerp(lerp(night.d[c] * (1 + 0.5 * sweep), beam.d[c], bm), day.d[c], dy);
     // instrument glow, wiper, hanging tree
     b.glow(98, 472, 34, [80, 200, 255], (0.5 + 0.2 * beat) * (1 - dy), 4); for (let i = 0; i < 9; i++) b.rect(74 + i * 4, 474 - (i > 4 ? 1 : 0), 2, 2 + ((i * 5 + Math.floor(t * 6)) % 5), i > 6 ? [255, 90, 70] : [120, 230, 255], 1 - 0.5 * dy);
