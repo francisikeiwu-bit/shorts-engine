@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 import synth
-from synth import balance, B, SR, curve, ride, seasick, sweep, boom, bus, clap, ducking, fade, flt, hat, hz, kick, lubdub, master, pad, put, reese, riser, roll, saw, snare, stab, sub, tt
+from synth import balance, climb, tumble, strings, B, SR, curve, ride, seasick, sweep, boom, bus, clap, ducking, fade, flt, hat, hz, kick, lubdub, master, pad, put, reese, riser, roll, saw, snare, stab, sub, tt
 
 BARS = 34
 BAR = 4 * B
@@ -92,15 +92,18 @@ def crowd(t0, d, g):
 
 
 # One kick, one acid line and one round of four chords from the door to the door again. It opens, sinks, and heats up by curves.
-drums = curve((0, 0.95), (9, 1.05), (14.5, 1), (16.3, 0.55), (17.3, 0.6), (18.2, 1.05), (24, 1.12), (26.8, 1.12), (28, 0.6), (30.5, 0.55), (32, 0.95), (34, 0.95))
-hoov = curve((0, 1), (3, 0.6), (6, 0.5), (8, 0.2), (12, 0.2), (13.5, 0.8), (15, 0.4), (17, 0.25), (18.5, 0.9), (24, 1.1), (27, 1.1), (29, 0.3), (31, 0.4), (32, 1), (34, 1))
+drums = curve((0, 0.95), (9, 1.05), (14.5, 1), (16.3, 0.55), (17.3, 0.6), (18.2, 1.05), (21.9, 1.05), (27, 0.65), (28, 0.6), (30.5, 0.55), (32, 0.95), (34, 0.95))
+hoov = curve((0, 1), (3, 0.6), (6, 0.5), (8, 0.2), (12, 0.2), (13.5, 0.8), (15, 0.4), (17, 0.25), (18.5, 0.9), (21.9, 0.9), (27, 0.35), (29, 0.3), (31, 0.4), (32, 1), (34, 1))
 trance = curve((0, 0), (6.5, 0), (8.5, 0.9), (12, 1), (14, 0.6), (16, 0.75), (18, 0.45), (21, 0.4), (25, 0.55), (28, 0.6), (30.5, 0.5), (32, 0), (34, 0))
-cutoff = curve((0, 900), (3, 700), (6, 2200), (9, 2600), (13, 2000), (15, 1500), (17, 900), (20, 2000), (24, 3400), (27, 5200), (29, 1200), (32, 900), (34, 900))
-heat = curve((0, 0), (17.5, 0), (21, 0.5), (26.8, 1), (28.2, 0.1), (29, 0), (34, 0))
+cutoff = curve((0, 900), (3, 700), (6, 2200), (9, 2600), (13, 2000), (15, 1500), (17, 900), (20, 2000), (21.9, 2400), (27, 1300), (29, 1100), (32, 900), (34, 900))
+heat = curve((0, 0), (17.5, 0), (21.9, 0.4), (26.9, 0), (29, 0), (34, 0))
+PLACE = [b % 4 for b in range(27)] + [0, 1, 2, 3, 3] + [0, 1]  # home again when she drops, and Eb held to lead back to the door
 for s in range(34 * 16):
     b, k, t = s / 16, s % 16, s * B / 4
+    if 22 <= b < 27:  # the hottest part is written out below
+        continue
     d, h, x, tr = drums(b), hoov(b), heat(b), trance(b)
-    root, notes = CH[(s // 16) % 4]
+    root, notes = CH[PLACE[s // 16]]
     if k % 4 == 0:
         hard(t, d)
     elif k % 4 == 2 and x > 0.3:
@@ -120,12 +123,39 @@ for s in range(34 * 16):
         hoover(t, 60 + (k == 8), B * 1.6, 0.04 * x)
     if tr > 0.05:
         for q, m, dd in TUNE:
-            if q == s % 64:
+            if q == PLACE[s // 16] * 16 + k:
                 lead(t, m, dd * B / 4 * 0.92, 0.055 * tr)
         if k % 4 == 2:
             stab(t, B / 2 * 0.9, [n + 12 for n in notes], 0.026 * tr, 3400)
         if k == 0:
             pad(t, BAR + 0.15, [n + 12 for n in notes], 0.02 * tr, 2400)
+# 22-24: the way up: the acid line opens, the kick doubles, the chords climb to C
+climb(22 * BAR, 8, (29, 32, 34, 36), ((60, 65, 68, 72), (63, 68, 72, 75), (65, 70, 73, 77), (64, 67, 70, 76)), 0.8, False)
+for s in range(32):
+    t, p = 22 * BAR + s * B / 4, s / 32
+    if s < 28 and (s % 4 == 0 or p >= 0.5 and s % 2 == 0):
+        hard(t, 0.95 if s % 4 == 0 else 0.55)
+    acid(t, ACID[s % 16] + (0, 3, 5, 7)[s // 8], 1500 + 4500 * p, 0.045 + 0.02 * p)
+# 24-26.5: the hottest room: home key, the siren an octave up, the kick on every eighth
+for s in range(24 * 16, int(26.5 * 16)):
+    t, k = s * B / 4, s % 16
+    if k % 2 == 0:
+        hard(t, 1.1 if k % 4 == 0 else 0.7)
+    if k in (4, 12):
+        clap(t, 0.5), snare(t, 0.45)
+    hat(t, (0.14, 0.18, 0.32, 0.18)[k % 4], 0.06)
+    acid(t, ACID[k], 6500, 0.075)
+    for q, m, dd in HOOK:
+        if q == k:
+            hoover(t, m + 12, dd * B / 4 * 0.95, 0.13), hoover(t, m, dd * B / 4 * 0.95, 0.1)
+    for q, m, dd in TUNE:
+        if q == s % 64:
+            lead(t, m, dd * B / 4 * 0.92, 0.06)
+    if k % 2 == 0:
+        reese(t, CH[s // 16 % 4][0] + 12, B * 0.46, 0.4, 2000)
+    strings(t, (84, 89, 92, 91)[s % 4], B / 4 * 0.6, 0.05, 6500)
+# 26.5-27: everything runs downhill, and lands on F
+tumble(26.5 * BAR, (92, 89, 87, 84, 82, 80, 77, 76), lambda t, m, g: (lead(t, m, B / 4 * 0.9, 0.06), reese(t, 36, B / 4 * 0.9, 0.4, 1200)))
 # what happens on top
 at = lambda b: b * BAR
 twinkle(0.3), twinkle(at(2) + 0.7, 14, 0.09), twinkle(at(12), 14, 0.07), twinkle(at(32) + 0.3)
@@ -141,7 +171,7 @@ for i in range(16):  # teeth
     put("fx", at(13) + (i + 0.5) * B / 4, flt(rnd.standard_normal(len(x)), "band", [900, 2600]) * np.exp(-x * 45) * np.sign(np.sin(2 * np.pi * 95 * x)), 0.18, 0.3 * (-1) ** i)
 n = tt(2.8 * BAR)
 put("fx", at(15.3), fade(flt(rnd.standard_normal(len(n)), "band", [900, 5200]) * (0.8 + 0.2 * np.sin(n * 2)), 0.5, 0.5), 0.04)  # Tuesday's rain
-riser(at(17), BAR, 0.8), boom(at(18), 0.7), boom(at(21), 0.7), crowd(at(21), 2.6, 0.05), riser(at(23), BAR, 0.7), boom(at(24), 0.8), riser(at(25), 2 * BAR, 1.2), roll(at(26), 4, 0.5), boom(at(27), 1.2)
+riser(at(17), BAR, 0.8), boom(at(18), 0.7), boom(at(21), 0.7), crowd(at(21), 2.6, 0.05), boom(at(24), 1.1), boom(at(27), 1.0)
 for i in range(16):  # fibres tearing
     x = tt(0.12)
     put("fx", at(24.5) + i * B / 4, flt(rnd.standard_normal(len(x)), "band", [400, 2400]) * np.exp(-x * 34), 0.2, rnd.uniform(-0.7, 0.7))
@@ -151,9 +181,9 @@ for q in range(110, 127):  # a heart on the beat, tiring
     lubdub(q * B, 0.75 * float(curve((27, 0.2), (28.5, 1), (30, 0.9), (31.8, 0.1))(q / 4)))
 riser(at(31), BAR, 0.7)
 # Tuesday, and then the floor: the same record, heard through a wall
-sweep(curve((0, 11000), (14.5, 11000), (16.2, 1300), (17.2, 1500), (18.3, 11000), (26.9, 12000), (28.3, 900), (30.6, 1000), (32, 11000), (34, 11000)), "synth", "bass")
+sweep(curve((0, 11000), (14.5, 11000), (16.2, 1300), (17.2, 1500), (18.3, 9000), (22, 9000), (23.9, 15000), (26.7, 15000), (27.3, 1100), (28.3, 900), (30.6, 1000), (32, 11000), (34, 11000)), "synth", "bass")
 seasick(curve((0, 0), (21, 0), (26.5, 0.3), (29, 0.4), (31.5, 0), (34, 0)), "synth")
-ride(curve((0, 1), (9, 1.05), (15, 1), (22, 1.05), (26.5, 1.15), (29, 1), (32, 1), (34, 1)), "synth", "bass")
+ride(curve((0, 0.8), (22, 0.8), (24, 0.95), (26.8, 0.95), (27.2, 0.8), (34, 0.8)), "kick", "synth", "bass")
 
 
 def card(L, S0, C):

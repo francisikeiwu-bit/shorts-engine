@@ -63,6 +63,12 @@ def look(f):
     hz = np.fft.rfftfreq(len(x), 1 / SR)
     share = [F[(hz >= a) & (hz < z)].sum() / F.sum() * 100 for a, z in ((20, 120), (120, 600), (600, 12000))]
     print("  bars, dB against the track: " + " ".join(f"{r[1] - ref:+.0f}" for r in rows[:-1]) + f"\n  energy: {share[0]:.0f}% sub and kick, {share[1]:.0f}% warm, {share[2]:.0f}% above 600 Hz")
+    fl_ = np.array([r[5] for r in rows[:-1]]); fl_ = fl_ / np.median(fl_)
+    print("  busyness, 10 is typical:            " + " ".join(f"{10 * v:.0f}" for v in fl_))
+    lift = np.array([10 ** ((r[1] - ref) / 20) for r in rows[:-1]]) * fl_ ** 0.7
+    sm = np.convolve(lift, np.ones(2) / 2, "valid")
+    p = int(np.argmax(sm))
+    print(f"  peak at bars {p}-{p + 2}, {sm[p] / np.median(lift):.2f} times the usual energy")
     g = [np.corrcoef(p[2], q[2])[0, 1] for p, q in zip(rows, rows[1:])]
     print(f"  {score} flags; groove likeness {np.median(g):.2f}, on grid {np.median([r[3] for r in rows]):.2f}\n  " + "\n  ".join(out))
     return score

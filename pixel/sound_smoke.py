@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 import synth
-from synth import B, SR, curve, ride, seasick, sweep, balance, boom, bus, clap, ducking, fade, flt, hat, hz, keys, kick, lubdub, master, pad, put, reese, riser, roll, round_bass, saw, shaker, snap, snare, sub, tt, vox
+from synth import B, SR, climb, tumble, strings, curve, ride, seasick, sweep, balance, boom, bus, clap, ducking, fade, flt, hat, hz, keys, kick, lubdub, master, pad, put, reese, riser, roll, round_bass, saw, shaker, snap, snare, sub, tt, vox
 
 BARS = 33
 BAR = 4 * B
@@ -78,6 +78,8 @@ busy = curve((0, 0), (4.5, 0.2), (7, 0.8), (10, 1), (12, 0.3), (14, 0.7), (17, 1
 dark = curve((0, 0), (13.5, 0), (16.5, 0.45), (20, 0.6), (22.5, 1), (24.5, 0.9), (26.5, 0.8), (28.5, 0.25), (30.5, 0), (33, 0))
 for s in range(33 * 16):
     b, k, t = s / 16, s % 16, sw(s)
+    if 24 <= b < 31:  # the way up, the stroke and the rain are written out below
+        continue
     q = PLACE[s // 16] * 16 + k
     h, d, u, x = q % 32, drums(b), busy(b), dark(b)
     root, notes = CH[q // 32]
@@ -108,6 +110,54 @@ for s in range(33 * 16):
         if p == q % 64:
             vox(t, m, dd * B / 4, 0.17 * hook(b), v, "o" if v != "o" else "a", 0.1)
             vox(t + 1.5 * B, m, dd * B / 4 * 0.7, 0.035 * hook(b), v, None, 0.7 * (-1) ** p)
+# 24-24.5: half a bar on G that leans into what follows
+def lean(b0):
+    for k in range(8):
+        t = b0 * BAR + sw(k)
+        if k in (0, 3, 6):
+            kick(t, 0.95), round_bass(t, (31, 0, 0, 34, 0, 0, 35, 0)[k], B * 0.7, 0.52)
+        if k in (4, 6, 7):
+            snare(t, 0.3 + 0.05 * k), snap(t, 0.3)
+        hat(t, 0.1 + 0.01 * k)
+    keys(b0 * BAR, CH[3][1], 1.8 * B, 0.08)
+
+
+def sing(a, b, g, up=0, slur=0.0, first=0):
+    for i, (p, m, dd, v) in enumerate(HOOK):
+        if first <= p < first + (b - a) * 16:
+            t = a * BAR + sw(p - first)
+            vox(t, m + up - slur * i, dd * B / 4 * (1 + slur), 0.17 * g, "u" if slur and i > 3 else v, "o" if v != "o" else "a", 0.1)
+
+
+lean(24)
+# 24.5-26.5: the words come out wrong, and the bass climbs a step at a time to G
+climb(24.5 * BAR, 8, (36, 37, 39, 31), ((60, 63, 67, 70), (61, 65, 68, 72), (63, 67, 70, 74), (59, 65, 68, 74)), 0.9)
+sing(24.5, 26.5, 0.8, 0, 0.12)
+# 26.5-28: the stroke, in the home key, everything at once
+RIFF = (36, 36, 39, 36, 41, 36, 42, 43)
+for s in range(int(26.5 * 16), 28 * 16):
+    k = (s - 8) % 16
+    t = s * B / 4
+    if k in (0, 3, 6, 8, 11, 14):
+        kick(t, 1.12)
+    if k in (4, 12):
+        snare(t, 0.62), clap(t, 0.4)
+    hat(t, 0.2)
+    if k % 2 == 0:
+        reese(t, RIFF[k // 2], B * 0.46, 0.62, 1100 + 900 * (k % 4 == 0)), sub(t, RIFF[k // 2] - 12, B * 0.45, 0.3)
+    strings(t, (84, 87, 91, 90)[s % 4], B / 4 * 0.6, 0.055, 6000)
+    if k % 8 == 0:
+        strings(t, 72, 2 * B * 0.95, 0.07, 3600), strings(t, (79, 78)[k // 8], 2 * B * 0.95, 0.06, 3600)
+boom(26.5 * BAR, 1.0), sing(26.5, 28, 0.9, 12)
+tumble(28 * BAR, (87, 84, 82, 80, 79, 75, 74, 71), lambda t, m, g: (strings(t, m, B / 4 * 0.9, 0.06, 4200), reese(t, 31, B / 4 * 0.9, 0.42, 900)))
+# 28.5-30.5: rain: the same tune, low and slow, and it finishes its line; 30.5-31 leans back into the roof
+for i, (bar, root, notes) in enumerate(((28.5, 36, CH[0][1]), (29, 32, CH[1][1]), (29.5, 29, CH[2][1]), (30, 31, CH[3][1]))):
+    t = bar * BAR
+    kick(t, 0.75), snare(t + B, 0.22), snap(t + B, 0.3), round_bass(t, root, 1.8 * B, 0.5), keys(t, notes, 1.8 * B, 0.08)
+    for k in range(0, 8, 2):
+        hat(t + sw(k), 0.07 + 0.01 * i)
+sing(28.5, 30.5, 0.6, -12, 0, 32)
+lean(30.5)
 # what happens on top
 at = lambda b: b * BAR
 spark(0.25), spark(at(31) + 0.25)
@@ -117,16 +167,16 @@ for i in range(9):  # molecules clicking in, on the beat
     put("synth", at(7.25) + i * B / 2, fade(np.sin(2 * np.pi * hz((72, 75, 79, 82, 84, 87, 91, 94, 96)[i]) * x) * np.exp(-x * 12)), 0.1, 0.5 * (-1) ** i)
 for i in range(3):  # a year, ten, twenty
     spark(at(17 + i) + 0.05), breath(at(17 + i) + 0.25, 0.6, 0.16)
-riser(at(8), BAR, 0.4), boom(at(9), 0.6), boom(at(17), 0.45), riser(at(21), BAR, 0.6), boom(at(22), 0.8), boom(at(24.5), 0.6), riser(at(26), BAR, 0.4), boom(at(29), 0.9)
+riser(at(8), BAR, 0.4), boom(at(9), 0.6), boom(at(17), 0.45), riser(at(21), BAR, 0.6), boom(at(22), 0.8), boom(at(28.5), 0.8)
 for q in range(98, 124):  # a heart on the beat, from the clot to the fall
-    lubdub(q * B, 0.55 * float(curve((24.5, 0.2), (26, 1), (28.5, 1), (31, 0.2))(q / 4)))
+    lubdub(q * B, 0.55 * float(curve((24.5, 0.2), (26, 0.7), (28, 0.4), (28.6, 0.9), (31, 0.15))(q / 4)))
 pad(at(9), 3 * BAR, (68, 72, 75), 0.014, 2400), pad(at(22), 6.5 * BAR, (48, 55, 60), 0.018, 800)
 n = tt(2.8 * BAR)
 put("fx", at(28.3), fade(flt(rnd.standard_normal(len(n)), "band", [900, 5200]), 0.6, 0.6), 0.045)  # rain
-sweep(curve((0, 11000), (13.5, 11000), (16.5, 4000), (19, 6500), (22.5, 12000), (24.5, 5000), (26.5, 3500), (28.8, 1100), (29.8, 1300), (31, 11000), (33, 11000)), "synth", "bass")
-seasick(curve((0, 0), (22, 0), (25.5, 0.4), (27.5, 0.45), (30.8, 0), (33, 0)), "synth")
-ride(curve((0, 1), (16, 1), (22, 1.12), (24, 1.1), (28.5, 0.9), (31, 1), (33, 1)), "synth", "bass")
-left = curve((0, 1), (24.5, 1), (27, 0.35), (29.5, 0.35), (31, 1), (33, 1))(np.arange(synth.N) / SR / BAR)
+sweep(curve((0, 11000), (13.5, 11000), (16.5, 4000), (19, 6500), (22.5, 10000), (24.5, 8000), (26.4, 15000), (28.2, 15000), (28.7, 1800), (29.8, 1800), (31, 11000), (33, 11000)), "synth", "bass")
+seasick(curve((0, 0), (22, 0), (25.5, 0.35), (28, 0.45), (28.5, 0.2), (30.5, 0), (33, 0)), "synth")
+ride(curve((0, 0.92), (22, 0.95), (24.5, 0.92), (26.5, 1.05), (28.4, 1.05), (28.6, 0.95), (33, 0.92)), "synth", "bass")
+left = curve((0, 1), (26.5, 1), (28.3, 0.7), (28.8, 0.35), (30, 0.35), (31, 1), (33, 1))(np.arange(synth.N) / SR / BAR)
 for name in ("synth", "fx"):  # one side of the sound goes quiet, slowly
     bus[name][:, 0] *= left
 balance(**LEVEL)

@@ -350,3 +350,47 @@ def seasick(f, *names, rate=0.8):
     for n in names:
         for c in (0, 1):
             bus[n][:, c] = np.interp(p, np.arange(N), bus[n][:, c])
+
+
+def climb(t0, beats, roots, chords, g=1.0, kicks=True):
+    """The way up to a climax: it starts as loud as what came before and ends on the edge of the downbeat. Drums double, bass and chords walk up (one root and one chord for every two beats), a line of quick notes rises, and the last beat is all roll."""
+    n = int(round(beats * 4))
+    for s in range(n):
+        p, t = s / n, t0 + s * B / 4
+        i = min(len(roots) - 1, s // 8)
+        if kicks and s < n - 4 and (s % 4 == 0 or p >= 0.5 and s % 2 == 0):
+            kick(t, 0.8 + 0.3 * p)
+        if s % 8 == 4 and p < 0.5:
+            snare(t, 0.4 + 0.2 * p)
+        if p >= 0.5 and (s % 2 == 0 or p >= 0.75):
+            clap(t, (0.12 + 0.36 * (p - 0.5) * 2) * g)
+        if s >= n - 4:
+            clap(t + B / 8, 0.4 * g)
+        hat(t, 0.06 + 0.1 * p)
+        if s % 2 == 0:
+            reese(t, roots[i], B * 0.47, (0.28 + 0.5 * p) * g, 400 + 1700 * p)
+        c = chords[min(len(chords) - 1, s // 8)]
+        pluck(t, c[s % len(c)] + 12 * (1 + int(p * 1.99)), (0.06 + 0.13 * p) * g, 0.6 * (-1) ** s, 1800 + 3200 * p, 0.2)
+        if s % 8 == 0:
+            pad(t, 2 * B + 0.05, c, (0.012 + 0.022 * p) * g, 900 + 2200 * p)
+    riser(t0, beats * B, 1.2 * g)
+
+
+def tumble(t0, notes, play, g=1.0):
+    """The way out of a climax: a run of sixteenths falling to the next downbeat, with the drums rolling down under it."""
+    for i, m in enumerate(notes):
+        t = t0 + i * B / 4
+        play(t, m, g)
+        if i % 2 == 0:
+            kick(t, 0.95 - 0.03 * i)
+        snare(t, (0.42 - 0.02 * i) * (i % 2 or i % 4 == 0))
+
+
+def strings(t0, m, d, g, cut=3600):
+    x = tt(d + 0.08)
+    f = hz(m)
+    vib = 1 + 0.004 * np.sin(2 * np.pi * 5.6 * x) * np.minimum(1, x * 4)
+    ph = np.cumsum(f * vib) / SR
+    for j, det in enumerate((0.994, 1.0, 1.006)):
+        o = 2 * ((ph * det + 0.3 * j) % 1) - 1
+        put("synth", t0, fade(flt(o, "low", cut) * np.minimum(1, x * 28), 0.006, 0.07), g, 0.6 * (j - 1))

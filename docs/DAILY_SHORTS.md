@@ -47,14 +47,16 @@ and TikTok, through Buffer. Francis does not review them first
 16. Shorts about drugs or things that go wrong end in a specific, named pathology, with each organ stage explained on the way.
     Other shorts need not.
 17. The sound was made for this version of the picture (`short.sh` refuses a different length).
-18. The soundtrack is one continuous piece (Francis 2026-12-30). One tempo, one chord round, one drum pattern and one tune run
-    from the first bar to the last; the round never restarts in the middle and nothing starts on top of an unfinished phrase.
-    The story moves the music with slow curves (`curve`, `ride`, `sweep`, `seasick` in `pixel/synth.py`): more or fewer players,
-    a filter closing, a pitch that leans. Changes land on bar lines and take a bar or more. No gaps, no slowing beats, no jumps
-    of key. If the bars do not divide by the round, hold its last chord longer before the final return.
-    Run `python pixel/joins.py sound.wav`: no HOLE, no LEVEL jump over 6 dB, no GROOVE flags except one planned moment. A swung
-    beat shows GRID flags all the way through; that is fine.
-    Copy `sound_smoke.py` or `sound_nye.py`. The one Francis loved for following its story is `sound_stomach.py`.
+18. The soundtrack builds to a real climax, and every change on the way is seamless (Francis 2026-12-30, 16:13 and 17:09).
+    The build: the first two thirds sit a little lower, then 1.5 to 2 bars climb (`climb`), then the climax is its own section
+    with its own drums, bass and high strings, in the home key and the loudest, busiest part of the short.
+    The seams: the music may change a lot, but the old part stops where the new one starts (skip its bars in the loop, never
+    play over it). A change comes at the end of a phrase, on a downbeat, after a build, a half bar of pickup or a run down
+    (`tumble`). The bass walks up into the new key note. No gaps, no slowing beats, no cut in the middle of the tune.
+    The ending: after the climax the tune comes back low, finishes its phrase, and leads into the loop.
+    Run `python pixel/joins.py sound.wav`: the peak must be on the climax scene and at least 1.8 times the usual energy; no HOLE,
+    no LEVEL jump over 6 dB. GROOVE flags are fine only where a planned section starts. A swung beat shows GRID flags all through.
+    Copy `sound_nye.py` or `sound_smoke.py`. The one Francis loved for following its story is `sound_stomach.py`.
 
 ## 4. Queue it
 - `upload_asset` with the exact file size, `curl -X PUT --data-binary @file URL`, then `create_post` with `customScheduled`.
