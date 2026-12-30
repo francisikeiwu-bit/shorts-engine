@@ -1,0 +1,44 @@
+// A flat on New Year's Eve, 760 x 400: tall window on the fireworks, bulbs on a string, friends dancing; the same room the morning after.
+import { Buf, clamp, lerp, smooth, noise, tone, rng, TAU } from './lib.mjs';
+import { canvas, floor, W, H, FLOOR } from './sets.mjs';
+import { figure, headPoint, POSE } from './cast.mjs';
+
+const still = {}, b = new Buf(W, H), WIN = [214, 34, 132, 196], HUES = [[255, 206, 92], [255, 110, 170], [110, 220, 255], [150, 255, 170], [200, 150, 255]];
+const base = (day) => (still[day] ??= canvas(day ? 'day' : 'dusk', day ? [280, 130] : [430, 60], ({ put, box, disc }) => {
+  for (let y = 0; y < FLOOR; y++) for (let x = 0; x < W; x++) { const u = x % 34, s = Math.hypot((u - 17) / 3, ((y + (Math.floor(x / 34) & 1) * 20) % 40 - 20) / 5) < 1; put(x, y, y > 236 ? (y < 241 ? [0.6, 0.44, 0.7] : x % 46 < 2 ? [0.2, 0.14, 0.34] : [0.34, 0.24, 0.52]) : s ? [0.86, 0.66, 0.36] : [0.36, 0.22, 0.5], (noise(x * 0.35, y * 0.35) - 0.5) * 0.12); }
+  floor(put, [0.4, 0.27, 0.34]); for (let x = 0; x < W; x++) for (let y = FLOOR - 7; y < FLOOR; y++) put(x, y, [0.24, 0.17, 0.36]);
+  const [wx, wy, ww, wh] = WIN; box(wx - 7, wy - 7, ww + 14, wh + 14, [0.86, 0.8, 0.9]); box(wx, wy, ww, wh, [0.1, 0.1, 0.2]);
+  for (const x of [wx - 30, wx + ww + 8]) box(x, wy - 12, 22, 246, [0.8, 0.26, 0.42], { f: (i) => [0.82, 0.24, 0.42].map((v) => v * (0.72 + 0.3 * Math.sin(i * 0.9))) }); box(wx - 38, wy - 18, ww + 76, 7, [0.8, 0.62, 0.34]);
+  box(470, 246, 200, 10, [0.66, 0.42, 0.28], { wood: 1 }); box(480, 256, 180, 52, [0.4, 0.25, 0.22], { wood: 1 }); // sideboard
+  [[486, 0.2, 0.5, 0.34, 44], [504, 0.5, 0.2, 0.26, 38], [522, 0.24, 0.42, 0.6, 46], [634, 0.6, 0.5, 0.24, 40]].forEach(([x, r, g, c, h]) => { box(x, 246 - h * 0.62, 13, h * 0.62, [r, g, c]); box(x + 4, 246 - h, 5, h * 0.42, [r, g, c]); box(x + 1, 246 - h * 0.45, 11, 9, [0.95, 0.9, 0.8]); });
+  disc(576, 236, 26, 10, [0.7, 0.72, 0.78]); for (let i = 0; i < 9; i++) disc(558 + i * 4.4, 229 - (i % 3) * 5, 5, 5, [[0.95, 0.6, 0.3], [0.9, 0.35, 0.4], [0.6, 0.8, 0.4]][i % 3]);
+  box(596, 96, 96, 74, [0.9, 0.7, 0.34]); box(602, 102, 84, 62, [0.12, 0.16, 0.3], { f: (i, j) => { const q = Math.hypot(i - 56, j - 26); return q < 13 ? [0.98, 0.86, 0.6] : j > 44 + 5 * Math.sin(i * 0.12) ? [0.2, 0.42, 0.5] : [0.26, 0.24, 0.5]; } }); // a picture
+  box(66, 214, 118, 92, [0.3, 0.46, 0.56]); box(56, 246, 24, 60, [0.36, 0.54, 0.64]); box(170, 246, 24, 60, [0.36, 0.54, 0.64]); disc(110, 236, 20, 16, [0.95, 0.74, 0.36]); // armchair
+}, day ? { reach: 340, amb: 0.42 } : { reach: 250, amb: 0.3 }));
+function firework(t, x, y, k, hue, z) { if (k <= 0 || k > 1.6) return; const [wx, wy, ww, wh] = WIN, R = 58 * z * (1 - (1 - clamp(k)) ** 3); for (let i = 0; i < 46; i++) { const a = i / 46 * TAU + z, r = R * (0.45 + 0.55 * noise(i * 3.1, z * 9)), px = x + Math.cos(a) * r, py = y + Math.sin(a) * r + 16 * k * k; if (px < wx + 2 || px > wx + ww - 3 || py < wy + 2 || py > wy + wh - 3) continue; const f = clamp(1.6 - k * 1.2) * (0.6 + 0.4 * Math.sin(t * 30 + i)); b.rect(Math.round(px), Math.round(py), 2, 2, i % 3 ? hue : [255, 250, 230], f); if (i % 4 === 0) b.glow(px, py, 9, hue, 0.5 * f, 3); } b.glow(clamp(x, wx + 20, wx + ww - 20), clamp(y, wy + 20, wy + wh - 20), 46, hue, 0.4 * clamp(1 - k), 5); }
+function view(t, day, fw) {
+  const [wx, wy, ww, wh] = WIN, sky = day ? [[110, 170, 220], [180, 214, 236], [240, 240, 240]] : [[8, 8, 30], [22, 18, 60], [66, 40, 100]];
+  for (let y = 0; y < wh; y++) for (let x = 0; x < ww; x++) { const q = Math.floor(x / 17), top = 120 + 46 * noise(q * 2.7, 3), roof = y > top; let c = tone(sky, y / wh, x, y, 1); if (roof) { c = day ? [130, 134, 160] : [20, 18, 44]; if ((x % 17) % 5 > 2 && y % 9 > 4 && noise(q * 7 + Math.floor((x % 17) / 5), Math.floor(y / 9)) > (day ? 0.4 : 0.52)) c = day ? [90, 100, 134] : [255, 214, 130]; } else if (!day && noise(x * 1.9, y * 1.9) > 0.94) c = [200, 210, 255]; b.set(wx + x, wy + y, c); }
+  if (fw > 0) for (let i = 0; i < 4 + 6 * fw; i++) { const per = 1.875 * (fw > 0.6 ? 1 : 2), k = ((t / per + i * 0.27) % 1) * 1.7, w = Math.floor(t / per + i * 0.27); firework(t, wx + 14 + noise(i * 3.3, w * 1.7) * (ww - 28), wy + 16 + noise(i * 5.1, w * 2.3) * 84, k, HUES[(i + w) % 5], 0.6 + 0.6 * noise(i, w)); }
+  b.rect(wx + ww / 2 - 2, wy, 5, wh, [180, 164, 196]); b.rect(wx, wy + 92, ww, 5, [180, 164, 196]);
+}
+function flute(x, y, t, fill, water) { for (let j = -17; j < 6; j++) { const w = 4.4 - Math.max(0, j) * 0.6; for (let i = -5; i < 6; i++) if (Math.abs(i) <= w) { const e = Math.abs(i) > w - 1.2, liq = j > 5 - 20 * fill; b.mix(x + i, y + j, e ? [235, 240, 255] : liq ? (water ? [150, 210, 240] : [255, 214, 90]) : [150, 160, 200], e ? 0.85 : liq ? 0.92 : 0.25); } } b.rect(x - 0, y + 6, 2, 9, [220, 226, 244]); b.rect(x - 4, y + 15, 9, 2, [220, 226, 244]); if (!water && fill > 0) { b.glow(x, y - 6, 30, [255, 200, 80], 0.65, 4); for (let i = 0; i < 9; i++) { const q = ((t * 0.8 + i / 9) % 1), a = i * 2.4 + t; const px = x + Math.cos(a) * (5 + 17 * q), py = y - 14 - 34 * q; b.rect(Math.round(px), Math.round(py), 2, 2, HUES[i % 3 ? 0 : 1], Math.sin(q * Math.PI)); b.rect(Math.round(px) - 1, Math.round(py), 4, 1, [255, 246, 200], 0.4 * Math.sin(q * Math.PI)); } } }
+const FRIENDS = [{ baby: 0, size: 1, style: 'cloud', hair: [0.16, 0.1, 0.1], skin: [0.52, 0.34, 0.26], iris: [0.2, 0.12, 0.08], f: { lips: 0.6 }, wide: 1.06, cloth: [0.95, 0.72, 0.24], legs: [0.2, 0.2, 0.34], shoes: [0.9, 0.9, 0.94] }, { baby: 0, size: 1, style: 'long', fem: 1, lash: 1, hair: [0.56, 0.26, 0.14], skin: [0.98, 0.78, 0.66], iris: [0.3, 0.5, 0.4], f: { chin: -0.2 }, wide: 0.9, cloth: [0.3, 0.7, 0.62], legs: [0.24, 0.2, 0.36], shoes: [0.95, 0.9, 0.86] }];
+/** o: day 0|1, fw fireworks 0..1, sip 0..1, up 0..1 glass raised, face, fill, sway 0..1 unsteady, dance 0..1, friends, sit (hands on the head 0..1), phone, water */
+export function party(look, t, { day = 0, fw = 0, sip = 0, up = 0, face = 'rest', fill = 0.8, sway = 0, dance = 0, friends = 1, sit = -1, phone = 0, water = 0, beat = 0, glass = 1, near = 600 } = {}) {
+  b.copy(base(day)); view(t, day, fw); const light = day ? 'day' : 'lamp', bt = Math.sin(t * TAU / 1.875 * 2);
+  for (let i = 0; i < 26; i++) { const x = i * 31, y = 16 + 15 * Math.abs(Math.sin(i * 0.62)), h = HUES[i % 5], on = day ? 0 : 0.5 + 0.5 * Math.sin(t * 6.7 + i * 2.1); b.line(x, y, x + 31, 16 + 15 * Math.abs(Math.sin((i + 1) * 0.62)), [40, 30, 60]); b.rect(x - 2, y, 5, 6, h.map((v) => v * (0.45 + 0.55 * on))); if (!day) b.glow(x, y + 3, 26, h, 0.45 * on + 0.15 * beat, 4); }
+  if (!day) for (let i = 0; i < 40; i++) { const a = i * 2.4 + t * 0.35, x = 420 + Math.cos(a) * (60 + i * 9), y = 150 + Math.sin(a) * (30 + i * 5); b.add(x, y, HUES[i % 5], 0.3); b.glow(x, y, 9, HUES[i % 5], 0.22, 3); }
+  if (friends && !day) FRIENDS.forEach((f, i) => { const p = t * TAU / 0.9375 + i * 1.7, s = Math.sin(p); figure(b, f, light, t, { x: near + i * 100 + 5 * s, y: 350, H: [262, 240][i], flip: false, face: s > 0 ? 'smile' : 'talk', pose: { ...POSE.stand(t), lean: 0.05 * s, arm: [2.35 + 0.3 * s, 2.5 - 0.3 * s], fore: [2.95 + 0.2 * s, 2.8 - 0.2 * s], bob: 0.012 * Math.abs(Math.cos(p / 2)) } }); });
+  let f, X = 420 + 22 * sway * Math.sin(t * 1.9), lean = 0.02 + sway * 0.2 * Math.sin(t * 1.9 + 0.7) + dance * 0.05 * bt;
+  if (sit >= 0) { // on a chair, elbows on the knees
+    for (const [x, y, w, h] of [[366, 206, 7, 148], [368, 274, 66, 8], [426, 278, 6, 76]]) b.rect(x, y, w, h, [96, 58, 60]); const hd = [[466, 226], [474, 232]], hs = phone ? [[472, 222], [464, 228]] : [[lerp(470, 437, sit), lerp(262, 172, sit)], [lerp(476, 445, sit), lerp(264, 178, sit)]];
+    f = figure(b, look, light, t, { x: 400, y: 356, seat: 272, H: 256, flip: true, face, rot: 0.26 + 0.05 * Math.sin(t * 1.2), hands: hs, pose: { ...POSE.sit(t), lean: 0.2 + 0.1 * sit } });
+    if (phone) { const [px, py] = f.hand; b.rect(px - 1, py - 20, 13, 22, [20, 20, 34]); b.rect(px + 1, py - 18, 9, 18, HUES[Math.floor(t * 5) % 5]); b.glow(px + 4, py - 9, 26, [255, 200, 160], 0.6, 3); }
+  } else {
+    const head0 = [X + 18, 146], hand = [lerp(lerp(X + 54, X + 38, sip), X + 60, up), lerp(lerp(216, 162, sip), 92, up)];
+    f = figure(b, look, light, t, { x: X, y: 354, H: 256, flip: true, face, rot: lean * 0.8 - 0.12 * sip - 0.12 * up, hands: glass ? [hand, null] : null, pose: { ...POSE.stand(t), lean, thigh: [0.05 + 0.24 * sway * Math.sin(t * 1.9), -0.07 - 0.2 * sway * Math.sin(t * 1.9)], bob: 0.012 * dance * Math.abs(bt), arm: [0.4, -0.1 - 0.7 * sway * Math.cos(t * 2.3) + dance * 0.4 * bt], fore: [1.4, 0.3 + dance * 0.6] } });
+    if (glass) flute(Math.round(f.hand[0] + 2), Math.round(f.hand[1] - 3), t, fill * (1 - 0.5 * sip), water);
+  }
+  return [b, { head: f.head, hand: f.hand, brain: headPoint(look, f.pose, 34, -90), temple: headPoint(look, f.pose, 0, -70), belly: [f.hip[0] + 4, f.hip[1] - 40], foot: f.foot }];
+}
