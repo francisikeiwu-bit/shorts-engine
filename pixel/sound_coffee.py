@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 import synth
-from synth import B, SR, boom, bus, ducking, fade, flt, hat, hz, kick, lubdub, master, pad, pluck, put, reese, riser, roll, snare, sub, tt
+from synth import B, SR, boom, bus, curve, ride, seasick, sweep, ducking, fade, flt, hat, hz, kick, lubdub, master, pad, pluck, put, reese, riser, roll, snare, sub, tt
 
 BARS = 36
 BAR = 4 * B
@@ -57,126 +57,70 @@ def sip(t0):
     put("fx", t0, fade(flt(rnd.standard_normal(len(x)), "band", [1400, 4200]) * np.sin(np.pi * x / 0.55) ** 1.5 * (0.6 + 0.4 * np.sin(2 * np.pi * 27 * x))), 0.3)
 
 
-def band(a, b, g=1.0, drums=1.0, comp=1.0, walk=1.0, tune=None, up=0, four=True, double=False):
-    """The band from bar a to bar b (halves allowed)."""
-    for e in range(int(a * 8), int(b * 8)):
-        bar, k = e // 8, e % 8
-        t = bar * BAR + sw(k)
-        root, notes = CH[bar % 4]
-        if k % 2 == 0:
-            if walk:
-                upright(t, WALK[bar % 4][k // 2] + up - 12 * 0, 0.8 * walk)
-            if drums and (four or k in (0, 4)):
-                kick(t, 1.05 * drums)
-        if drums:
-            hat(t, (0.16 if k % 2 else 0.09) * drums)
-            shaker(t, 0.12 * drums)
-            if k in (2, 6):
-                snare(t, 0.5 * drums)
-            if double:
-                for q in range(2):
-                    hat(t + (q + 0.5) * B / 4, 0.12 * drums, 0.03)
-        if comp and k in (1, 4, 7):
-            for i, m in enumerate(notes):
-                keys(t, m + up, B * (0.3 if k != 4 else 0.7), 0.075 * comp, 0.3 * (i - 1.5))
-        if tune:
-            for s, m, d in TUNE:
-                if s == (bar % 4) * 8 + k:
-                    tune(t, m + up, d * B / 2 * 0.95)
-
-
-ep = lambda g: lambda t, m, d: keys(t, m, d, g, 0.1)
-horn = lambda g: lambda t, m, d: (brass(t, m, d, g), brass(t, m - 12, d, g * 0.7))
-# 0-5: half asleep. Brushes, a slow bass, the tune yawns
-band(0, 5, drums=0.42, comp=0.8, walk=0.75, tune=ep(0.17), four=False)
-for bar in range(5):
-    pad(bar * BAR, BAR, CH[bar % 4][1], 0.012, 900)
-# 5-8.5: the first cup and its way in: the band sits up
-band(5, 8, drums=0.8, comp=1.0, walk=0.95, tune=ep(0.22), four=True)
-cup(5 * BAR + 0.1), sip(5 * BAR + 0.95), sip(5 * BAR + 1.7), cup(6.4 * BAR, 0.22, 2050)
-riser(7.5 * BAR, BAR, 0.9), roll(7.5 * BAR, 4, 0.6)
-# 8.5-11.5: caffeine takes the locks, one click each
-band(8.5, 11, drums=0.85, comp=0.6, walk=1.0, tune=None)
-for i in range(9):
-    t = 8.5 * BAR + 0.75 + i * 0.235
-    pluck(t, (65, 69, 72, 74, 77, 81, 84, 86, 89)[i], 0.24, 0.5 * (-1) ** i, 3800, 0.3)
+# The same band plays the same four chords and the same tune all the way: nine rounds. Coffee adds players and brightness, the crash takes them away again, one by one.
+drums = curve((0, 0.42), (4, 0.45), (6.5, 0.8), (11.5, 1.1), (16, 1.15), (20.5, 1.2), (22, 0.8), (25, 0.75), (28, 0.45), (29.5, 0.3), (31.5, 0.35), (33, 0.75), (36, 0.95))
+fours = curve((0, 0), (4, 0.1), (6, 0.9), (20.5, 1), (22.5, 0.6), (26, 0.3), (28.5, 0), (31.5, 0.1), (33, 0.8), (36, 1))
+piano = curve((0, 0.17), (5, 0.21), (9, 0.17), (12, 0.14), (17, 0.13), (21, 0.12), (24, 0.17), (28, 0.2), (32, 0.21), (36, 0.22))
+horns = curve((0, 0), (9.5, 0), (12, 0.1), (16, 0.1), (20.4, 0.11), (21.6, 0.03), (23, 0), (32.5, 0), (34.5, 0.045), (36, 0.045))
+jitter = curve((0, 0), (10, 0), (12, 0.5), (15.5, 0.65), (18, 1.2), (20.6, 1.6), (22, 0.4), (24, 0.1), (25, 0), (32, 0), (34, 0.5), (36, 0.5))
+low = curve((0, 0), (21, 0), (24, 0.6), (26, 0.9), (28.5, 0.4), (30, 0), (36, 0))
+for e in range(BARS * 8):
+    b, bar, k = e / 8, e // 8, e % 8
+    t = bar * BAR + sw(k)
+    d, root, notes = drums(b), *CH[bar % 4]
+    if k % 2 == 0:
+        upright(t, WALK[bar % 4][k // 2], 0.8 * (0.85 + 0.15 * d))
+        kick(t, 1.05 * d * (1 if k in (0, 4) else float(fours(b))))
+    hat(t, (0.16 if k % 2 else 0.09) * d), shaker(t, 0.12 * d)
+    if k in (2, 6):
+        snare(t, 0.5 * d)
+    if k in (1, 4, 7):
+        for i, m in enumerate(notes):
+            keys(t, m, B * (0.3 if k != 4 else 0.7), 0.066, 0.3 * (i - 1.5))
+    if k == 0:
+        pad(t, BAR + 0.1, notes, 0.014, 900)
+    if low(b) > 0.05 and k % 2 == 0:  # tiredness, piling up underneath
+        reese(t, root - (12 if root > 40 else 0), B * 0.9, 0.36 * low(b), 420)
+    for s, m, dd in TUNE:
+        if s == (bar % 4) * 8 + k:
+            keys(t, m, dd * B / 2 * 0.95, float(piano(b)), 0.1)
+            if horns(b) > 0.01:
+                brass(t, m, dd * B / 2 * 0.95, float(horns(b))), brass(t, m - 12, dd * B / 2 * 0.95, 0.7 * float(horns(b)))
+for e in range(BARS * 16):  # the caffeine itself: a run of quick notes over the chords, swung with the band
+    j = float(jitter(e / 16))
+    if j > 0.03:
+        t = (e // 2 // 2) * B + ((0, 0.31, 0.62, 0.81)[e % 4]) * B
+        pluck(t, CH[(e // 16) % 4][1][e % 4] + 12 + (12 if e % 3 == 0 and j > 0.9 else 0), 0.09 * j, 0.6 * (-1) ** e, 2600 + 900 * j, 0.13)
+        if j > 0.8:
+            hat(t, 0.1 * (j - 0.6), 0.03)
+# what happens on top
+at = lambda b: b * BAR
+cup(at(5) + 0.1), sip(at(5) + 0.95), sip(at(5) + 1.7), cup(at(6.5), 0.22, 2050), cup(at(34), 0.28)
+for i in range(9):  # caffeine takes the locks, one click each
+    t = at(9) + sw(i)
+    pluck(t, CH[(9 + i // 8) % 4][1][i % 4] + 12 + 12 * (i // 4 % 2), 0.2, 0.5 * (-1) ** i, 3800, 0.3)
     x = tt(0.05)
-    put("fx", t, np.sin(2 * np.pi * 420 * x) * np.exp(-x * 90), 0.4)
-riser(10.5 * BAR, BAR, 1.2), roll(10.5 * BAR, 4, 0.9)
-# 11.5-15.5: wide awake: horns, everything on
-boom(11.5 * BAR, 1.0)
-band(11.5, 15.5, drums=1.15, comp=1.2, walk=1.1, tune=horn(0.1), double=False)
-for e in range(int(11.5 * 16), int(15.5 * 16)):
-    pluck(e * B / 4, CH[(e // 16) % 4][1][e % 4] + 12, 0.07, 0.6 * (-1) ** e, 3000, 0.15)
-# 15.5-19.5: too much. Up a tone, double-time hats, strings of repeated notes
+    put("fx", t, np.sin(2 * np.pi * 420 * x) * np.exp(-x * 90), 0.3)
+riser(at(10.5), BAR, 0.8), roll(at(10.5), 4, 0.5), boom(at(11.5), 0.7)
 for i in range(6):
-    cup(15.5 * BAR + i * B * 2 / 3, 0.34, 2100 + 130 * i)
-band(15.5, 19.5, drums=1.15, comp=0.9, walk=1.0, tune=horn(0.085), up=2, double=True)
-for e in range(int(16.5 * 16), int(19.5 * 16)):
-    pluck(e * B / 4, 79 + (e // 16 % 2) + (12 if e % 3 == 0 else 0), 0.1, 0.7 * (-1) ** e, 4200, 0.09)
+    cup(at(15.5) + i * B, 0.3, 2100 + 130 * i)
 for i in range(16):
-    lubdub(17.5 * BAR + i * B / 2, 0.8)
-# 19.5-21.5: the climax: the tune jammed on two notes, climbing, until the cup goes over
-for e in range(16 * 2):
-    t = 19.5 * BAR + e * B / 4
-    if t > 20.62 * BAR:
-        break
-    up = e // 4
-    pluck(t, 77 + up + (e % 2), 0.2, 0.6 * (-1) ** e, 4200, 0.1), hat(t, 0.24), kick(t, 0.7 if e % 2 == 0 else 0.0)
-    reese(t, 43 + up // 2, B / 4 * 0.9, 0.5, 500 + 90 * up)
-riser(19.5 * BAR, 1.1 * BAR, 1.2)
+    lubdub(at(17) + i * B, 0.7 * float(curve((17, 0.4), (18, 1), (20.5, 1), (21, 0.4))(17 + i / 4)))
+riser(at(18.75), 1.9 * BAR, 0.8)
 S = 19.5 * BAR + 2.1
 x = tt(0.5)
-put("fx", S, fade(flt(rnd.standard_normal(len(x)), "band", [500, 3800]) * np.exp(-x * 7)), 0.55)  # splash
-cup(S + 0.28, 0.6, 1700), cup(S + 0.4, 0.4, 2600)
+put("fx", S, fade(flt(rnd.standard_normal(len(x)), "band", [500, 3800]) * np.exp(-x * 7)), 0.5)  # splash
+cup(S + 0.28, 0.5, 1700), cup(S + 0.4, 0.35, 2600)
 for i in range(9):  # the laptop shorts out
     x = tt(0.05)
-    put("fx", S + 0.5 + i * 0.11 + 0.03 * rnd.random(), flt(rnd.standard_normal(len(x)), "high", 3000) * np.exp(-x * 60), 0.35, rnd.uniform(-0.4, 0.8))
-x = tt(1.1)  # the whole band slides off its chair
-put("synth", S + 0.05, fade(sum(synth.saw(1, np.cumsum(hz(m) * np.exp(-x * 1.3)) / SR) for m in (65, 69, 74)) * np.exp(-x * 1.5), 0.005, 0.2), 0.07)
-# 21.5-25: it was only hidden: same chords, low and wary, tiredness piling up underneath
-boom(21.5 * BAR, 0.8)
-band(21.5, 25, drums=0.75, comp=0.7, walk=0.95, tune=None, four=False)
-for e in range(int(21.5 * 8), int(25 * 8)):
-    k = (e / 8 - 21.5) / 3.5
-    pluck((e // 8) * BAR + sw(e % 8), CH[(e // 8) % 4][1][e % 4], 0.13, 0.5 * (-1) ** e, 1600 + 900 * k, 0.4)
-for bar in (22, 23, 24):
-    pad(bar * BAR, BAR, [m - 12 for m in CH[bar % 4][1]], 0.024, 700)
-riser(24 * BAR, BAR, 1.1), roll(24 * BAR, 4, 0.7)
-# 25-29: it lands: half time, heavy, then slower and lower
-boom(25 * BAR, 1.2)
-for bar in (25, 26):
-    for q in (0, 2):
-        kick(bar * BAR + q * B, 1.2), sub(bar * BAR + q * B, CH[bar % 4][0] - 12, B * 1.8, 0.75)
-        snare(bar * BAR + (q + 1) * B, 0.55)
-    for e in range(8):
-        hat(bar * BAR + sw(e), 0.12)
-        reese(bar * BAR + sw(e), CH[bar % 4][0] - (e // 4), B * 0.4, 0.42, 420)
-    for s, m, d in TUNE:
-        if s // 8 == bar % 4:
-            keys(bar * BAR + sw(s % 8), m - 12, d * B / 2, 0.24)
-for bar in (27, 28):
-    pad(bar * BAR, BAR, [m - 12 for m in CH[bar % 4][1]], 0.032, 650)
-    lubdub(bar * BAR, 0.8), lubdub((bar + 0.5) * BAR, 0.65), upright(bar * BAR, CH[bar % 4][0], 0.8, 1.2)
-    for i in range(3):
-        keys((bar + i * 0.25 + 0.05 * i * (bar - 27)) * BAR, (72, 69, 65, 67, 64, 60)[(bar - 27) * 3 + i], 0.8, 0.2)
-# 29-32: deep sleep: the tune as a lullaby, slow waves of water
-for bar in (29, 30, 31):
-    pad(bar * BAR, BAR * 1.02, [m for m in CH[(bar - 28) % 4][1]], 0.03, 800)
-    for i, m in enumerate(((77, 74, 70, 72), (69, 72, 76, 72), (77, 81, 79, 76))[bar - 29]):
-        keys((bar + i / 4) * BAR, m, 1.0, 0.17, 0.4 * (-1) ** i)
-        kick((bar + i / 4) * BAR, 0.32 if i % 2 == 0 else 0.0)
-        shaker((bar + i / 4 + 0.125) * BAR, 0.08)
-x = tt(3 * BAR)
-put("fx", 29 * BAR, fade(flt(rnd.standard_normal(len(x)), "band", [220, 1100]) * (0.5 - 0.5 * np.cos(2 * np.pi * x / BAR)), 0.3, 0.5), 0.13)
-riser(31.25 * BAR, 0.75 * BAR, 0.7)
-# 32-36: the morning after: the tune again, rested, all of it in place
-boom(32 * BAR, 0.6)
-band(32, 34, drums=0.7, comp=0.8, walk=0.95, tune=ep(0.22))
-band(34, 36, drums=0.95, comp=1.0, walk=1.0, tune=lambda t, m, d: (keys(t, m, d, 0.22, 0.1), brass(t, m, d, 0.045)))
-cup(34 * BAR + 0.2, 0.28)
-for e in range(32 * 16, 36 * 16):
-    pluck(e * B / 4, CH[(e // 16) % 4][1][e % 4] + 12, 0.05, 0.6 * (-1) ** e, 2800, 0.15)
+    put("fx", S + 0.5 + i * 0.11 + 0.03 * rnd.random(), flt(rnd.standard_normal(len(x)), "high", 3000) * np.exp(-x * 60), 0.28, rnd.uniform(-0.4, 0.8))
+riser(at(24), BAR, 0.5), boom(at(25), 0.8)
+x = tt(3.6 * BAR)
+put("fx", at(28.7), fade(flt(rnd.standard_normal(len(x)), "band", [220, 1100]) * (0.5 - 0.5 * np.cos(2 * np.pi * x / BAR)) * np.sin(np.pi * x / x[-1]), 0.3, 0.5), 0.13)  # sleep washes through
+riser(at(31), BAR, 0.4), boom(at(32), 0.4)
+sweep(curve((0, 2600), (4, 2800), (6.5, 6000), (11.5, 12000), (20.6, 13000), (21.8, 5000), (25, 3500), (28, 1500), (30.5, 1200), (32.3, 6000), (34, 11000), (36, 3500)), "synth", "bass")
+seasick(curve((0, 0), (15.5, 0), (20.5, 0.35), (22.5, 0.1), (26.5, 0.2), (29, 0.05), (32, 0), (36, 0)), "synth")
+ride(curve((0, 0.92), (5, 0.95), (12, 1.08), (20.5, 1.18), (22, 1), (26, 1.05), (30, 0.85), (33, 1), (36, 1)), "synth", "bass")
 
 
 def card(L, S0, C):
@@ -188,5 +132,4 @@ def card(L, S0, C):
         kick(S0 + k * B, 0.9), upright(S0 + k * B, (38, 42)[k], 0.85), hat(S0 + (k + 0.62) * B, 0.16)
 
 
-calm = lambda s: s < 20 or 108 <= s < 128
-master(sys.argv[1], ducking([s for s in range(BARS * 4) if not (108 <= s < 128)], lambda s: 0.35 if calm(s) else 0.55))
+master(sys.argv[1], ducking(range(BARS * 4), lambda s: 0.4))

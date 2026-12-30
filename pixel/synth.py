@@ -302,3 +302,51 @@ def snap(t0, g):
     """Finger snap with a small room behind it."""
     t = tt(0.16)
     put("fx", t0, flt(rnd.standard_normal(len(t)), "band", [1500, 3600]) * (np.exp(-t * 90) + 0.25 * np.exp(-t * 22)), g, 0.12)
+
+
+# ---- one continuous piece: a short keeps one beat, one chord round and one drum pattern from the first bar to the last, and the story is told by curves that move slowly over it ----
+def curve(*pts):
+    """(bar, value) points joined by smooth ramps. Returns f(bar) for numbers and arrays."""
+    xs, ys = np.array(pts, float).T
+
+    def f(b):
+        i = np.clip(np.searchsorted(xs, b, "right") - 1, 0, len(xs) - 2)
+        k = np.clip((b - xs[i]) / np.maximum(xs[i + 1] - xs[i], 1e-9), 0, 1)
+        return ys[i] + (ys[i + 1] - ys[i]) * k * k * (3 - 2 * k)
+    return f
+
+
+def _bars():
+    return np.arange(N) / SR / (4 * B)
+
+
+def ride(f, *names):
+    """Turn groups up and down along a curve."""
+    k = f(_bars())[:, None]
+    for n in names:
+        bus[n] *= k
+
+
+CUTS = (260, 520, 1040, 2080, 4160, 8320, 16000)
+
+
+def sweep(f, *names):
+    """Open and close a filter along a curve of cutoffs in Hz, without a step anywhere: the music goes under water and comes back up."""
+    k = np.clip(np.log2(np.clip(f(_bars()), CUTS[0], CUTS[-1]) / CUTS[0]), 0, len(CUTS) - 1.001)
+    for n in names:
+        out = np.zeros((N, 2))
+        for i, c in enumerate(CUTS):
+            w = np.clip(1 - np.abs(k - i), 0, 1)[:, None]
+            if w.any():
+                out += w * (bus[n] if i == len(CUTS) - 1 else flt(bus[n], "low", c))
+        bus[n] = out
+
+
+def seasick(f, *names, rate=0.8):
+    """Bend the pitch slowly up and down by f(bar) semitones, like a warped record. The beat stays where it is: only the tone leans."""
+    t = np.arange(N) / SR
+    depth = f(_bars()) * 0.0595 / (2 * np.pi * rate)  # seconds of delay that give that many semitones
+    p = np.arange(N) - depth * (1 + np.sin(2 * np.pi * rate * t)) * SR
+    for n in names:
+        for c in (0, 1):
+            bus[n][:, c] = np.interp(p, np.arange(N), bus[n][:, c])

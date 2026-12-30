@@ -47,6 +47,14 @@ and TikTok, through Buffer. Francis does not review them first
 16. Shorts about drugs or things that go wrong end in a specific, named pathology, with each organ stage explained on the way.
     Other shorts need not.
 17. The sound was made for this version of the picture (`short.sh` refuses a different length).
+18. The soundtrack is one continuous piece (Francis 2026-12-30). One tempo, one chord round, one drum pattern and one tune run
+    from the first bar to the last; the round never restarts in the middle and nothing starts on top of an unfinished phrase.
+    The story moves the music with slow curves (`curve`, `ride`, `sweep`, `seasick` in `pixel/synth.py`): more or fewer players,
+    a filter closing, a pitch that leans. Changes land on bar lines and take a bar or more. No gaps, no slowing beats, no jumps
+    of key. If the bars do not divide by the round, hold its last chord longer before the final return.
+    Run `python pixel/joins.py sound.wav`: no HOLE, no LEVEL jump over 6 dB, no GROOVE flags except one planned moment. A swung
+    beat shows GRID flags all the way through; that is fine.
+    Copy `sound_smoke.py` or `sound_nye.py`. The one Francis loved for following its story is `sound_stomach.py`.
 
 ## 4. Queue it
 - `upload_asset` with the exact file size, `curl -X PUT --data-binary @file URL`, then `create_post` with `customScheduled`.

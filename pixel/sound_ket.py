@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 import synth
-from synth import B, SR, balance, boom, bus, clap, ducking, fade, flt, growl, hat, hz, keys, kick, lubdub, master, pad, put, reese, riser, roll, round_bass, shaker, snap, snare, sub, tt, vox
+from synth import B, SR, curve, ride, seasick, sweep, balance, boom, bus, clap, ducking, fade, flt, growl, hat, hz, keys, kick, lubdub, master, pad, put, reese, riser, roll, round_bass, shaker, snap, snare, sub, tt, vox
 
 BARS = 34
 BAR = 4 * B
@@ -75,105 +75,65 @@ def drip(t0, g=0.2, m=88):
     put("fx", t0, fade(np.sin(2 * np.pi * np.cumsum(hz(m) * (0.6 + 1.6 * x / 0.14)) / SR) * np.exp(-x * 26), 0.002, 0.02), g, rnd.uniform(-0.6, 0.6))
 
 
-# 0-6: the room at sunrise, the first one, the ride up
-step(0, 2, hook=1.0), step(2, 3.5, hook=1.0), sniff(2 * BAR + 0.75), step(3.5, 5, chords=1.1)
-for i in range(12):
-    bell(3.5 * BAR + 0.2 + i * 0.2, (82, 85, 89, 92)[i % 4] - i // 4, 0.07, 0.6 * (-1) ** i)
-step(5, 6, hook=0.8), riser(5.25 * BAR, 0.75 * BAR, 0.6)
-# 6-9: messages, then the gates plug one by one and the top of the band goes missing
-step(6, 7.3, hook=1.0, chords=0.8)
-for i in range(10):
-    bell(6 * BAR + 2.35 + i * 0.19, 94 - i, 0.1, 0.5 * (-1) ** i)
-boom(7.3 * BAR, 0.7), step(7.3, 9, chords=0.6, wob=1.0, phase=0)
-# 9-11: the parts drift out of time with each other
-step(9, 10, chords=0.9, wob=0.8, late=0.03, hook=0.6), step(10, 11, chords=0.8, wob=1.0, late=0.07, tr=-0.4)
-riser(10.25 * BAR, 0.75 * BAR, 0.5)
-# 11-13: floating: no drums at all but a heartbeat, the hook from a long way off
-pad(11 * BAR, 2 * BAR, (58, 61, 65, 68, 72), 0.034, 1500), pad(12 * BAR, BAR, (66, 70, 73), 0.022, 2400)
-for i, (p, m, d, v) in enumerate(HOOK[:10]):
-    vox(11 * BAR + p * B / 4, m, d * B / 4 * 2.2, 0.1, v, "u", 0.6 * (-1) ** i, 4), bell(11 * BAR + p * B / 4 + 0.3, m + 12, 0.06, -0.6 * (-1) ** i, 1.4, -0.6)
-for q in range(8):
-    lubdub(11 * BAR + q * B, 0.5), round_bass(11 * BAR + q * B, (34, 34, 30, 30, 39, 39, 29, 29)[q] + (12 if q in (2, 3, 6, 7) else 0), 0.9 * B, 0.36)
-# 13-15: down the hole: everything slows and sinks
-boom(13 * BAR, 1.3)
-t, gap, i = 13 * BAR, B / 2, 0
-while t < 14.9 * BAR:
-    kick(t, 0.9), growl(t, 34 - 0.35 * i, gap * 0.95, 1.5, 0.42), bell(t + gap / 2, 80 - 1.1 * i, 0.12, 0.7 * (-1) ** i, 1.2, -3)
-    t, gap, i = t + gap, gap * 1.09, i + 1
-x = tt(2 * BAR)
-put("synth", 13 * BAR, fade(np.sin(2 * np.pi * np.cumsum(520 * 2 ** (-x / BAR * 1.3)) / SR) * (0.6 + 0.4 * np.sin(2 * np.pi * (6 - x) * x)), 0.1, 0.2), 0.07)
-riser(14.5 * BAR, 0.5 * BAR, 1.0)
-# 15-19: back again; what goes in has to come out
-step(15, 16, hook=1.1, wob=0.6, phase=0), sniff(15 * BAR + 0.5)
-step(16, 19, chords=0.9, wob=0.35, phase=16, hook=0.5)
-for i in range(26):
-    drip(16 * BAR + i * 0.215, 0.12, 82 + i % 5)
-riser(18.4 * BAR, 0.6 * BAR, 0.9)
-# 19-21: weekend, crack, night, peel: half a bar each, a step lower and dirtier
-for i in range(4):
-    a = (19 + i / 2) * BAR
-    tr = -i
-    boom(a, 0.5 + 0.1 * i), kick(a, 1.0), kick(a + 0.75 * B, 0.8), snare(a + B, 0.5), clap(a + B, 0.25), kick(a + 1.5 * B, 0.85)
-    for q in range(8):
-        hat(a + q * B / 4, 0.12)
-    keys(a, [n + tr for n in CH[0][1]], 1.4 * B, 0.09), growl(a, 34 + tr, 1.9 * B, 2 + i, 0.4 + 0.05 * i)
-    if i % 2 == 0:
-        sniff(a - 0.1, 0.25)
-        for p, m, d, v in HOOK[:4]:
-            vox(a + p * B / 4 * 0.8, m + tr, d * B / 4 * 0.8, 0.16, v, "a")
-    else:
-        for q in range(5):
-            drip(a + 0.1 + q * 0.13, 0.22, 74 - 3 * q)
-# 21-25.5: it burns: grinding bass, a siren of two notes a semitone apart
-for s in range(21 * 16, int(23.5 * 16)):
-    t, k, p = s * B / 4, s % 16, (s / 16 - 21) / 2.5
-    if k in (0, 6, 10):
-        kick(t, 1.0)
+# One round of four chords, the same two-step and the same sung hook all the way. Floating and the hole take the band under water; the beat keeps walking.
+PLACE = [b % 4 for b in range(34)]
+drums = curve((0, 1), (9, 1), (11, 0.6), (13, 0.6), (15, 0.95), (17, 1), (24, 1), (28, 1.1), (29.5, 0.7), (31, 0.65), (32, 1), (34, 1))
+hook = curve((0, 1), (3.5, 0.9), (5, 0.7), (7, 0.9), (9, 0.6), (11, 0.7), (13.5, 0.4), (15, 1), (17, 0.6), (19, 0.8), (22, 0.5), (25, 0.55), (28, 0.35), (30, 0.4), (32, 1), (34, 1))
+wob = curve((0, 0), (6.5, 0), (8.5, 0.8), (11, 0.4), (13, 1.2), (14.5, 0.9), (16, 0.3), (19, 0.7), (22, 1.2), (25, 1.1), (28.5, 1.5), (30, 0.2), (32, 0), (34, 0))
+dark = curve((0, 0), (18, 0), (21.5, 0.6), (24, 0.5), (28, 1), (29.3, 0.7), (30.5, 0), (34, 0))
+for s in range(34 * 16):
+    b, k, bar, t = s / 16, s % 16, s // 16, sw(s)
+    q = PLACE[bar] * 16 + k
+    d, x, w = drums(b), dark(b), wob(b)
+    root, notes = CH[PLACE[bar]]
+    if k in (0, 10) or k == 7 and PLACE[bar] % 2:
+        kick(t, (1.0 if k == 0 else 0.8) * d)
+    elif k in (8, 14) and x > 0.2:
+        kick(t, 0.75 * x * d)
     if k in (4, 12):
-        snare(t, 0.5), clap(t, 0.2)
-    hat(t, 0.1 + 0.06 * p)
-    if k % 4 == 0:
-        growl(t, (34, 35, 34, 32)[(s // 4) % 4], B * 0.97, (2, 3, 4, 6)[(s // 4) % 4], 0.5)
-    if k % 8 in (0, 3, 6):
-        keys(t, (70, 71, 77), 0.24, 0.085)
-boom(21 * BAR, 1.1), riser(22.7 * BAR, 0.8 * BAR, 1.1), roll(23 * BAR, 2, 0.7)
-boom(23.5 * BAR, 1.0)
-for q in range(8):
-    t = (23.5 * BAR) + q * B
-    lubdub(t, 0.9), round_bass(t, (34, 34, 35, 34, 32, 32, 33, 34)[q], B * 0.85, 0.42, 2)
-    if q % 2:
-        snare(t, 0.32)
-    hat(t + B / 2, 0.14)
-    vox(t + 0.1, (73, 72, 73, 70, 71, 70, 68, 67)[q], B * 0.8, 0.13, "u", "o", 0.3 * (-1) ** q, 5)
-pad(23.5 * BAR, 2 * BAR, (58, 59, 65), 0.026, 900)
-# 25.5-29.5: pressure backing up: the bass climbs, the beat doubles
-for s in range(int(25.5 * 16), int(29.5 * 16)):
-    t, k, p = s * B / 4, (s - 8) % 16, (s / 16 - 25.5) / 4
-    if k % 4 == 0 or p > 0.5 and k % 4 == 3:
-        kick(t, 1.0)
-    if k % 8 == 4:
-        snare(t, 0.55), clap(t, 0.22)
-    hat(t, 0.09 + 0.09 * p)
-    if k % 2 == 0:
-        reese(t, 34 + int(p * 7), B * 0.46, 0.55 + 0.25 * p, 500 + 1500 * p)
-    if k % 4 == 0:
-        growl(t, 34 + int(p * 7), B * 0.95, 2 + int(4 * p), 0.3)
-    if k % 3 == 0:
-        bell(t, 70 + int(p * 14) + (k % 2), 0.1, 0.6 * (-1) ** s, 0.4)
-boom(26.8 * BAR, 0.9), riser(26 * BAR, 1.8 * BAR, 0.9), boom(28 * BAR, 1.1), riser(28.3 * BAR, 1.2 * BAR, 1.4), roll(29 * BAR, 2, 1.0)
-# 29.5-32: she goes down; rain on the glass, a slowing heart, one low note
-boom(30.12 * BAR, 1.4)
-n = tt(2.4 * BAR)
-put("fx", 29.55 * BAR, fade(flt(rnd.standard_normal(len(n)), "band", [900, 5000]), 0.3, 0.3), 0.045)
-tb, gap = 30.2 * BAR, 0.6
-while tb < 31.7 * BAR:
-    lubdub(tb, 0.8 * (1 - (tb / BAR - 30.2) / 2.2))
-    tb, gap = tb + gap, gap * 1.17
-keys(30.4 * BAR, (46, 53, 61, 65, 72), 3.0, 0.08), sub(30.4 * BAR, 34, 2.4, 0.4)
-for i, (p, m, d, v) in enumerate(HOOK[:5]):
-    bell(30.6 * BAR + p * B / 4 * 1.4, m, 0.07, 0.4 * (-1) ** i, 1.6, -0.4)
-riser(31.4 * BAR, 0.6 * BAR, 0.8)
-step(32, 34, hook=1.0, phase=0)
+        snare(t, 0.34 * d), snap(t, 0.5 * d), clap(t, 0.16 * d)
+    if k in (7, 15):
+        snare(t, 0.07 * d)
+    hat(t, (0.17 if k % 4 == 2 else 0.07) * d, 0.1 if k % 4 == 2 else 0.03), shaker(t, (0.05, 0.1)[k % 2] * d)
+    for p, m, dd in LINE:
+        if p == k:
+            r = root + m + (12 if root < 32 else 0)
+            round_bass(t, r, dd * B / 4 * 0.9, 0.48, 3 if p in (3, 14) else 0)
+            if w > 0.05:
+                growl(t, r, dd * B / 4 * 0.95, (1.5, 3, 2)[p % 3], 0.2 * w)
+            if x > 0.1:
+                reese(t, r, dd * B / 4 * 0.9, 0.35 * x, 450 + 800 * x)
+    if k in (0, 3, 6, 11, 14):
+        keys(t, notes, B * (0.8 if k in (0, 11) else 0.4), 0.08)
+        if k == 11:
+            keys(t + 0.75 * B, notes[1:], B * 0.4, 0.03)
+    if x > 0.2 and k in (2, 10):  # a siren a semitone off, tucked behind
+        bell(t, notes[3] + 13, 0.07 * x, 0.6 * (-1) ** (k // 8), 0.4)
+    for p, m, dd, v in HOOK:
+        if p == q:
+            g = hook(b)
+            vox(t, m, dd * B / 4, 0.17 * g, v, "o" if v != "o" else "a", 0.1)
+            vox(t + 0.75 * B, m, dd * B / 4 * 0.6, (0.045 + 0.05 * float(9 < b < 15)) * g, v, None, 0.7 * (-1) ** p)
+# what happens on top
+at = lambda b: b * BAR
+sniff(at(2) + 0.75), sniff(at(15) + 0.5), sniff(at(19) - 0.1, 0.22), sniff(at(20) - 0.1, 0.22)
+for i in range(12):
+    bell(at(3.5) + i * B / 2, CH[PLACE[3 + (i + 4) // 8]][1][i % 4] + 24, 0.055, 0.6 * (-1) ** i)
+for i in range(10):  # the gates plug, one by one, each a little duller
+    bell(at(7) + i * B / 2, CH[(7 + i // 8) % 4][1][3 - i % 4] + 24, 0.08, 0.5 * (-1) ** i)
+pad(at(11), 4 * BAR, (58, 65, 68), 0.016, 1500), pad(at(21), 8.5 * BAR, (46, 53, 58), 0.016, 800), pad(at(29.5), 2.5 * BAR, (46, 53, 61), 0.018, 1000)
+for i in range(16):  # what goes in has to come out
+    drip(at(16) + i * 0.75 * B, 0.1, 82 + i % 5)
+riser(at(8), BAR, 0.4), boom(at(9), 0.5), riser(at(12), BAR, 0.4), boom(at(13), 0.9), riser(at(14), BAR, 0.5), boom(at(15), 0.5), boom(at(19), 0.5), boom(at(21), 0.8), riser(at(27), BAR, 0.8), boom(at(28), 0.9), boom(at(30), 0.9)
+for q in range(44, 60):
+    lubdub(q * B, 0.45 * float(curve((11, 0.2), (12, 1), (14, 1), (15, 0.1))(q / 4)))
+for q in range(94, 127):
+    lubdub(q * B, 0.5 * float(curve((23.5, 0.3), (25, 0.9), (30, 1), (31.8, 0.1))(q / 4)))
+n = tt(2.8 * BAR)
+put("fx", at(29.3), fade(flt(rnd.standard_normal(len(n)), "band", [900, 5000]), 0.6, 0.6), 0.04)
+sweep(curve((0, 11000), (7, 11000), (9.5, 6000), (11.5, 2600), (13.2, 800), (14, 800), (15, 9000), (18, 11000), (21, 7000), (24, 5500), (28, 12000), (30, 1100), (30.8, 1200), (32, 11000), (34, 11000)), "synth", "bass")
+seasick(curve((0, 0), (8, 0), (10.5, 0.25), (13.5, 0.7), (15, 0.05), (18, 0), (22, 0.15), (28, 0.35), (30.5, 0.25), (32, 0), (34, 0)), "synth")
+ride(curve((0, 1), (18, 1), (22, 1.08), (28, 1.18), (30.5, 0.95), (32, 1), (34, 1)), "synth", "bass")
 balance(**LEVEL)
 
 
@@ -193,5 +153,5 @@ def card(L, S0, C):
     balance(**LEVEL)
 
 
-quiet = lambda s: 44 <= s < 52 or 119 <= s < 128
-master(sys.argv[1], ducking([s for s in range(int(BARS * 4)) if not quiet(s)], lambda s: 0.36))
+
+master(sys.argv[1], ducking(range(int(BARS * 4)), lambda s: 0.36))

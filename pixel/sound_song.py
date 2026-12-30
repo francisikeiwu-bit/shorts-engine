@@ -102,7 +102,7 @@ boom(6 * BAR, 0.7), riser(13.25 * BAR, 0.75 * BAR, 0.7), roll(13.5 * BAR, 2, 0.6
 # thirteen: the same tune, darker, with parts of it cut away until only the song is left
 boom(14 * BAR, 1.0)
 for bar in range(14, 17):
-    groove(bar * 4, bar * 4 + (4 if bar < 16 else 2), 1.05, True, 900), song(bar, mb(0.3), dark=True)
+    groove(bar * 4, bar * 4 + 4, 1.05, True, 900), song(bar, mb(0.3), dark=True)
     growl((bar * 4 + 2) * B, chord(bar * 4 + 2, True)[0] - 12, 2 * B * 0.95, 2 if bar < 16 else 4, 0.42)
     sparkle(bar * 4, bar * 4 + 4, 0.07, True)
 for s in np.arange(60, 64, 0.5):  # snip
@@ -121,17 +121,19 @@ boom(22 * BAR, 0.6)
 for i in range(16):
     d = tt(0.06)
     put("fx", (88 + i) * B, np.sin(2 * np.pi * (1500 if i % 2 else 2000) * d) * np.exp(-d * 100), 0.2, 0.3 * (-1) ** i)
-for bar in range(22, 26):
+for bar in range(22, 26):  # the beat never stops: it walks more quietly under the clock
+    groove(bar * 4, bar * 4 + 4, 0.55 - 0.03 * (bar - 22), True, 500, stabs=False)
     for h in (0, 2):
         pad((bar * 4 + h) * B, 2 * B, chord(bar * 4 + h, True), 0.034, 800)
     song(bar, mb(0.34, 0), dark=True, keep=lambda i: i % 3 != 2)
     lubdub(bar * BAR, 0.8), lubdub((bar * 4 + 2) * B, 0.6)
 # thirty-four: humming, alone, then the room fills
 for bar in (26, 27):
+    groove(bar * 4, bar * 4 + 4, 0.5 + 0.2 * (bar - 26), cut=600, stabs=False)
     song(bar, lambda t, m, d: hum(t, m - 12, d * 1.1, 0.34)), song(bar, mb(0.16))
     pad(bar * BAR, BAR, chord(bar * 4), 0.024, 900)
     for h in range(4):
-        kick((bar * 4 + h) * B, 0.35 + 0.1 * h + 0.3 * (bar == 27)), hat((bar * 4 + h + 0.5) * B, 0.12)
+        hat((bar * 4 + h + 0.5) * B, 0.12)
 riser(27 * BAR, BAR, 1.1), roll(27 * BAR, 4, 0.7)
 # the song cells: everything at once
 boom(28 * BAR, 1.2)

@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 import synth
-from synth import balance, B, SR, boom, bus, clap, ducking, fade, flt, hat, hz, kick, lubdub, master, pad, put, reese, riser, roll, saw, snare, stab, sub, tt
+from synth import balance, B, SR, curve, ride, seasick, sweep, boom, bus, clap, ducking, fade, flt, hat, hz, kick, lubdub, master, pad, put, reese, riser, roll, saw, snare, stab, sub, tt
 
 BARS = 34
 BAR = 4 * B
@@ -91,109 +91,69 @@ def crowd(t0, d, g):
     put("fx", t0, fade(n * np.minimum(1, x * 5) * np.minimum(1, (d - x) * 1.5), 0.05, 0.2), g)
 
 
-# 0-6: the warehouse, the sweet, on its way in
-rave(0, 2, 0.95, hook=0.1, cut=900), twinkle(0.3)
-rave(2, 3.5, 0.95, hook=0.05, cut=700), twinkle(2 * BAR + 0.7, 14, 0.09)
-rave(3.5, 5, 0.9, cut=600, sweep=1200)
+# One kick, one acid line and one round of four chords from the door to the door again. It opens, sinks, and heats up by curves.
+drums = curve((0, 0.95), (9, 1.05), (14.5, 1), (16.3, 0.55), (17.3, 0.6), (18.2, 1.05), (24, 1.12), (26.8, 1.12), (28, 0.6), (30.5, 0.55), (32, 0.95), (34, 0.95))
+hoov = curve((0, 1), (3, 0.6), (6, 0.5), (8, 0.2), (12, 0.2), (13.5, 0.8), (15, 0.4), (17, 0.25), (18.5, 0.9), (24, 1.1), (27, 1.1), (29, 0.3), (31, 0.4), (32, 1), (34, 1))
+trance = curve((0, 0), (6.5, 0), (8.5, 0.9), (12, 1), (14, 0.6), (16, 0.75), (18, 0.45), (21, 0.4), (25, 0.55), (28, 0.6), (30.5, 0.5), (32, 0), (34, 0))
+cutoff = curve((0, 900), (3, 700), (6, 2200), (9, 2600), (13, 2000), (15, 1500), (17, 900), (20, 2000), (24, 3400), (27, 5200), (29, 1200), (32, 900), (34, 900))
+heat = curve((0, 0), (17.5, 0), (21, 0.5), (26.8, 1), (28.2, 0.1), (29, 0), (34, 0))
+for s in range(34 * 16):
+    b, k, t = s / 16, s % 16, s * B / 4
+    d, h, x, tr = drums(b), hoov(b), heat(b), trance(b)
+    root, notes = CH[(s // 16) % 4]
+    if k % 4 == 0:
+        hard(t, d)
+    elif k % 4 == 2 and x > 0.3:
+        hard(t, 0.45 * x * d)
+    hat(t, (0.06, 0.05, 0.3, 0.06)[k % 4] * d, 0.1 if k % 4 == 2 else 0.04)
+    if k in (4, 12):
+        clap(t, 0.42 * d), snare(t, 0.28 * d)
+    if k in (7, 15):
+        hat(t, 0.14 * d, 0.03)
+    if x > 0.1 and k % 2:
+        hat(t, 0.14 * x, 0.03)
+    acid(t, ACID[k], float(cutoff(b)), 0.034 + 0.026 * x)
+    for q, m, dd in HOOK:
+        if q == k:
+            hoover(t, m, dd * B / 4 * 0.95, 0.1 * h)
+    if x > 0.1 and k in (0, 8):  # the heat: a second siren a fifth up, then nearer
+        hoover(t, 60 + (k == 8), B * 1.6, 0.04 * x)
+    if tr > 0.05:
+        for q, m, dd in TUNE:
+            if q == s % 64:
+                lead(t, m, dd * B / 4 * 0.92, 0.055 * tr)
+        if k % 4 == 2:
+            stab(t, B / 2 * 0.9, [n + 12 for n in notes], 0.026 * tr, 3400)
+        if k == 0:
+            pad(t, BAR + 0.15, [n + 12 for n in notes], 0.02 * tr, 2400)
+# what happens on top
+at = lambda b: b * BAR
+twinkle(0.3), twinkle(at(2) + 0.7, 14, 0.09), twinkle(at(12), 14, 0.07), twinkle(at(32) + 0.3)
 for i in range(6):
     x = tt(0.2)
-    put("fx", 3.5 * BAR + 0.2 + i * 0.3, fade(np.sin(2 * np.pi * np.cumsum(560 - 50 * i - 500 * x) / SR) * np.exp(-x * 14)), 0.2, 0.4 * (-1) ** i)
-rave(5, 6, 0.95, cut=1800, sweep=2200), riser(5 * BAR, BAR, 1.0)
-# 6-9: the pumps: tight and mechanical, then they flip
-rave(6, 7, 0.9, cut=1100)
-for s in range(8):
+    put("fx", at(3.5) + i * B, fade(np.sin(2 * np.pi * np.cumsum(560 - 50 * i - 500 * x) / SR) * np.exp(-x * 14)), 0.18, 0.4 * (-1) ** i)
+for s in range(8):  # the pumps
     x = tt(0.1)
-    put("fx", 6 * BAR + s * B / 2, fade(np.sin(2 * np.pi * np.cumsum(300 + 2600 * x) / SR) * np.exp(-x * 22)), 0.2, 0.5 * (-1) ** s)
-riser(6.6 * BAR, 0.73 * BAR, 1.4), roll(6.6 * BAR, 2.9, 0.8)
-boom(7.33 * BAR, 1.4), crowd(7.33 * BAR, 3, 0.1)
-rave(7.5, 9, 1.05, tune=0.05, acidg=0.02, cut=2600)
-# 9-14: love, trance wide open
-rave(9, 12, 1.05, tune=0.06, acidg=0.02, cut=2600)
-for i in range(3):
-    pad((9 + i) * BAR, BAR, [n + 12 for n in CH[(9 + i) % 4][1]], 0.024, 2600)
-crowd(10.6 * BAR, 2.5, 0.07), twinkle(12 * BAR, 14, 0.08)
-rave(12, 13, 1.0, tune=0.045, acidg=0.03, cut=3000)
-rave(13, 14, 1.0, hook=0.08, cut=1500)
+    put("fx", at(6) + s * B / 2, fade(np.sin(2 * np.pi * np.cumsum(300 + 2600 * x) / SR) * np.exp(-x * 22)), 0.16, 0.5 * (-1) ** s)
+riser(at(6), 2 * BAR, 0.9), roll(at(7), 4, 0.35), boom(at(8), 0.9), crowd(at(8), 3, 0.08), crowd(at(10.5), 2.5, 0.06)
 for i in range(16):  # teeth
     x = tt(0.07)
-    put("fx", 13 * BAR + i * B / 4 + 0.03, flt(rnd.standard_normal(len(x)), "band", [900, 2600]) * np.exp(-x * 45) * np.sign(np.sin(2 * np.pi * 95 * x)), 0.24, 0.3 * (-1) ** i)
-rave(14, 15.5, 1.0, hook=0.05, cut=900, sweep=2600), riser(14.5 * BAR, BAR, 1.0)
-# 15.5-18: Tuesday
-boom(15.5 * BAR, 0.6)
-n = tt(2.5 * BAR)
-put("fx", 15.5 * BAR, fade(flt(rnd.standard_normal(len(n)), "band", [900, 5200]) * (0.8 + 0.2 * np.sin(n * 2)), 0.1, 0.2), 0.05)
-for i, m in enumerate((72, 72, 75, 77, 75, 72, 68)):  # Saturday's tune, one finger
-    x = tt(1.4)
-    put("synth", 15.6 * BAR + i * 0.62, fade((np.sin(2 * np.pi * hz(m - 12) * x) + 0.3 * np.sin(4 * np.pi * hz(m - 12) * x)) * np.exp(-x * 2.4), 0.004, 0.1), 0.17, 0.2)
-pad(15.5 * BAR, 1.3 * BAR, (41, 53, 56), 0.03, 600), pad(16.8 * BAR, 1.2 * BAR, (37, 53, 56), 0.03, 600)
-for q in range(5):
-    lubdub(15.5 * BAR + q * 2 * B, 0.5)
-riser(17.4 * BAR, 0.6 * BAR, 1.2)
-# 18-21: weekend, Tuesday, weekend: each one a semitone up
-for i in range(6):
-    a = 18 + i / 2
-    boom(a * BAR, 0.5 + 0.06 * i)
-    if i % 2 == 0:
-        rave(a, a + 0.5, 1.1, hook=0.09 + 0.01 * i, cut=1500 + 500 * i, up=i // 2, acidg=0.05), twinkle(a * BAR + 0.1, 5 + 2 * i, 0.06)
-    else:
-        for q in range(4):
-            hard((a * 4 + q / 2) * B, 0.7)
-        reese(a * BAR, 29 + i // 2, 1.9 * B, 0.55, 420), hoover(a * BAR, 44 + i // 2, 1.8 * B, 0.05)
-# 21-28.5: the hottest room: up a step each scene, faster feet, more dirt
-rave(21, 22.5, 1.1, hook=0.11, cut=1800, sweep=1500, up=3, acidg=0.055), crowd(21 * BAR, 2.6, 0.06)
-rave(22.5, 24, 1.1, hook=0.09, cut=2600, sweep=1500, up=4, acidg=0.06)
-rave(24, 25.5, 1.15, hook=0.1, cut=3200, sweep=1800, up=5, acidg=0.065, double=True)
-for i in range(18):  # fibres tearing
+    put("fx", at(13) + (i + 0.5) * B / 4, flt(rnd.standard_normal(len(x)), "band", [900, 2600]) * np.exp(-x * 45) * np.sign(np.sin(2 * np.pi * 95 * x)), 0.18, 0.3 * (-1) ** i)
+n = tt(2.8 * BAR)
+put("fx", at(15.3), fade(flt(rnd.standard_normal(len(n)), "band", [900, 5200]) * (0.8 + 0.2 * np.sin(n * 2)), 0.5, 0.5), 0.04)  # Tuesday's rain
+riser(at(17), BAR, 0.8), boom(at(18), 0.7), boom(at(21), 0.7), crowd(at(21), 2.6, 0.05), riser(at(23), BAR, 0.7), boom(at(24), 0.8), riser(at(25), 2 * BAR, 1.2), roll(at(26), 4, 0.5), boom(at(27), 1.2)
+for i in range(16):  # fibres tearing
     x = tt(0.12)
-    put("fx", 24.3 * BAR + i * 0.13, flt(rnd.standard_normal(len(x)), "band", [400, 2400]) * np.exp(-x * 34), 0.32, rnd.uniform(-0.7, 0.7))
-boom(25.5 * BAR, 1.4), rave(25.5, 27, 1.2, hook=0.12, cut=4000, sweep=2500, up=6, acidg=0.07, double=True)
-riser(25.5 * BAR, 1.5 * BAR, 1.8), roll(26 * BAR, 4, 1.0)
-x = tt(1.5 * BAR)
-put("synth", 25.5 * BAR, fade(np.sin(2 * np.pi * np.cumsum(700 + 1500 * (x / x[-1]) ** 2 + 60 * np.sin(2 * np.pi * 6 * x)) / SR) * (x / x[-1]), 0.05, 0.01), 0.08)
-# 27-29: she drops; the music goes on in another room
-boom(27.1 * BAR, 1.6)
-x = tt(0.9)
-put("synth", 27 * BAR, fade(flt(sum(saw(1, np.cumsum(hz(m) * np.exp(-x * 2.4)) / SR) for m in (59, 62, 66)), "low", 2600) * (1 - x / 0.9), 0.01, 0.1), 0.09)
-x = tt(4 * BAR)
-put("synth", 27.3 * BAR, fade((np.sin(2 * np.pi * 3150 * x) + 0.5 * np.sin(2 * np.pi * 3163 * x)) * np.exp(-x * 0.5), 0.3, 0.4), 0.02)
-for q in range(1, 14):
-    t = 27.25 * BAR + q * B
-    y = tt(0.2)
-    put("bass", t, fade(np.sin(2 * np.pi * 46 * y) * np.exp(-y * 14), 0.004, 0.03), 0.42 * (1 - q / 17))
-# 29-31: organs: a heart that cannot keep up
-pad(29 * BAR, 2 * BAR, (29, 41, 42, 48), 0.034, 520), reese(29 * BAR, 29, 1.9 * BAR, 0.3, 260)
-tb, gap = 29 * BAR, 0.46
-while tb < 31.15 * BAR:
-    lubdub(tb, 1.0 * (1 - 0.5 * (tb / BAR - 29) / 2.6))
-    tb += gap
-    gap *= 1.13
-for a in (0.3, 1.5, 2.6):
-    boom(29 * BAR + a, 0.7)
-    y = tt(1.0)
-    put("synth", 29 * BAR + a, fade(np.sin(2 * np.pi * np.cumsum(330 * np.exp(-y * 1.3)) / SR) * np.exp(-y * 2.5), 0.01, 0.2), 0.14)
-x = tt(0.65 * BAR)
-put("synth", 31.15 * BAR, fade(np.sin(2 * np.pi * 988 * x) * 0.8, 0.02, 0.2), 0.055)
-# 32... the first night again
-riser(31.35 * BAR, 0.65 * BAR, 1.2)
-CUTS = (32, 34)
-
-
-def opening(shift):
-    for s in range(32):
-        t, k = shift + s * B / 4, s % 16
-        if k % 4 == 0:
-            hard(t, 0.95)
-        hat(t, (0.06, 0.05, 0.3, 0.06)[k % 4], 0.1 if k % 4 == 2 else 0.04)
-        if k in (4, 12):
-            clap(t, 0.4), snare(t, 0.27)
-        acid(t, ACID[k], 900, 0.043)
-        for q, m, d in HOOK:
-            if q == k:
-                hoover(t, m, d * B / 4 * 0.95, 0.1)
-    twinkle(shift + 0.3)
-
-
-opening(32 * BAR)
+    put("fx", at(24.5) + i * B / 4, flt(rnd.standard_normal(len(x)), "band", [400, 2400]) * np.exp(-x * 34), 0.2, rnd.uniform(-0.7, 0.7))
+x = tt(3.6 * BAR)
+put("synth", at(27.2), fade((np.sin(2 * np.pi * 3150 * x) + 0.5 * np.sin(2 * np.pi * 3163 * x)) * np.exp(-x * 0.5), 0.3, 0.4), 0.016)
+for q in range(110, 127):  # a heart on the beat, tiring
+    lubdub(q * B, 0.75 * float(curve((27, 0.2), (28.5, 1), (30, 0.9), (31.8, 0.1))(q / 4)))
+riser(at(31), BAR, 0.7)
+# Tuesday, and then the floor: the same record, heard through a wall
+sweep(curve((0, 11000), (14.5, 11000), (16.2, 1300), (17.2, 1500), (18.3, 11000), (26.9, 12000), (28.3, 900), (30.6, 1000), (32, 11000), (34, 11000)), "synth", "bass")
+seasick(curve((0, 0), (21, 0), (26.5, 0.3), (29, 0.4), (31.5, 0), (34, 0)), "synth")
+ride(curve((0, 1), (9, 1.05), (15, 1), (22, 1.05), (26.5, 1.15), (29, 1), (32, 1), (34, 1)), "synth", "bass")
 
 
 def card(L, S0, C):
@@ -213,5 +173,5 @@ def card(L, S0, C):
 
 LEVEL = dict(kick=0.72, bass=1.1, synth=1.9)
 balance(**LEVEL)
-quiet = lambda s: 62 <= s < 72 or 108 <= s < 128
-master(sys.argv[1], ducking([s for s in range(int(BARS * 4)) if not quiet(s)], lambda s: 0.55))
+
+master(sys.argv[1], ducking(range(int(BARS * 4)), lambda s: 0.55))

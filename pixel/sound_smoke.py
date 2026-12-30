@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 import synth
-from synth import B, SR, balance, boom, bus, clap, ducking, fade, flt, hat, hz, keys, kick, lubdub, master, pad, put, reese, riser, roll, round_bass, saw, shaker, snap, snare, sub, tt, vox
+from synth import B, SR, curve, ride, seasick, sweep, balance, boom, bus, clap, ducking, fade, flt, hat, hz, keys, kick, lubdub, master, pad, put, reese, riser, roll, round_bass, saw, shaker, snap, snare, sub, tt, vox
 
 BARS = 33
 BAR = 4 * B
@@ -70,108 +70,65 @@ def spark(t0):
 
 
 crackle(0, 33)
-# 0-6: the roof, the first one
-smoky(0, 2, hook=1.0), spark(0.25)
-smoky(2, 3.5, hook=0.9), breath(2 * BAR + 0.4, 1.3, 0.24), breath(2 * BAR + 1.95, 0.9, 0.24, True)
-smoky(3.5, 5, chords=1.1), smoky(5, 6, busy=1), riser(5.25 * BAR, 0.75 * BAR, 0.6)
-# 6-9: the lock
-smoky(6, 7.3, chords=0.9, busy=0)
-for i in range(9):  # molecules clicking in
-    x = tt(0.3)
-    put("synth", 6 * BAR + 2.4 + i * 0.2, fade(np.sin(2 * np.pi * hz((72, 75, 79, 82, 84, 87, 91, 94, 96)[i]) * x) * np.exp(-x * 12)), 0.12, 0.5 * (-1) ** i)
-boom(7.3 * BAR, 0.6), smoky(7.3, 9, hook=1.0, busy=1, phase=0)
-# 9-13.5: the hit, the rush, the calm
-boom(9 * BAR, 0.8), smoky(9, 10.5, hook=1.1, chords=1.2, busy=1, phase=32), pad(9 * BAR, 1.5 * BAR, (68, 72, 75, 79), 0.02, 2400)
-smoky(10.5, 12, chords=0.6, busy=1)
-for q in range(6):
-    lubdub((42 + q) * B, 0.7)
-riser(11.5 * BAR, 0.5 * BAR, 0.6)
-smoky(12, 13.5, hook=1.0, drums=0.8, phase=0), breath(12 * BAR + 0.2, 1.2, 0.18, True)
-# 13.5-17: more locks, more hunger: the tune loses its middle and starts to itch
-smoky(13.5, 15.5, chords=0.7, busy=1)
-for i in range(9):
-    x = tt(0.4)
-    put("synth", 13.5 * BAR + 0.4 + i * 0.32, fade(np.sin(2 * np.pi * np.cumsum(hz(60 + i) * (1 + 0.25 * x)) / SR) * np.exp(-x * 7)), 0.13, 0.5 * (-1) ** i)
-for s in range(int(15.5 * 16), 17 * 16):
-    t, k = s * B / 4, s % 16
-    hat(t, 0.15)
-    if k % 8 == 0:
-        kick(t, 0.9), round_bass(t, 36, B * 0.9, 0.5), round_bass(t + B, 37, B * 0.9, 0.5)
-    if k % 4 == 2:
-        keys(t, (60, 61, 66), 0.2, 0.09)
-pad(15.5 * BAR, 1.5 * BAR, (48, 49, 55), 0.028, 900), riser(16 * BAR, BAR, 0.9)
-# 17-20: a year, ten, twenty: one half bar each, a step lower and heavier
-for i in range(6):
-    a = 17 + i / 2
-    t, d = a * BAR, -(i // 2)
-    boom(t, 0.4 + 0.06 * i), kick(t, 1.0), kick(t + 0.75 * B, 0.8), snare(t + B, 0.5), snap(t + B, 0.4), kick(t + 1.5 * B, 0.8)
-    for q in range(8):
-        hat(t + q * B / 4, 0.12)
-    if i % 2 == 0:
-        spark(t + 0.05), breath(t + 0.25, 0.6, 0.2)
-        for p, m, dd, v in HOOK[:3]:
-            vox(t + p * B / 4, m + d, dd * B / 4 * 0.9, 0.17, v, "a")
-        round_bass(t, 36 + d, 1.7 * B, 0.52), keys(t, [n + d for n in CH[0][1]], 1.6 * B, 0.085)
+# One slow round of four chords, two bars each, and one drum pattern all the way. The last round holds its final chord one bar less, so that it falls back into the roof.
+PLACE = [b % 8 for b in range(24)] + [0, 1, 2, 3, 4, 5, 7] + [0, 1]
+drums = curve((0, 1), (6, 0.95), (9, 1.05), (12, 0.8), (14, 0.9), (22, 1.1), (24, 1.1), (27, 0.95), (28.5, 0.6), (30, 0.6), (31, 1), (33, 1))
+hook = curve((0, 1), (3.5, 0.9), (5.5, 0.5), (8, 0.8), (9, 1.1), (11, 0.7), (12, 1), (13.5, 0.9), (16, 0.4), (17, 0.7), (20, 0.5), (22, 0.3), (25, 0.55), (27, 0.35), (29, 0.4), (31, 1), (33, 1))
+busy = curve((0, 0), (4.5, 0.2), (7, 0.8), (10, 1), (12, 0.3), (14, 0.7), (17, 1), (24, 1), (26, 0.3), (28, 0), (33, 0))
+dark = curve((0, 0), (13.5, 0), (16.5, 0.45), (20, 0.6), (22.5, 1), (24.5, 0.9), (26.5, 0.8), (28.5, 0.25), (30.5, 0), (33, 0))
+for s in range(33 * 16):
+    b, k, t = s / 16, s % 16, sw(s)
+    q = PLACE[s // 16] * 16 + k
+    h, d, u, x = q % 32, drums(b), busy(b), dark(b)
+    root, notes = CH[q // 32]
+    if h in (0, 6, 10, 19, 22):
+        kick(t, (1.0 if h in (0, 10) else 0.75) * d)
+    elif h in (13, 28) and u > 0.1:
+        kick(t, 0.75 * u * d)
+    elif k % 4 == 0 and x > 0.3 and h not in (8, 24):
+        kick(t, 0.7 * x * d)
+    if h in (8, 24):
+        snare(t, 0.5 * d), snap(t, 0.5 * d)
+    if h in (15, 30, 31):
+        snare(t, 0.09 * d)
+    if h % 2 == 0:
+        hat(t, (0.15, 0.08)[(h // 2) % 2] * d, 0.09 if h in (14, 26) else 0.04)
     else:
-        reese(t, 32 + d, 1.8 * B, 0.5, 480 + 60 * i), keys(t, [n + d for n in CH[3][1]], 1.6 * B, 0.08)
-# 20-24.5: the blood goes bad, the plaque gives
-smoky(20, 21.5, chords=0.8, busy=1), pad(20 * BAR, 1.5 * BAR, (48, 51, 54), 0.022, 700)
-for s in range(int(21.5 * 16), int(24.5 * 16)):
-    t, k, p = s * B / 4, s % 16, (s / 16 - 21.5) / 3
-    burst = s >= 22.5 * 16
-    if k % 4 == 0 or burst and k in (6, 11, 14):
-        kick(t, 1.0)
-    if k % 8 == 4:
-        snare(t, 0.55)
-    hat(t, 0.1 + 0.08 * p)
-    if k % 2 == 0:
-        reese(t, (36, 36, 37, 36, 39, 36, 35, 37)[k // 2] - 12 * burst + 12 * burst, B * 0.46, 0.6 + 0.2 * p, 500 + 1300 * p)
-    if burst and s % 3 == 0:
-        keys(t, (72 + s % 5, 78 + s % 5), 0.18, 0.09)
-riser(21.5 * BAR, BAR, 1.2), boom(22.55 * BAR, 1.4), roll(23.5 * BAR, 4, 0.9), riser(23.5 * BAR, BAR, 1.4)
-n = tt(0.5)
-put("fx", 22.55 * BAR, fade(flt(rnd.standard_normal(len(n)), "band", [300, 2400]) * np.exp(-n * 9)), 0.6)
-# 24.5-28.5: the words come out wrong: the hook slurs, and falls apart
-boom(24.5 * BAR, 1.1)
-for i, (p, m, d, v) in enumerate(HOOK[:12]):
-    if p < 60:
-        vox(24.5 * BAR + p * B / 4 * 1.05, m - 0.35 * i * 0.6 - (i % 3 == 2), d * B / 4 * 1.5, 0.17 * (1 - 0.03 * i), "u" if i > 3 else v, "o", 0, 4)
-for q in range(8):
-    t = 24.5 * BAR + q * B * (1 + 0.012 * q)
-    lubdub(t, 0.9)
-    if q % 2 == 0:
-        round_bass(t, 36 - q // 3, 1.7 * B, 0.45, 5)
-pad(24.5 * BAR, 2 * BAR, (48, 54, 55), 0.028, 800)
-boom(26.5 * BAR, 1.3)
-for s in range(int(26.5 * 16), int(28.5 * 16)):
-    t, p = s * B / 4, (s / 16 - 26.5) / 2
-    if s % 4 == 0:
-        kick(t, 1.05)
-    if rnd.random() > p * 0.9:  # cells switching off
-        x = tt(0.12)
-        put("synth", t, np.sin(2 * np.pi * hz(rnd.choice([84, 87, 90, 91, 96])) * x) * np.exp(-x * 26), 0.13, rnd.uniform(-0.8, 0.8))
-    if s % 2 == 0:
-        reese(t, 36 - int(p * 5), B * 0.46, 0.75, 1500 - 1000 * p)
-pad(26.5 * BAR, 2 * BAR, (48, 49, 54, 60), 0.034, 1300), roll(27.5 * BAR, 4, 0.7)
-# 28.5-31: rain on the roof
-boom(28.95 * BAR, 1.4)
-n = tt(2.5 * BAR)
-put("fx", 28.5 * BAR, fade(flt(rnd.standard_normal(len(n)), "band", [900, 5200]), 0.3, 0.3), 0.05)
-x = tt(2.3 * BAR)
-put("synth", 28.6 * BAR, fade(np.sin(2 * np.pi * 2790 * x) * np.exp(-x * 0.7), 0.2, 0.4), 0.025)
-tb, gap = 29.1 * BAR, 0.62
-while tb < 30.7 * BAR:
-    lubdub(tb, 0.8 * (1 - (tb / BAR - 29.1) / 2.4))
-    tb += gap
-    gap *= 1.16
-keys(29.6 * BAR, (48, 55, 58, 62, 63), 3.0, 0.08), sub(29.6 * BAR, 36, 2.4, 0.4)
-# from the clot to the end of the fall, the left ear hears less and less
-a, z = int(24.5 * BAR * SR), int(30.9 * BAR * SR)
-k = np.clip(np.linspace(0, 2.2, z - a), 0, 1) * np.clip((z - np.arange(a, z)) / SR / 0.5, 0, 1)
-for name in bus:
-    bus[name][a:z, 0] *= 1 - 0.85 * k
-riser(30.4 * BAR, 0.6 * BAR, 0.8)
-smoky(31, 33, hook=1.0, phase=0), spark(31 * BAR + 0.25)
+        shaker(t, 0.1 * u * d)
+    for p, m, dd in LINE:
+        if p == h:
+            round_bass(t, root + m, dd * B / 4 * 0.95, 0.52, 2 if p in (10, 27) else 0)
+            if x > 0.1:
+                reese(t, root + m + (12 if root + m < 30 else 0), dd * B / 4 * 0.9, 0.42 * x, 400 + 700 * x)
+    if h in (0, 7, 12, 20, 26):
+        keys(t, notes, B * (1.7 if h in (0, 12) else 0.8), 0.08)
+    if x > 0.2 and k % 4 == 2:  # the itch: a small cold note a semitone above the chord
+        keys(t, (notes[3] + 1, notes[3] + 13), 0.16, 0.05 * x)
+    for p, m, dd, v in HOOK:
+        if p == q % 64:
+            vox(t, m, dd * B / 4, 0.17 * hook(b), v, "o" if v != "o" else "a", 0.1)
+            vox(t + 1.5 * B, m, dd * B / 4 * 0.7, 0.035 * hook(b), v, None, 0.7 * (-1) ** p)
+# what happens on top
+at = lambda b: b * BAR
+spark(0.25), spark(at(31) + 0.25)
+breath(at(2) + 0.4, 1.3, 0.2), breath(at(2) + 1.95, 0.9, 0.2, True), breath(at(12) + 0.2, 1.2, 0.15, True)
+for i in range(9):  # molecules clicking in, on the beat
+    x = tt(0.3)
+    put("synth", at(7.25) + i * B / 2, fade(np.sin(2 * np.pi * hz((72, 75, 79, 82, 84, 87, 91, 94, 96)[i]) * x) * np.exp(-x * 12)), 0.1, 0.5 * (-1) ** i)
+for i in range(3):  # a year, ten, twenty
+    spark(at(17 + i) + 0.05), breath(at(17 + i) + 0.25, 0.6, 0.16)
+riser(at(8), BAR, 0.4), boom(at(9), 0.6), boom(at(17), 0.45), riser(at(21), BAR, 0.6), boom(at(22), 0.8), boom(at(24.5), 0.6), riser(at(26), BAR, 0.4), boom(at(29), 0.9)
+for q in range(98, 124):  # a heart on the beat, from the clot to the fall
+    lubdub(q * B, 0.55 * float(curve((24.5, 0.2), (26, 1), (28.5, 1), (31, 0.2))(q / 4)))
+pad(at(9), 3 * BAR, (68, 72, 75), 0.014, 2400), pad(at(22), 6.5 * BAR, (48, 55, 60), 0.018, 800)
+n = tt(2.8 * BAR)
+put("fx", at(28.3), fade(flt(rnd.standard_normal(len(n)), "band", [900, 5200]), 0.6, 0.6), 0.045)  # rain
+sweep(curve((0, 11000), (13.5, 11000), (16.5, 4000), (19, 6500), (22.5, 12000), (24.5, 5000), (26.5, 3500), (28.8, 1100), (29.8, 1300), (31, 11000), (33, 11000)), "synth", "bass")
+seasick(curve((0, 0), (22, 0), (25.5, 0.4), (27.5, 0.45), (30.8, 0), (33, 0)), "synth")
+ride(curve((0, 1), (16, 1), (22, 1.12), (24, 1.1), (28.5, 0.9), (31, 1), (33, 1)), "synth", "bass")
+left = curve((0, 1), (24.5, 1), (27, 0.35), (29.5, 0.35), (31, 1), (33, 1))(np.arange(synth.N) / SR / BAR)
+for name in ("synth", "fx"):  # one side of the sound goes quiet, slowly
+    bus[name][:, 0] *= left
 balance(**LEVEL)
 
 
@@ -192,5 +149,5 @@ def card(L, S0, C):
     balance(**LEVEL)
 
 
-quiet = lambda s: 98 <= s < 106 or 114 <= s < 124
-master(sys.argv[1], ducking([s for s in range(int(BARS * 4)) if not quiet(s)], lambda s: 0.38))
+
+master(sys.argv[1], ducking(range(int(BARS * 4)), lambda s: 0.38))

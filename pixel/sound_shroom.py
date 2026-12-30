@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 import synth
-from synth import B, SR, balance, boom, bus, ducking, fade, flt, hat, hz, keys, kick, lubdub, master, pad, put, reese, riser, roll, round_bass, saw, shaker, snap, snare, sub, tt, vox
+from synth import B, SR, curve, ride, seasick, sweep, balance, boom, bus, ducking, fade, flt, hat, hz, keys, kick, lubdub, master, pad, put, reese, riser, roll, round_bass, saw, shaker, snap, snare, sub, tt, vox
 
 BARS = 35
 BAR = 4 * B
@@ -103,104 +103,75 @@ def swell(t0, d, notes, g):
         put("synth", t0, fade((np.sin(2 * np.pi * hz(m) * x) + 0.3 * saw(hz(m), x)) * (x / d) ** 3, 0.01, 0.01), g, 0.5 * (-1) ** i)
 
 
-# 0-6: the fire, the bite, the slow road through the gut
-crackle(0, 6), camp(0, 2, hook=1.0), camp(2, 3.5, hook=0.9, wind=0.5)
+# One round of four chords, one hand-drum pattern and one tune all the way. In the bad trip and on the walls the round turns minor, at the start of a round. The last round holds its final chord one bar longer.
+PLACE = [b % 4 for b in range(32)] + [3] + [0, 1]
+SOUR = [(38, (57, 62, 65, 69)), (34, (58, 62, 65, 70)), (43, (55, 58, 62, 67)), (33, (57, 61, 64, 67))]  # Dm Bb Gm A7
+minor = lambda bar: 20 <= bar < 24 or 28 <= bar < 33
+drums = curve((0, 1), (5, 1), (7, 0.85), (9, 1), (15, 0.95), (19, 1), (22.5, 1), (24, 0.45), (26, 0.5), (28, 0.8), (31.5, 1), (32.6, 0.8), (33, 1), (35, 1))
+hook = curve((0, 1), (3, 0.9), (4.5, 0.4), (6, 0.6), (9, 0.9), (13, 1.1), (16, 1), (19, 0.8), (21, 0.75), (23, 0.5), (25, 0.35), (28, 0.4), (30.5, 1), (32, 0.8), (33, 1), (35, 1))
+wind = curve((0, 0), (3, 0.6), (5, 0.7), (6.5, 0), (9, 0.6), (12, 1), (15, 0.5), (18, 0), (29, 0), (31, 0.7), (32.8, 0), (35, 0))
+trail = curve((0, 0), (7, 0), (9.5, 1.5), (13, 3), (16, 1.5), (19, 1), (24, 1.5), (27, 3), (32, 3), (33, 0), (35, 0))
+dark = curve((0, 0), (17, 0), (19.5, 0.5), (21.5, 1), (22.8, 0.9), (24, 0), (27, 0), (30, 0.8), (32, 0.7), (33, 0), (35, 0))
+for s in range(35 * 16):
+    b, k, bar, t = s / 16, s % 16, s // 16, s * B / 4 + (0.012 if s % 2 else 0)
+    q = PLACE[bar] * 16 + k
+    d, x, e = drums(b), dark(b), trail(b)
+    root, notes = (SOUR if minor(bar) else CH)[PLACE[bar]]
+    if k in (0, 4, 8, 11, 14):
+        kick(t, (1.0 if k in (0, 8) else 0.7) * d)
+    if k in DRUM:
+        hand(t, DRUM[k][0] * (1 - 0.25 * x), 0.34 * d, DRUM[k][1], 0.35 * (-1) ** k)
+    if k in (4, 12):
+        snap(t, 0.55 * d)
+        if x > 0.15:
+            snare(t, 0.4 * x)
+    shaker(t, (0.16, 0.07, 0.12, 0.09)[k % 4] * d)
+    for p, m, dd in LINE:
+        if p == k:
+            r = root + m - (12 if root > 40 else 0)
+            round_bass(t, r, dd * B / 4 * 0.92, 0.5, 2 if p == 12 else 0)
+            if x > 0.1:
+                reese(t, r, dd * B / 4 * 0.9, 0.4 * x, 450 + 700 * x)
+    m = notes[MBIRA[k]] + (12 if k % 3 == 0 else 0)
+    thumb(t, m, 0.15 * (1.2 if k % 4 == 0 else 0.85), 0.45 * (-1) ** k)
+    for i in range(1, 4):  # every note grows a tail
+        w = min(1, max(0, e - i + 1))
+        if w > 0.05:
+            thumb(t + i * B / 2, m + 12 * (i % 2), 0.15 * w * 0.5 ** i, -0.7 * (-1) ** (k + i))
+    if k == 0:
+        keys(t, notes, BAR * 0.95, 0.045)
+    for p, m, dd, v in HOOK:
+        if p == q:
+            if minor(bar):
+                m = {78: 77, 76: 76, 71: 70, 72: 72}.get(m, m)
+            vox(t, m - 12, dd * B / 4, 0.18 * hook(b), v, "o" if v != "o" else "a", 0.05)
+            for i in range(1, 4):
+                w = min(1, max(0, e - i + 1))
+                if w > 0.05:
+                    vox(t + i * B, m - 12, dd * B / 4 * 0.8, 0.09 * hook(b) * w * 0.5 ** i, v, None, 0.8 * (-1) ** i)
+            if wind(b) > 0.05:
+                flute(t, m, dd * B / 4 * 1.1, 0.09 * wind(b))
+# what happens on top
+at = lambda b: b * BAR
+crackle(0, 6), crackle(33, 35)
 for i in range(4):
     x = tt(0.09)
-    put("fx", 2 * BAR + 0.75 + 0.2 * i, flt(rnd.standard_normal(len(x)), "band", [900, 3400]) * np.exp(-x * 50), 0.2)
-camp(3.5, 5, hook=0.0, wind=0.9), camp(5, 6, hook=0.7), riser(5.25 * BAR, 0.75 * BAR, 0.5)
-# 6-9: serotonin, and then the copy that sits in its seats
-camp(6, 7.3, drums=0.7, tines=1.1, phase=0)
-for i in range(9):
-    thumb(6 * BAR + 2.4 + i * 0.2, (74, 78, 81, 84, 86, 90, 93, 96, 98)[i], 0.16, 0.6 * (-1) ** i)
-swell(7.3 * BAR - 1.4, 1.4, (62, 66, 69, 74), 0.08), boom(7.3 * BAR, 0.6)
-camp(7.3, 9, hook=0.9, echo=1, phase=0)
-# 9-16: colour. Every note grows a tail, the chords swell backwards, the flute climbs over the top
-swell(9 * BAR - 1.2, 1.2, (62, 69, 74, 78), 0.09), boom(9 * BAR, 0.8)
-camp(9, 11, hook=0.8, wind=0.8, echo=2, phase=32)
-swell(11 * BAR - 1.4, 1.4, (66, 69, 74, 81), 0.1), boom(11 * BAR, 1.0)
-camp(11, 13.5, hook=1.1, wind=1.0, echo=3, phase=0), pad(11 * BAR, 2.5 * BAR, (62, 66, 69, 76), 0.026, 1900)
-for i in range(6):
-    swell((11.5 + i * 0.33) * BAR, 0.55, (74 + 2 * i, 78 + 2 * i), 0.05)
-camp(13.5, 15, hook=1.0, wind=0.7, echo=2, phase=40), camp(15, 16, drums=0.8, echo=2, tines=1.2, phase=0)
-riser(15.4 * BAR, 0.6 * BAR, 0.6)
-# 16-19: again, and more, half a step higher every time
-camp(16, 17, hook=1.0, phase=0)
-for i in range(4):
-    a = 17 + i / 2
-    boom(a * BAR, 0.35 + 0.1 * i), camp(a, a + 0.5, hook=1.0, echo=i, phase=0, tr=i + 1)
-riser(18 * BAR, BAR, 1.2), roll(18 * BAR, 4, 0.5)
-# 19-20.5: the alarm
-boom(19 * BAR, 1.2)
-for s in range(19 * 16, int(20.5 * 16)):
-    t, k = s * B / 4, s % 16
-    if k % 4 == 0:
-        kick(t, 1.0), hand(t + B / 2, 80, 0.5)
-    if k % 2 == 0:
-        reese(t, (38, 38, 39, 38, 41, 39, 38, 37)[k // 2], B * 0.46, 0.55, 700)
-    if k % 4 == 2:
-        thumb(t, 80, 0.2, 0.5 * (-1) ** (k // 4), 0.4, -2)
-pad(19 * BAR, 1.5 * BAR, (50, 51, 57), 0.03, 900), riser(19.6 * BAR, 0.9 * BAR, 1.3)
-# 20.5-23.5: the same campfire tune, sour, sagging, and chased by heavy drums
-boom(20.5 * BAR, 1.5)
-for s in range(int(20.5 * 16), int(23.5 * 16)):
-    q = s - int(20.5 * 16)
-    t, k, p = s * B / 4, q % 16, q / 48
-    if k in (0, 3, 6, 8, 11, 14):
-        kick(t, 1.05), hand(t, 70, 0.5, 0.3)
-    if k in (4, 12):
-        snare(t, 0.6)
-    if k % 2 == 0:
-        reese(t, (38, 38, 39, 38, 44, 43, 39, 37)[k // 2] - 12 * (k > 7) + 12 * (k > 7), B * 0.46, 0.6, 500 + 1300 * p)
-    if p > 0.35 and k % 3 == 0:
-        thumb(t, 74 + (q * 5) % 13, 0.17, rnd.uniform(-0.9, 0.9), 0.35, -5)
-    for pp, m, d, v in HOOK[:14]:
-        if pp == q:
-            vox(t, m - 13 - 3 * p, d * B / 4 * 1.5, 0.16, "u", "a", 0.6 * (-1) ** pp, 5)
-            vox(t + 0.06, m - 19 - 3 * p, d * B / 4 * 1.5, 0.12, "o", "u", -0.6 * (-1) ** pp, -4)
-pad(20.5 * BAR, 3 * BAR, (38, 50, 51, 56, 57), 0.032, 1100), riser(22 * BAR, 1.5 * BAR, 1.5), roll(22.5 * BAR, 4, 0.8)
-# 23.5-25: morning
-boom(23.5 * BAR, 0.8)
+    put("fx", at(2) + 0.75 + 0.2 * i, flt(rnd.standard_normal(len(x)), "band", [900, 3400]) * np.exp(-x * 50), 0.2)
+for i in range(8):
+    thumb(at(7) + i * B / 2, (74, 78, 81, 84, 86, 90, 93, 98)[i], 0.13, 0.6 * (-1) ** i)
+for bar in (9, 11, 13):  # chords played backwards into the bar line
+    swell(at(bar) - B * 2, B * 2, CH[PLACE[bar]][1], 0.07)
+pad(at(9), 3 * BAR, (62, 69, 74), 0.012, 1900), pad(at(12), 4 * BAR, (62, 66, 69), 0.014, 1900)
+pad(at(20), 4 * BAR, (38, 50, 57), 0.022, 900), pad(at(28), 5 * BAR, (50, 57, 62), 0.02, 1100)
+boom(at(9), 0.6), boom(at(11), 0.7), riser(at(18), 2 * BAR, 0.8), boom(at(20), 1.0), boom(at(24), 0.5), riser(at(29), BAR, 0.7), boom(at(30), 0.9)
 for i, f in enumerate((3400, 2900, 3800, 3100)):
-    bird(23.65 * BAR + 0.62 * i, f, 0.05, 0.7 * (-1) ** i)
-for i, m in enumerate((74, 69, 66, 62, 69, 74)):
-    thumb(23.6 * BAR + i * B, m, 0.2, 0.3 * (-1) ** i, 1.4)
-keys(23.6 * BAR, (50, 57, 62, 66), 2.6, 0.07)
-# 25-27.5: home, sober, and the tines still leave a tail
-camp(25, 27.5, drums=0.35, low=0.6, tines=0.9, hook=0.35, echo=4, phase=0)
-x = tt(2.5 * BAR)
-put("fx", 25 * BAR, fade(flt(rnd.standard_normal(len(x)), "band", [3000, 7000]) * np.clip(x / x[-1] * 2 - 0.7, 0, 1), 0.2, 0.05), 0.05)
-riser(26.8 * BAR, 0.7 * BAR, 0.7)
-# 27.5-30: one brake after another lets go: each one frees another copy of the tune
-boom(27.5 * BAR, 0.7)
-for s in range(int(27.5 * 16), 30 * 16):
-    q = s - int(27.5 * 16)
-    t, k, p = s * B / 4, q % 16, q / 40
-    if k % 4 == 0:
-        kick(t, 0.9)
-    if k % 2 == 0:
-        round_bass(t, 38 + (0, 0, 3, 0, 5, 3, 1, 0)[k // 2], B * 0.46, 0.45)
-    for v in range(1 + int(max(0, p - 0.25) * 7)):
-        if (s * (v + 2) + v) % 3 == 0:
-            thumb(t + 0.02 * v, CH[(q // 16) % 4][1][MBIRA[(k + 3 * v) % 16]] + 12 * (v % 3) + (v > 3), 0.13, rnd.uniform(-0.9, 0.9), 0.5)
-    if p < 0.4 and k % 8 == 4:
-        x = tt(0.3)
-        put("synth", t, np.sin(2 * np.pi * 294 * x) * np.exp(-x * 12), 0.18)
-x = tt(0.4)
-for i in range(6):  # brakes switching off
-    put("synth", (28.15 + 0.13 * i) * BAR, fade(np.sin(2 * np.pi * np.cumsum(hz(70 - 2 * i) * np.exp(-x * 3)) / SR) * np.exp(-x * 6), 0.002, 0.05), 0.2, 0.6 * (-1) ** i)
-riser(28.7 * BAR, 1.3 * BAR, 1.5), roll(29 * BAR, 4, 0.8)
-# 30-33: the walls. The campfire tune at full height in the wrong key, never finishing
-boom(30 * BAR, 1.5), camp(30, 32.4, hook=1.0, wind=1.0, echo=3, phase=0, tr=-1)
-for s in range(30 * 16, int(32.4 * 16)):
-    if s % 2 == 0:
-        reese(s * B / 4, (37, 37, 38, 37, 40, 38, 37, 36)[(s % 16) // 2], B * 0.46, 0.4, 900 + 500 * ((s / 16 - 30) / 2.4))
-pad(30 * BAR, 2.6 * BAR, (49, 50, 56, 61), 0.03, 1500), riser(31.2 * BAR, 1.2 * BAR, 1.2)
-boom(32.4 * BAR, 0.8)
-for i in range(7):
-    thumb(32.45 * BAR + i * 0.15, 73, 0.2 * 0.75 ** i, 0.8 * (-1) ** i, 0.6)
-swell(32.5 * BAR, 0.5 * BAR, (62, 66, 69, 74), 0.1)
-crackle(33, 35), camp(33, 35, hook=1.0, phase=0)
+    bird(at(23.75) + i * 1.5 * B, f, 0.045, 0.7 * (-1) ** i)
+x = tt(3 * BAR)
+put("fx", at(25), fade(flt(rnd.standard_normal(len(x)), "band", [3000, 7000]) * np.sin(np.pi * x / x[-1]), 0.2, 0.2), 0.04)
+swell(at(33) - 2 * B, 2 * B, CH[0][1], 0.08)
+sweep(curve((0, 11000), (17, 11000), (20, 5000), (22, 9000), (24, 3000), (25.5, 4500), (28, 6000), (30.5, 12000), (32, 9000), (33, 11000), (35, 11000)), "synth", "bass")
+seasick(curve((0, 0), (9, 0), (13, 0.12), (17, 0.1), (21.5, 0.5), (23.5, 0.3), (25, 0.08), (28, 0.15), (31, 0.5), (32.8, 0), (35, 0)), "synth")
+ride(curve((0, 1), (9, 1), (12, 1.1), (16, 1), (21.5, 1.15), (24, 0.95), (27, 0.95), (31, 1.15), (33, 1), (35, 1)), "synth", "bass")
 balance(**LEVEL)
 
 
@@ -219,5 +190,5 @@ def card(L, S0, C):
     balance(**LEVEL)
 
 
-quiet = lambda s: 94 <= s < 100
-master(sys.argv[1], ducking([s for s in range(int(BARS * 4)) if not quiet(s)], lambda s: 0.36))
+
+master(sys.argv[1], ducking(range(int(BARS * 4)), lambda s: 0.36))

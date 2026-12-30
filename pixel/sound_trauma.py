@@ -7,7 +7,7 @@ import sys
 import numpy as np
 
 import synth
-from synth import B, SR, arp, boom, clap, drone, ducking, fade, flt, growl, hat, hz, kick, lubdub, master, pad, pluck, put, reese, riser, roll, saw, snare, stab, sub, tt
+from synth import B, SR, balance, boom, curve, ducking, fade, flt, hat, hz, kick, lubdub, master, pad, pluck, put, reese, riser, roll, round_bass, saw, seasick, snare, sweep, tt
 
 BAR = 4 * B
 DUR = 40 * BAR
@@ -17,7 +17,6 @@ synth.start(DUR, 77)
 rnd = synth.rnd
 TUNE = [(0, 69, 3), (3, 65, 1), (4, 64, 2), (6, 65, 2), (8, 62, 4), (13, 62, 1), (14, 64, 2),
         (16, 65, 3), (19, 64, 1), (20, 62, 2), (22, 60, 2), (24, 57, 6), (30, 60, 2)]  # two bars, sixteenth steps
-MINOR = {38: (50, 53, 57), 43: (55, 58, 62), 45: (52, 57, 60)}  # Dm, Gm, Am
 
 
 def tine(t0, m, d, g, pan=0.0, det=0.0, dark=2600):
@@ -90,30 +89,6 @@ def ring(t0, d, g):
     put("fx", t0, fade((np.sin(2 * np.pi * 3150 * t) + 0.6 * np.sin(2 * np.pi * 3163 * t)) * np.exp(-t * 0.9), 0.05, 0.3), g)
 
 
-def groove(t0, root, lift, steps=range(16), half=True, cut=600):
-    for s in steps:
-        t = t0 + s * B / 4
-        if (s in (0, 6, 10) if half else s % 4 == 0):
-            kick(t, 0.9 + 0.4 * lift)
-        elif s % 4 != 0 and lift > 0.25:
-            reese(t, root, B / 4 * 0.95, 0.35 + 0.4 * lift, cut)
-        hat(t, (0.05, 0.05, 0.13, 0.08)[s % 4] * (0.5 + 0.7 * lift))
-        if s == 8 if half else s in (4, 12):
-            snare(t, 0.35 + 0.45 * lift)
-
-
-def drop(t0, root, wub=False, steps=range(16)):
-    groove(t0, root, 1.0, steps, half=False, cut=820)
-    for s in (0, 3, 6, 8, 11, 14):
-        if s in steps:
-            alarm(t0 + s * B / 4, 0.16)
-            stab(t0 + s * B / 4, B * 0.35, synth.CHORDS[root], 0.045, 1700)
-    if 0 in steps:
-        sub(t0, root - 12, B * 1.8, 0.75)
-    if wub:
-        growl(t0 + 2 * B, root, 2 * B * 0.96, 2, 0.55)
-
-
 def tune(t0, play, upto=32, step=B / 4, frm=0):
     for s, m, n in TUNE:
         if frm <= s < upto:
@@ -121,107 +96,75 @@ def tune(t0, play, upto=32, step=B / 4, frm=0):
 
 
 bar = lambda b: b * BAR
+# One round of four chords, one drum pattern and one tune run from the first bar to the last. The curves say how much of each is heard.
+CH = [(38, (50, 53, 57, 62)), (41, (48, 53, 57, 60)), (34, (50, 53, 58, 62)), (33, (48, 52, 57, 60))]  # Dm F Bb Am
+drums = curve((0, 0.5), (1.6, 0.6), (4.2, 0.72), (8, 1), (12, 0.95), (13.5, 0.75), (16.5, 0.6), (20, 0.5), (21.5, 0.6), (24.5, 1), (28.5, 1), (30.5, 0.75), (32.5, 0.6), (37.5, 0.75), (40, 0.6))
+lift = curve((0, 0), (4.5, 0.1), (8, 1), (11.5, 1), (13.5, 0.4), (16.5, 0.1), (21.5, 0.15), (24.5, 1), (28.5, 1), (31, 0.2), (33, 0), (40, 0))  # extra kicks and the growl, on top of the same pattern
+melody = curve((0, 0), (2, 0), (15, 0), (17, 0.9), (20, 0.8), (22, 0.6), (24, 0.25), (28, 0.3), (32, 0.9), (34, 1.1), (40, 1.1))
+speaker = curve((0, 1), (2, 1), (2.6, 0.25), (6, 0), (26, 0), (28, 1), (30.4, 0.8), (32, 0), (37, 0), (38, 0.5), (40, 1))  # the tune through the radio
+fear = curve((0, 0), (2, 0.1), (5, 0.35), (8, 1), (11, 0.9), (14, 0.35), (17, 0.1), (21, 0.15), (24.5, 1), (28.5, 0.8), (32, 0.12), (34, 0), (40, 0))
+warm = curve((0, 0.8), (3, 0.7), (8, 0.8), (13, 0.8), (17, 1), (24, 0.9), (32, 1), (40, 1.1))
+for s in range(40 * 16):
+    b, k, t = s / 16, s % 16, s * B / 4
+    root, notes = CH[(s // 16) % 4]
+    d, u, f = drums(b), lift(b), fear(b)
+    if k in (0, 6, 10):
+        kick(t, (1.0 if k == 0 else 0.8) * d)
+    elif k in (4, 12, 14) and u > 0.15:
+        kick(t, 0.8 * u * d)
+    if k == 8:
+        snare(t, 0.6 * d)
+    hat(t, (0.06, 0.05, 0.13, 0.08)[k % 4] * (0.6 + 0.6 * d))
+    if k in (0, 6, 10):
+        round_bass(t, root, (5, 3, 5)[(0, 6, 10).index(k)] * B / 4 * 0.95, 0.42 * warm(b))
+    if u > 0.1 and k % 4 == 2:
+        reese(t, root, B / 4 * 1.8, 0.5 * u, 500 + 500 * u)
+    if k == 0:
+        pad(t, BAR + 0.15, notes, 0.024 * warm(b), 1300)
+    if k % 2 == 0:
+        pluck(t, notes[(0, 2, 1, 3, 2, 1, 3, 2)[k // 2]] + 12, 0.085, 0.55 * (-1) ** (k // 2), 2200, 0.5)
+    if f > 0.12 and k in (0, 6, 10):
+        alarm(t, 0.13 * f, 1200 + 1200 * f)
+    if f > 0.6 and k % 4 == 0:
+        lubdub(t, 0.7 * f)
+    for p, m, n in TUNE:
+        if p == s % 32:
+            if melody(b) > 0.05:
+                tine(t, m, n * B / 4, 0.24 * melody(b))
+            if speaker(b) > 0.05:
+                radio(t, m, n * B / 4, 0.5 * speaker(b))
 # the road
-rain(0, STOP, 0.16), engine(0, STOP, 0.32), drone(0, STOP, 0.018, 500)
-tune(0, lambda t, m, d: radio(t, m, d, 0.5))
-for k in range(8):
-    hat(k * B, 0.05)
-for k in range(5):  # wipers
-    t = tt(0.3)
-    put("fx", 0.15 + k * 0.6 * 1.3, fade(flt(rnd.standard_normal(len(t)), "band", [500, 1400]) * np.sin(np.pi * t / 0.3), 0.01, 0.01), 0.1, -0.7)
-horn(STOP - 1.3, 1.3, 0.34), squeal(STOP - 0.75, 0.75, 0.42), riser(STOP - 1.5, 1.5, 0.8)
-boom(STOP, 1.25), ring(STOP, 3.4, 0.05)
-# time stops: one heartbeat
-for t0, g in ((2.5, 0.8), (3.0, 1.0), (3.5, 1.05), (4.0, 1.1)):
-    lubdub(bar(t0), g)
-pad(STOP, B1 - STOP, (38, 45, 51), 0.02, 520), riser(bar(3.6), 0.9 * BAR, 0.7)
-# brain
-for b in range(4):  # 4.5 to 8
-    t0 = B1 + b * BAR
-    st = range(16) if b < 3 else range(8)
-    if t0 + 0.1 < BODY:
-        groove(t0, (38, 39, 38, 37)[b], 0.35 + 0.15 * b, st), pad(t0, len(st) * B / 4, synth.CHORDS[(38, 39, 38, 37)[b]], 0.02, 900 + 200 * b)
-for s in range(int((BODY - B1 - 1.9) / (B / 2))):
-    alarm(B1 + 4 * B + s * B / 2, 0.1 + 0.004 * s, 1800 + 90 * s)
-arp(B1 + 2 * BAR, 38, 0.09), arp(B1 + 3 * BAR, 37, 0.1, steps=range(8)), roll(BODY - 2 * B, 2, 0.7), riser(BODY - 1.4 * BAR, 1.4 * BAR, 0.9)
-# body and heart
-boom(BODY, 1.0), drop(BODY, 38), drop(BODY + BAR, 39, wub=True), drop(BODY + 2 * BAR, 38, steps=range(8))
-for s in range(6):
-    lubdub(HEART + s * B, 1.35), reese(HEART + (s + 0.5) * B, 38, B / 4, 0.6, 700)
-    alarm(HEART + (s + 0.5) * B, 0.13)
-pad(HEART, B2 - HEART, synth.CHORDS[37], 0.026, 1200)
-# that night: it is written in
-drone(B2, SYN - B2, 0.03, 600)
-for s in range(6):
-    lubdub(B2 + s * B, 0.8 - 0.05 * s)
-    alarm(B2 + s * B, 0.08, 1500)
-for b, r in enumerate((38, 39, 37)):
-    t0 = SYN + b * BAR
-    groove(t0, r, 0.4 + 0.2 * b), pad(t0, BAR, synth.CHORDS[r], 0.022, 900 + 300 * b), arp(t0, r, 0.08 + 0.02 * b)
+rain(0, STOP + 0.4, 0.14), engine(0, STOP + 0.2, 0.26)
+horn(STOP - 1.3, 1.3, 0.3), squeal(STOP - 0.75, 0.75, 0.36), riser(STOP - 1.5, 1.5, 0.6)
+boom(STOP, 1.1), ring(STOP, 3.4, 0.04)
+riser(BODY - BAR, BAR, 0.7), roll(BODY - 2 * B, 2, 0.45), boom(BODY, 0.9), boom(bar(12), 0.5)
 for i in range(5):  # receptors arriving, each a step higher
-    pluck(SYN + 2.3 + i * 0.24, (62, 65, 69, 74, 75)[i], 0.4, 0.5 * (-1) ** i, 4200, 0.9), kick(SYN + 2.3 + i * 0.24, 0.5)
-drone(B25, KIT - B25, 0.028, 520)
-tune(B25, lambda t, m, d: tine(t, m, d, 0.2), 16)
-for s, m, n in TUNE:  # the tune falls to pieces
-    if s < 26 and rnd.random() < 0.75:
-        tine(HIP + 0.9 + (s + rnd.uniform(-1, 1)) * B / 4 * 1.05, m + 12 * int(rnd.integers(0, 2)), n * B / 5, 0.15, rnd.uniform(-0.9, 0.9), rnd.uniform(-0.45, 0.45), 1700)
-for k in range(5):
-    lubdub(B25 + (1 + 2 * k) * B, 0.45)
-# three months later
-pad(KIT, SQUEAL - KIT, (50, 57, 60), 0.016, 900)
-tune(KIT, lambda t, m, d: tine(t, m, d, 0.2, 0.2), 16)
-for k in range(5):
-    t = tt(0.05)
-    put("fx", KIT + k * B, np.sin(2 * np.pi * 1900 * t) * np.exp(-t * 120), 0.12, 0.5)
-squeal(SQUEAL, 0.9, 0.3, True), ring(SQUEAL + 0.3, 2.0, 0.03), riser(B3 - 0.9, 0.9, 0.8)
-boom(B3, 0.7)
-for b in range(3):
-    st = range(16) if b < 2 else range(8)
-    groove(B3 + b * BAR, (38, 39, 37)[b], 0.6 + 0.15 * b, st, half=b == 0, cut=700)
-    for s in st:
-        if s % 2 == 0:
-            alarm(B3 + b * BAR + s * B / 4, 0.1 + 0.02 * b, 1900 + 300 * b)
-roll(STARTLE - 2 * B, 2, 0.8)
-smash(STARTLE + 0.47), boom(STARTLE, 1.1)
-drop(STARTLE, 38), drop(STARTLE + BAR, 39, wub=True)
-for b in (0, 1):
-    drop(CHEST + b * BAR, (38, 37)[b], wub=b == 1)
-    for s in range(4):
-        lubdub(CHEST + b * BAR + s * B, 0.9)
-# the road comes back
-rain(FLASH, NIGHT - FLASH, 0.24, False), horn(FLASH + 0.5, NIGHT - FLASH - 0.6, 0.26), boom(FLASH + 0.2, 1.0)
-tune(FLASH, lambda t, m, d: radio(t, m, d, 0.75, -0.35), 32)
-for b in (0, 1):
-    groove(FLASH + b * BAR, 38, 0.9, half=False), growl(FLASH + b * BAR, 38 + b, BAR * 0.97, 3, 0.6), pad(FLASH + b * BAR, BAR, (50, 51, 57, 62), 0.028, 1500)
-# 3 AM
-drone(NIGHT, B4 - NIGHT, 0.024, 380)
-for k in range(8):
-    t = tt(0.05)
-    put("fx", NIGHT + k * B, np.sin(2 * np.pi * (1900 if k % 2 else 2400) * t) * np.exp(-t * 110), 0.16, 0.5)
-for k in range(4):
-    lubdub(NIGHT + 2 * k * B, 0.55), alarm(NIGHT + (2 * k + 1.5) * B, 0.045, 1000)
-# therapy: the tune finds its place again over a slow beat
-for b, r in enumerate((38, 43, 45)):
-    t0 = B4 + b * BAR
-    pad(t0, BAR, MINOR[r], 0.026, 900 + 250 * b), sub(t0, r - 12, 1.7 * B, 0.6), groove(t0, r, 0.2 + 0.03 * b)
-    for s in range(0, 16, 2):
-        pluck(t0 + s * B / 4, MINOR[r][(s // 2) % 3] + 12, 0.1, 0.6 * (-1) ** (s // 2), 2200, 0.5)
-tune(B4, lambda t, m, d: tine(t, m, d, 0.26), 32), tune(B4 + 2 * BAR, lambda t, m, d: tine(t, m, d, 0.26), 16)
-alarm(B4 + B, 0.06, 1100), alarm(B4 + BAR + B, 0.035, 900)
-# another morning, the same sound
-pad(CALM, DRIVE - CALM, (50, 57, 60, 65), 0.02, 1000), squeal(AGAIN, 0.8, 0.2, True), alarm(AGAIN + 0.15, 0.06, 1300)
-tune(CALM, lambda t, m, d: tine(t, m, d, 0.22, 0.2), 32)
-for k in (0, 2, 4, 6):
-    sub(CALM + k * B, (26, 26, 31, 33)[k // 2], 1.5 * B, 0.45)
-# the road again, and the tune goes all the way through
-engine(DRIVE, DUR - DRIVE, 0.26)
-for b, r in enumerate((38, 43, 38)):
-    t0 = DRIVE + b * BAR
-    d = min(BAR, DUR - t0)
-    pad(t0, d, MINOR[r], 0.03, 1500), sub(t0, r - 12, 1.7 * B, 0.65)
-    groove(t0, r, 0.3, range(16 if b < 2 else 4))
-tune(DRIVE, lambda t, m, d: (tine(t, m, d, 0.27), radio(t, m, d, 0.22)), 32)
-tine(DRIVE + 2 * BAR, 62, 1.0, 0.3), rain(DUR - 0.9, 0.9, 0.16)
-loud = lambda s: BODY <= s * B < B2 or STARTLE <= s * B < NIGHT
-quiet = lambda s: s * B < B1 or B25 <= s * B < B3 or NIGHT <= s * B < B4 or s * B >= CALM
-master(sys.argv[1], ducking([s for s in range(160) if not quiet(s)], lambda s: 0.7 if loud(s) else 0.4))
+    pluck(bar(15) + i * B / 2, (62, 65, 69, 74, 77)[i], 0.3, 0.5 * (-1) ** i, 4200, 0.9)
+squeal(SQUEAL, 0.9, 0.26, True), ring(SQUEAL + 0.3, 2.0, 0.025), boom(B3, 0.6)
+riser(STARTLE - BAR, BAR, 0.7), roll(STARTLE - 2 * B, 2, 0.45), smash(STARTLE + 0.47), boom(STARTLE, 0.9)
+rain(FLASH - 0.4, NIGHT - FLASH + 0.8, 0.2, False), horn(FLASH + 0.5, NIGHT - FLASH - 0.6, 0.2), boom(FLASH, 0.8)
+squeal(AGAIN, 0.8, 0.18, True)
+engine(DRIVE, DUR - DRIVE, 0.22), rain(DUR - 0.9, 0.9, 0.14)
+# the crash and the flashback put the music under water; it comes back up without losing a beat
+sweep(curve((0, 9000), (2.08, 9000), (2.3, 1500), (3.2, 1700), (5, 5000), (8, 12000), (12, 7000), (17, 5000), (22, 6000), (24.5, 12000), (28.5, 9000), (30.5, 1700), (32.5, 3500), (35, 9000), (40, 9000)), "synth", "bass")
+seasick(curve((0, 0), (8, 0), (17.5, 0.05), (19.5, 0.35), (21, 0.12), (27, 0.1), (29, 0.45), (30.5, 0.3), (32.5, 0), (40, 0)), "synth")
+LEVEL = dict(kick=0.75, bass=1.7, synth=1.35)
+balance(**LEVEL)
+
+
+def card(L, S0, C):
+    """The round's last chord holds, and the tune's pickup leads back into its first note."""
+    rain(L - 0.12, C + 0.25, 0.14), engine(L - 0.1, C + 0.22, 0.24), boom(L, 0.4)
+    tune(S0, lambda t, m, d: radio(t, m, d, 0.5), 32, frm=24)
+    pad(S0, 2 * B, CH[3][1], 0.02, 1300)
+    for k in range(8):
+        t = S0 + k * B / 4
+        hat(t, (0.06, 0.05, 0.13, 0.08)[k % 4])
+        if k in (0, 6):
+            kick(t, 0.5), round_bass(t, 33, (5, 2)[k // 6] * B / 4 * 0.95, 0.34)
+        if k % 2 == 0:
+            pluck(t, CH[3][1][(0, 2, 1, 3)[k // 2]] + 12, 0.085, 0.55 * (-1) ** (k // 2), 2200, 0.5)
+    balance(**LEVEL)
+
+
+master(sys.argv[1], ducking(range(160), lambda s: 0.34))
