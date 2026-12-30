@@ -77,7 +77,8 @@ function backdrop(b) { // packed neighbouring fibres and glia, dark and out of f
 }
 
 /** mol, hue: colours of the transmitter; pumps: false for a synapse that is cleared by the cells around it instead of by its own transporters. */
-export function makeSynapse({ mol = P.dopamine, hue = null, pumps = true } = {}) {
+export function makeSynapse({ mol = P.dopamine, hue = null, pumps = true, drug = null } = {}) {
+  const PILL = drug && [sprite(9, 9, DIAMOND(4.6), drug, { base: 0.75, gain: 0.8 }), sprite(17, 17, DIAMOND(8.4), drug, { base: 0.7, gain: 0.9, outline: drug[0] })]; // drug: colours of whatever sits in the transporters
   const DOPA = makeMol(mol), VES = makeVes(mol), DATS = pumps ? PUMPS : [], HUE = (c) => hue || c;
   const still = new Buf(W, H), b = new Buf(W, H); still.heads = [];
   backdrop(still);
@@ -211,10 +212,11 @@ export function makeSynapse({ mol = P.dopamine, hue = null, pumps = true } = {})
     if (ev.coke > -0.6) for (const c of coke) {
       const e = ev.coke + 0.6; let x, y;
       if (c.d >= 0) { const at = 1.0 + c.d * 0.09, k = clamp(e / at); x = lerp(-30 - c.d * 25, DATS[c.d], Math.sin(k * Math.PI / 2)); y = lerp(424, BOT + 9, Math.pow(k, 5)) + Math.sin(e * 9 + c.ph) * 7 * (1 - k); const q = clamp((ev.leave || 0) * 1.5 - 0.3 - c.d * 0.18); x += q * q * 420; y += Math.sin(q * 3) * 40; if (x > W + 20) continue; } else { x = c.x0 + c.v * e; y = c.y0 + Math.sin(e * 5 + c.ph) * 7; if (x > W + 10) continue; }
-      b.glow(x, y, c.d >= 0 ? 17 : 11, [70, 140, 190], 0.6, 3); b.blit(c.d >= 0 ? BIG : MOL, x, y);
+      b.glow(x, y, c.d >= 0 ? 17 : 11, drug ? drug[2] : [70, 140, 190], 0.6, 3); b.blit(PILL ? PILL[c.d >= 0 ? 1 : 0] : c.d >= 0 ? BIG : MOL, x, y);
     }
     return b;
   }
   return { W, H, step, draw, reset, dopa, SITE: SITES, risen, ves: ves.reduce((p, q) => (Math.hypot(q.x - 300, q.y - 180) < Math.hypot(p.x - 300, p.y - 180) ? q : p)), DATS, RECS, BOT, spineTop, still };
 }
 const BIG = sprite(17, 17, (x, y) => { const q = 1 - (Math.abs(x) + Math.abs(y)) / 8.4; return q > 0 ? q * 1.4 : 0; }, P.cocaine, { base: 0.7, gain: 0.9, outline: P.cocaine[0] });
+function DIAMOND(r) { return (x, y) => { const q = 1 - (Math.abs(x) + Math.abs(y)) / r; return q > 0 ? q * 1.4 : 0; }; }

@@ -18,7 +18,7 @@ from synth import B, SR, boom, flt, fade, lubdub, pad, pluck, riser, tt
 name, dest = sys.argv[1:3]
 C = 28 / 30  # the card, as in loopcard.mjs
 PRE = 1.5    # room before the loop point while the card is being written
-FRAMES = {"trauma": 2250, "adhd": 1800, "cocaine": 2194, "chronic": 3713, "song": 2138}[name]  # length of the episode's picture
+FRAMES = {"trauma": 2250, "adhd": 2081, "cocaine": 2194, "chronic": 3713, "song": 2138}[name]  # length of the episode's picture
 taken, ep = {}, {"__name__": "episode"}
 if name == "chronic":  # two soundtracks already mastered one after the other: keep the finished sound and lay the card over it
     with tempfile.TemporaryDirectory() as tmp:
@@ -58,7 +58,7 @@ elif name == "song":  # the last question hangs, then the beat is heard through 
     for k in (0, 1):
         synth.kick(S0 + k * B, 0.9), synth.reese(S0 + (k + 0.5) * B, 33, B * 0.45, 0.5, 500)
 else:  # the counter clicks up to six, the riff turns round, the clock keeps going
-    for i, m in enumerate((60, 65, 68, 72, 75, 80)):
+    for i, m in enumerate((62, 67, 70, 74, 79, 82)):
         pluck(L - 0.35 + 0.07 * i, m, 0.22 + 0.04 * i, 0.4 * (-1) ** i, 3600, 0.3)
     boom(L, 0.55), pad(S0, 2 * B, ep["CH"][36], 0.03, 1100)
     ep["hook"](S0 - 2 * B, 36, ep["mallet"](0.34), lambda s: s >= 8)

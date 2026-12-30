@@ -1,6 +1,7 @@
-"""Soundtrack for the ADHD episode: a clock that never stops, a riff that keeps losing its place, and one thing that finally holds it.
+"""Soundtrack for the ADHD episode: a riff that can never finish its own line, until something lets it.
 
-F minor, dark. The band changes channel whenever attention does; it only plays together when something interesting lands."""
+G minor at night: the tune breaks off before its last notes every time and the cuts close in on it. By day the same tune, in B flat, gets
+to the end of the line and lands. At night it breaks off again."""
 import sys
 
 import numpy as np
@@ -8,17 +9,19 @@ import numpy as np
 import synth
 from synth import B, SR, boom, clap, ducking, fade, flt, growl, hat, hz, kick, master, pad, pluck, put, reese, riser, roll, snare, stab, sub, tt
 
-DUR = 128 * B
-synth.start(DUR, 41)
+DUR = 148 * B
+synth.start(DUR, 52)
 rnd = synth.rnd
 BAR = 4 * B
-CH = {41: (53, 56, 60), 37: (49, 53, 56), 34: (53, 58, 61), 36: (52, 55, 60)}  # Fm, Db, Bbm, C
-ROOTS = [41, 41, 37, 36]
-HOOK = {  # sixteenth step, note, length: it circles, like rereading a line
-    41: [(0, 72, 1), (2, 72, 1), (3, 75, 1), (5, 72, 1), (6, 77, 2), (9, 75, 1), (11, 72, 1), (12, 73, 2), (14, 68, 2)],
-    37: [(0, 73, 1), (2, 73, 1), (3, 77, 1), (5, 73, 1), (6, 80, 2), (9, 77, 1), (11, 73, 1), (12, 72, 2), (14, 68, 2)],
-    34: [(0, 73, 1), (2, 73, 1), (3, 77, 1), (5, 73, 1), (6, 77, 2), (9, 75, 1), (11, 73, 1), (12, 72, 2), (14, 70, 2)],
-    36: [(0, 72, 1), (2, 72, 1), (3, 76, 1), (5, 72, 1), (6, 79, 2), (9, 76, 1), (11, 72, 1), (12, 73, 1), (13, 72, 1), (14, 67, 2)],
+CH = {43: (55, 58, 62), 39: (55, 58, 63), 36: (55, 60, 63), 38: (54, 57, 62), 34: (53, 58, 62), 41: (53, 57, 60)}  # Gm, Eb, Cm, D, Bb, F
+NIGHT, DAY = [43, 39, 36, 38], [34, 41, 39, 34]
+HOOK = {  # sixteenth step, note, length: a run up that has to come down again to make sense
+    43: [(0, 67, 1), (1, 70, 1), (2, 74, 2), (5, 74, 1), (6, 72, 2), (8, 70, 1), (10, 72, 2), (12, 74, 1), (13, 72, 1), (14, 67, 2)],
+    39: [(0, 67, 1), (1, 70, 1), (2, 75, 2), (5, 75, 1), (6, 74, 2), (8, 70, 1), (10, 72, 2), (12, 74, 1), (13, 70, 1), (14, 67, 2)],
+    36: [(0, 67, 1), (1, 72, 1), (2, 75, 2), (5, 75, 1), (6, 74, 2), (8, 72, 1), (10, 70, 2), (12, 72, 1), (13, 70, 1), (14, 67, 2)],
+    38: [(0, 66, 1), (1, 69, 1), (2, 74, 2), (5, 74, 1), (6, 72, 2), (8, 69, 1), (10, 70, 2), (12, 72, 1), (13, 69, 1), (14, 66, 2)],
+    34: [(0, 70, 1), (1, 74, 1), (2, 77, 2), (5, 77, 1), (6, 75, 2), (8, 74, 1), (10, 75, 2), (12, 77, 1), (13, 74, 1), (14, 70, 2)],
+    41: [(0, 69, 1), (1, 72, 1), (2, 77, 2), (5, 77, 1), (6, 75, 2), (8, 74, 1), (10, 72, 2), (12, 74, 1), (13, 72, 1), (14, 69, 2)],
 }
 
 
@@ -84,78 +87,112 @@ def drop(t0, root, frm=0, to=16, wub=False):
 
 
 mallet = lambda g, pan=0.0: lambda t, m, d: wood(t, m, g, pan)
-for i in range(128):  # the clock: the one thing that never stops
-    tock(i * B, 0.2 if i < 16 or i >= 122 else 0.1, i % 2 == 0)
-for bar in range(32):
-    r, t0 = ROOTS[bar % 4], bar * BAR
-    if bar < 4:  # one page to read
-        hook(t0, r, mallet(0.3)), pad(t0, BAR, CH[r], 0.022, 700 + 150 * bar)
-        if bar >= 2:
-            for k in (0, 2):
-                kick(t0 + k * B, 0.7)
-    elif bar < 8:  # brain: groove, then the daydream leaks in
-        groove(t0, r, 0.45), hook(t0, r, mallet(0.24 if bar < 6 else 0.14)), pad(t0, BAR, CH[r], 0.02, 1100)
-    elif bar < 11:  # synapse: the signal thins out
-        k = (0.55, 0.3, 0.0)[bar - 8]
-        groove(t0, r, k, cut=560 - 160 * (bar - 8)), hook(t0, r, mallet(0.24 - 0.06 * (bar - 8)), lambda s: rnd.random() < 1 - 0.3 * (bar - 8)), pad(t0, BAR, CH[r], 0.02, 1000 - 250 * (bar - 8))
-    elif bar < 14:  # network: one clean thought, then everyone talks at once
-        groove(t0, r, 0.5 if bar < 13 else 0.2)
-        if bar == 11:
-            hook(t0, r, mallet(0.32))
-        elif bar == 12:
+NIGHTLY = lambda s: s < 11  # the line always breaks off here
+
+
+def chime(t0, m, g, pan=0.0):
+    d = tt(1.6)
+    put("synth", t0, fade((np.sin(2 * np.pi * hz(m) * d) + 0.4 * np.sin(2 * np.pi * 3 * hz(m) * d) * np.exp(-d * 6)) * np.exp(-d * 3.2), 0.003, 0.3), g, pan)
+
+
+def arp(t0, root, g, n=16, cut=2600):
+    for s in range(n):
+        pluck(t0 + s * B / 4, (CH[root][0], CH[root][2], CH[root][1] + 12, CH[root][2])[s % 4] + 12, g, 0.6 * (-1) ** s, cut, 0.2)
+
+
+def buzz(t0):
+    for i in range(3):
+        d = tt(0.24)
+        put("fx", t0 + 0.34 * i, fade(flt(np.sign(np.sin(2 * np.pi * 155 * d)), "low", 900)), 0.42)
+
+
+for i in range(148):  # the clock never stops, except when everything does
+    if not 60 <= i < 64:
+        tock(i * B, 0.2 if i < 8 or 64 <= i < 72 or i >= 140 else 0.09, i % 2 == 0)
+for bar in range(37):
+    t0, r = bar * BAR, (NIGHT if bar < 17 or bar >= 35 else DAY)[(bar if bar < 17 else bar - 17) % 4]
+    if bar < 2:  # one page to read
+        hook(t0, r, mallet(0.34), NIGHTLY), pad(t0, BAR, CH[r], 0.022, 800 + 200 * bar)
+        for k in (0, 2) if bar == 0 else (0, 1, 2, 3):
+            kick(t0 + k * B, 0.7)
+    elif bar < 5:  # brain: the groove, then the daydream leaks in
+        groove(t0, r, 0.6, cut=680), hook(t0, r, mallet(0.28 if bar < 4 else 0.12), NIGHTLY), pad(t0, BAR, CH[r], 0.02, 1100)
+    elif bar < 8:  # network: a clean thought, then everyone talks at once
+        groove(t0, r, 0.65 if bar < 7 else 0.35)
+        if bar == 5:
+            hook(t0, r, mallet(0.36), NIGHTLY)
+        elif bar == 6:
             for s, m, n in HOOK[r]:
-                if rnd.random() < 0.65:
-                    wood(t0 + (s + rnd.uniform(-0.7, 0.7)) * B / 4, m + rnd.choice((0, 0, 1, -1)), 0.24, rnd.uniform(-0.8, 0.8))
+                wood(t0 + (s + rnd.uniform(-0.7, 0.7)) * B / 4, m + rnd.choice((0, 0, 1, -1)), 0.24, rnd.uniform(-0.8, 0.8))
         pad(t0, BAR, CH[r], 0.022, 900)
-    elif 16 <= bar < 18:  # the far-off reward, almost nothing
-        st = range(16) if bar == 16 else range(8)
-        for s in st:
-            if s % 8 == 0:
-                kick(t0 + s * B / 4, 0.55)
-        pad(t0, BAR if bar == 16 else 2 * B, CH[r], 0.022, 600)
-        if bar == 17:
-            drop(t0, r, 8, 16)
-    elif bar == 18:
+    elif bar == 8:
+        groove(t0, r, 0.3)
+    elif bar == 9:
+        groove(t0, r, 0.3, range(8)), drop(t0, r, 8, 16)
+    elif bar == 10:  # the phone wins
         drop(t0, r, wub=True)
-    elif bar < 21:  # the leg: sixteenths that will not sit down
-        groove(t0, r, 0.75)
-        for s in range(16):
-            pluck(t0 + s * B / 4, CH[r][s % 3] + 12, 0.17 if s % 4 == 0 else 0.11, 0.6 * (-1) ** s, 2300, 0.12)
-    elif bar < 23:  # channel one: drifting
-        groove(t0, r, 0.25), hook(t0, r, mallet(0.18), lambda s: s < (9 if bar == 21 else 4))
-    elif bar < 25:  # channel two: fidgeting
-        for s in (0, 3, 6, 10, 11, 14):
-            kick(t0 + s * B / 4, 1.0), reese(t0 + s * B / 4, r, B / 4 * 0.9, 0.6, 700)
+    elif bar == 11:  # 12 AM: the line again
+        groove(t0, r, 0.8), hook(t0, r, mallet(0.3), lambda s: s < 9)
+    elif bar == 12:  # 1 AM: the leg
+        groove(t0, r, 1.0)
         for s in range(32):
             hat(t0 + s * B / 8, 0.12 if s % 4 else 0.2)
-        snare(t0 + B, 0.6), snare(t0 + 3 * B, 0.6)
         for s in range(16):
-            pluck(t0 + s * B / 4, CH[r][s % 3] + 12, 0.14, 0.6 * (-1) ** s, 2000, 0.12)
-    elif bar < 27:  # channel three: the phone wins
-        drop(t0, r, to=16 if bar == 25 else 12)
-    elif bar < 30:  # locked in: for once the whole band is on the same line
-        drop(t0, r, wub=bar == 28)
-        for s in range(16):
-            pluck(t0 + s * B / 4, (CH[r][0], CH[r][2], CH[r][1] + 12, CH[r][2])[s % 4] + 12, 0.08, 0.6 * (-1) ** s, 3000, 0.2)
-    elif bar == 30:
-        drop(t0, r, to=12)
-    else:  # still on page one
-        hook(t0, 41, mallet(0.36), lambda s: s < 7)
-dream(6.2 * BAR, 1.8, 0.085), dream(21 * BAR, 2, 0.1)
-for bar, g in ((4, 0.6), (17.5, 1.0), (25, 0.5), (27, 0.9)):
+            pluck(t0 + s * B / 4, CH[r][s % 3] + 12, 0.15, 0.6 * (-1) ** s, 2300, 0.12)
+    elif bar == 13:  # rounds get shorter
+        drop(t0, r), roll(t0 + 3 * B, 4, 0.4)
+    elif 14 <= bar < 16:  # everything at full volume, climbing
+        drop(t0, r + 0, 0, 16 if bar == 14 else 12, wub=bar == 14), arp(t0, r, 0.12, 16 if bar == 14 else 12, 3400)
+    if 11 <= bar < 14:
+        stab(t0, B * 0.5, CH[r], 0.05, 2000)
+    if bar == 16:  # head on the book: only the clock, far away
+        pad(t0 + B, 3 * B, CH[43], 0.016, 420)
+    if 17 <= bar < 19:  # 8 AM
+        pad(t0, BAR, CH[r], 0.03, 1300)
+        for i, m in enumerate((70, 74, 77, 82)):
+            chime(t0 + i * B, m if bar == 17 else m - 1 if i == 0 else m, 0.13, 0.4 * (-1) ** i)
+        if bar == 18:
+            for k in range(4):
+                kick(t0 + k * B, 0.45 + 0.1 * k)
+    elif 19 <= bar < 21:  # down, and into the blood
+        groove(t0, r, 0.4, cut=460), pad(t0, BAR, CH[r], 0.022, 1000), arp(t0, r, 0.06, cut=1500)
+    elif 21 <= bar < 23:  # the enzyme cuts: snips on the off-beats
+        groove(t0, r, 0.6, cut=600), arp(t0, r, 0.09, cut=2000), pad(t0, BAR, CH[r], 0.02, 1200)
+    elif 23 <= bar < 26:  # synapse: it fills up
+        k = bar - 23
+        groove(t0, r, 0.6 + 0.15 * k, cut=560 + 160 * k), arp(t0, r, 0.09 + 0.02 * k, cut=1800 + 600 * k), hook(t0, r, mallet(0.16 + 0.07 * k), lambda s: s < (6, 11, 13)[k]), pad(t0, BAR, CH[r], 0.022, 1100 + 300 * k)
+    elif 26 <= bar < 29:  # the thought holds: the whole line, for the first time
+        drop(t0, r, wub=bar == 28), arp(t0, r, 0.08, cut=3000)
+    elif 29 <= bar < 34:  # 10 AM: easy, on the beat, every line finished
+        groove(t0, r, 0.75, cut=760), hook(t0, r, mallet(0.34)), pad(t0, BAR, CH[r], 0.026, 1700)
+        if bar != 31:
+            arp(t0, r, 0.07, cut=2600)
+        if bar in (31, 32):
+            stab(t0 + 1.5 * B, B * 0.4, CH[r], 0.04, 1700), stab(t0 + 3 * B, B * 0.4, CH[r], 0.04, 1700)
+    elif bar == 34:  # last page
+        drop(t0, 34, to=12), [chime(t0 + (3 + i / 4) * B, m, 0.13, 0.5 * (-1) ** i) for i, m in enumerate((74, 77, 82, 86))]
+    elif bar == 35:  # it wears off
+        groove(t0, 43, 0.3), hook(t0, 43, mallet(0.26), lambda s: s < 9), pad(t0, BAR, CH[43], 0.024, 900)
+    elif bar == 36:
+        hook(t0, 43, mallet(0.32), lambda s: s < 6), pad(t0, 2 * B, CH[43], 0.02, 600)
+        for k in (0, 2):
+            kick(t0 + k * B, 0.55)
+dream(4.1 * BAR, 0.95, 0.1), dream(11 * BAR, 1, 0.09)
+for bar, g in ((2, 0.6), (9.5, 1.0), (11, 0.7), (14.5, 1.0), (19, 0.5), (20.5, 0.6), (26, 1.0), (29, 0.6), (34, 0.7)):
     boom(bar * BAR, g)
-for a, b in ((12, 14.2),):  # every other cell
-    for x in np.arange(a * BAR + 0.5, b * BAR, 0.055):
+for a, b, g in ((6, 7.9, 0.1), (13.9, 16.1, 0.15)):  # every other cell
+    for x in np.arange(a * BAR, b * BAR, 0.05):
         d = tt(0.05)
-        put("fx", x + rnd.uniform(0, 0.04), np.sin(2 * np.pi * rnd.uniform(400, 1700) * d) * np.exp(-d * 90), 0.1, rnd.uniform(-0.9, 0.9))
-d = tt(1.1)  # thought lost: the tape runs down
-put("synth", 13.4 * BAR, fade(flt(synth.saw(1, np.cumsum(hz(72) * 2 ** (-2.4 * d)) / SR), "low", 1500) * np.exp(-d * 1.6), 0.01, 0.2), 0.16)
-for i in range(3):  # the phone, on the desk
-    d = tt(0.24)
-    put("fx", 14.5 * BAR + 0.42 + 0.34 * i, fade(flt(np.sign(np.sin(2 * np.pi * 155 * d)), "low", 900)), 0.42)
-for x, f in ((15.2, 1318), (15.27, 1760)):
-    d = tt(0.7)
-    put("fx", x * BAR, np.sin(2 * np.pi * f * d) * np.exp(-d * 7), 0.16)
-riser(16.4 * BAR, 1.1 * BAR, 0.9), roll(16.75 * BAR, 3, 0.7), riser(26.5 * BAR, 0.5 * BAR, 0.6)
-loud = lambda s: 70 <= s < 84 or 100 <= s < 123
-master(sys.argv[1], ducking([s for s in range(128) if not 56 <= s < 64 and s < 123], lambda s: 0.72 if loud(s) else 0.4))
+        put("fx", x + rnd.uniform(0, 0.04), np.sin(2 * np.pi * rnd.uniform(400, 1900) * d) * np.exp(-d * 90), g, rnd.uniform(-0.9, 0.9))
+for bar, m, g in ((7.0, 74, 0.16), (15.75 + 0.0, 79, 0.24)):  # the tape runs down: thought lost, and later the whole night
+    d = tt(1.2)
+    put("synth", bar * BAR, fade(flt(synth.saw(1, np.cumsum(hz(m) * 2 ** (-2.6 * d)) / SR), "low", 1700) * np.exp(-d * 1.5), 0.01, 0.2), g)
+boom(16.0 * BAR, 1.0)
+buzz(8 * BAR + 0.36), buzz(31 * BAR + 0.16)
+for k in range(6):  # jaws closing, one molecule at a time
+    d = tt(0.05)
+    put("fx", 20.5 * BAR + 1.42 + 0.42 * k, flt(rnd.standard_normal(len(d)), "high", 3500) * np.exp(-d * 120), 0.3, 0.3 * (-1) ** k), chime(20.5 * BAR + 1.45 + 0.42 * k, (82, 86, 89, 94, 89, 86)[k], 0.07)
+riser(8.8 * BAR, 0.7 * BAR, 0.8), riser(13 * BAR, 1.5 * BAR, 0.9), riser(25 * BAR, BAR, 1.0), roll(25.5 * BAR, 2, 0.6)
+quiet = set(range(63, 69)) | set(range(88, 92)) | set(range(145, 148))
+loud = lambda s: 38 <= s < 63 or 104 <= s < 139
+master(sys.argv[1], ducking([s for s in range(148) if s not in quiet], lambda s: 0.7 if loud(s) else 0.42))

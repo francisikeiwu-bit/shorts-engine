@@ -13,7 +13,7 @@ const EP = {
   trauma: { mod: './trauma.mjs', at: [212, 304, 1], veil: [[8, 8, 26], (y) => 0.93 * smooth(300, 190, y) + 0.75 * smooth(540, 640, y)],
     paint: (s, car, u) => { if (card.k > 0.01) alarm(s, car, card.k, (((u + 10) * 56) % 64)); },
     lines: [() => title('WHY YOUR BRAIN', 118, 4, CREAM), () => title('REPLAYS', 156, 5, CREAM), () => title('TRAUMA', 202, 8, RED)] },
-  adhd: { mod: './adhd.mjs', at: [219, 318, 1.25], veil: [[10, 14, 34], (y) => 0.94 * smooth(275, 180, y) + 0.8 * smooth(560, 640, y)],
+  adhd: { mod: './adhd.mjs', at: [233, 318, 1.18], veil: [[10, 14, 34], (y) => 0.94 * smooth(275, 180, y) + 0.8 * smooth(560, 640, y)],
     lines: [() => title("WHY YOU'VE READ", 122, 3, CREAM), () => title('THIS LINE', 152, 5, CREAM), (n) => title(n === 1 ? '1 TIME' : `${n} TIMES`, 198, 7, GOLD)], count: 6 },
   cocaine: { mod: './cocaine.mjs', at: [238, 392, 1.12], veil: [[26, 6, 44], (y) => 0.92 * smooth(265, 140, y) + 0.8 * smooth(520, 640, y)],
     paint: (s, club, u, pose) => { if (card.k > 0.01) flood(s, club, pose, card.k, Math.floor((u + 10) * 30)); },
