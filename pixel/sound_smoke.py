@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 import synth
-from synth import B, SR, climb, tumble, strings, curve, ride, seasick, sweep, balance, boom, bus, clap, ducking, fade, flt, hat, hz, keys, kick, lubdub, master, pad, put, reese, riser, roll, round_bass, saw, shaker, snap, snare, sub, tt, vox
+from synth import B, SR, climb, tumble, strings, scene, dirt, double, curve, ride, seasick, sweep, balance, boom, bus, clap, ducking, fade, flt, hat, hz, keys, kick, lubdub, master, pad, put, reese, riser, roll, round_bass, saw, shaker, snap, snare, sub, tt, vox
 
 BARS = 33
 BAR = 4 * B
@@ -78,7 +78,7 @@ busy = curve((0, 0), (4.5, 0.2), (7, 0.8), (10, 1), (12, 0.3), (14, 0.7), (17, 1
 dark = curve((0, 0), (13.5, 0), (16.5, 0.45), (20, 0.6), (22.5, 1), (24.5, 0.9), (26.5, 0.8), (28.5, 0.25), (30.5, 0), (33, 0))
 for s in range(33 * 16):
     b, k, t = s / 16, s % 16, sw(s)
-    if 24 <= b < 31:  # the way up, the stroke and the rain are written out below
+    if 13.5 <= b < 31:  # from the first craving to the rain every part has its own sound, written out below
         continue
     q = PLACE[s // 16] * 16 + k
     h, d, u, x = q % 32, drums(b), busy(b), dark(b)
@@ -110,6 +110,120 @@ for s in range(33 * 16):
         if p == q % 64:
             vox(t, m, dd * B / 4, 0.17 * hook(b), v, "o" if v != "o" else "a", 0.1)
             vox(t + 1.5 * B, m, dd * B / 4 * 0.7, 0.035 * hook(b), v, None, 0.7 * (-1) ** p)
+# 13.5-24.5: twenty years, one long climb. Each picture has its own band; a line of strings that only ever goes up, and a heart that keeps getting closer, tie them together.
+here = lambda s: (PLACE[s // 16] * 16 + s % 16,) + CH[(PLACE[s // 16] * 16 + s % 16) // 32]
+steps = lambda a, b: range(int(round(a * 16)), int(round(b * 16)))
+RISE = (60, 62, 65, 67, 70, 72, 75, 77, 80, 83, 86, 86)  # one note of the chord for every bar from 13 on
+
+
+def tune(s, g, up=0, long=1.0, scoop=1.5, to=None):
+    q = here(s)[0]
+    for p, m, dd, v in HOOK:
+        if p == q % 64:
+            vox(sw(s), m + up, dd * B / 4 * long, 0.17 * g, v, to or ("o" if v != "o" else "a"), 0.1, scoop)
+
+
+def wanting(a, b):
+    """More receptors, more hunger: the roof again with an itch in it."""
+    for s in steps(a, b):
+        q, root, notes = here(s)
+        h, k, t = q % 32, s % 16, sw(s)
+        if h in (0, 6, 10, 19, 22, 28):
+            kick(t, 0.95 if h in (0, 10) else 0.72)
+        if h in (8, 24):
+            snare(t, 0.48), snap(t, 0.5)
+        hat(t, 0.14 if k % 2 == 0 else 0.07)
+        for p, m, dd in LINE:
+            if p == h:
+                round_bass(t, root + m, dd * B / 4 * 0.95, 0.52, 2)
+        if h in (0, 7, 12, 20, 26):
+            keys(t, notes, B * 0.8, 0.075)
+        if k % 4 == 2:
+            keys(t, (notes[3] + 13,), 0.16, 0.05)
+        tune(s, 0.8)
+
+
+def craving(a, b):
+    """Nothing but the want: a clock, two notes that rub, a heart."""
+    for s in steps(a, b):
+        q, root, notes = here(s)
+        k, t = s % 16, sw(s)
+        hat(t, 0.17 if k % 2 == 0 else 0.08)
+        if k % 8 == 0:
+            kick(t, 0.95), snap(t + B, 0.45)
+        if k % 4 == 0:
+            round_bass(t, root + (12 if root < 32 else 0) + (k % 8 == 4), B * 0.9, 0.5), reese(t, root + (12 if root < 32 else 0) + (k % 8 == 4), B * 0.9, 0.3, 500)
+        if k % 4 == 2:
+            keys(t, (notes[2], notes[2] + 1, notes[2] + 6), 0.2, 0.085)
+        tune(s, 0.6, -12, 1.3, 2.5, "u")
+        if s >= b * 16 - 8 and k % 2 == 0:
+            snare(t, 0.2 + 0.03 * (k % 8))
+
+
+def years(a, b):
+    """A year, ten, twenty: a lighter, a breath, and more of everything each time."""
+    for s in steps(a, b):
+        i, k, t = (s - int(a * 16)) // 8, (s - int(a * 16)) % 8, sw(s)
+        q, root, notes = here(s)
+        p = i / 5
+        low = root + (12 if root < 32 else 0)
+        if k in (0, 3) or i > 1 and k == 6 or i > 3 and k % 2 == 0:
+            kick(t, 1.0 if k == 0 else 0.75)
+        if k == 4 or i > 2 and k == 7:
+            snare(t, 0.42 + 0.12 * p), snap(t, 0.4), clap(t, 0.2 * p)
+        hat(t, 0.11 + 0.07 * p)
+        if k % 2 == 0:
+            round_bass(t, low, B * 0.45, 0.45), reese(t, low, B * 0.45, 0.2 + 0.35 * p, 480 + 600 * p)
+        if k == 0:
+            boom(t, 0.25 + 0.06 * i), keys(t, notes, 1.7 * B, 0.08)
+        if k % 4 == 2:
+            keys(t, (notes[3] + 1, notes[3] + 13), 0.16, 0.05 + 0.02 * p)
+        tune(s, 1.0 - 0.25 * p, 0, 1 + 0.3 * p, 1.5 + 2 * p)
+
+
+def badblood(a, b):
+    """Thick blood: half the speed, twice the weight."""
+    for s in steps(a, b):
+        q, root, notes = here(s)
+        k, t = s % 16, sw(s)
+        if k in (0, 3, 8, 11):
+            kick(t, 1.05)
+        if k in (4, 12):
+            snare(t, 0.5), clap(t, 0.25)
+        hat(t, 0.16 if k % 2 == 0 else 0.1)
+        if k % 4 == 0:
+            reese(t, root + 12 + (k == 12), B * 0.95, 0.62, 800 + 300 * (s / 16 - a))
+        if k % 8 == 0:
+            keys(t, notes, 1.8 * B, 0.075)
+        tune(s, 0.7, -12, 1.4, 3.5, "u"), tune(s, 0.4, 0, 1.2, 3)
+
+
+def rupture(a, b):
+    """The plaque swells, gives, and the clot grows: the bass keeps shifting its weight, the feet double when it bursts."""
+    for s in steps(a, b):
+        q, root, notes = here(s)
+        k, t, p = s % 16, s * B / 4, (s / 16 - a) / (b - a)
+        burst = s >= 22.5 * 16
+        if k % 4 == 0 or burst and k % 2 == 0 or not burst and k == 14:
+            kick(t, 1.05 if k % 4 == 0 else 0.75)
+        if k % 8 == 4:
+            snare(t, 0.55), clap(t, 0.25 + 0.15 * p)
+        hat(t, 0.15 + 0.05 * p)
+        if k % 2 == 0:
+            reese(t, root + (12 if root < 30 else 0) + (0, 0, 1, 0, 3, 0, 4, 1)[k // 2], B * 0.46, 0.62 + 0.06 * p, 700 + 900 * p)
+        if k % 8 == 0:
+            keys(t, notes, 1.6 * B, 0.06)
+        tune(s, 0.7, 0, 1.3, 3)
+
+
+scene(13.5, 15.5, wanting), scene(15.5, 17, craving, lead=0.25), scene(17, 20, years), scene(20, 21.5, badblood, lead=0.5), scene(21.5, 24.5, rupture)
+for s in steps(13.5, 24.5):  # the line that only goes up
+    p, t = (s / 16 - 13.5) / 11, s * B / 4
+    m = RISE[s // 16 - 13]
+    if s % 16 == 0 or s == int(13.5 * 16):
+        strings(t, m, (BAR if s % 16 == 0 else BAR / 2) * 0.97, 0.02 + 0.05 * p, 1600 + 2600 * p)
+    if p > 0.32 and s % 2 == 0 or p > 0.72:
+        strings(t, m + (s % 4 == 2) * (p > 0.72), B / 4 * 0.6, 0.02 + 0.04 * p, 2000 + 4000 * p)
 # 24-24.5: half a bar on G that leans into what follows
 def lean(b0):
     for k in range(8):
@@ -129,10 +243,11 @@ def sing(a, b, g, up=0, slur=0.0, first=0):
             vox(t, m + up - slur * i, dd * B / 4 * (1 + slur), 0.17 * g, "u" if slur and i > 3 else v, "o" if v != "o" else "a", 0.1)
 
 
-lean(24)
 # 24.5-26.5: the words come out wrong, and the bass climbs a step at a time to G
 climb(24.5 * BAR, 8, (36, 37, 39, 31), ((60, 63, 67, 70), (61, 65, 68, 72), (63, 67, 70, 74), (59, 65, 68, 74)), 0.9)
 sing(24.5, 26.5, 0.8, 0, 0.12)
+for q in range(98, 106):  # the feet do not let go while it climbs
+    kick((q + 0.5) * B, 0.7), clap((q + (q % 2 == 0) * 0) * B, 0.25 if q % 2 else 0)
 # 26.5-28: the stroke, in the home key, everything at once
 RIFF = (36, 36, 39, 36, 41, 36, 42, 43)
 for s in range(int(26.5 * 16), 28 * 16):
@@ -167,15 +282,17 @@ for i in range(9):  # molecules clicking in, on the beat
     put("synth", at(7.25) + i * B / 2, fade(np.sin(2 * np.pi * hz((72, 75, 79, 82, 84, 87, 91, 94, 96)[i]) * x) * np.exp(-x * 12)), 0.1, 0.5 * (-1) ** i)
 for i in range(3):  # a year, ten, twenty
     spark(at(17 + i) + 0.05), breath(at(17 + i) + 0.25, 0.6, 0.16)
-riser(at(8), BAR, 0.4), boom(at(9), 0.6), boom(at(17), 0.45), riser(at(21), BAR, 0.6), boom(at(22), 0.8), boom(at(28.5), 0.8)
-for q in range(98, 124):  # a heart on the beat, from the clot to the fall
-    lubdub(q * B, 0.55 * float(curve((24.5, 0.2), (26, 0.7), (28, 0.4), (28.6, 0.9), (31, 0.15))(q / 4)))
+riser(at(8), BAR, 0.4), boom(at(9), 0.6), riser(at(21.5), BAR, 0.7), boom(at(22.5), 0.7), boom(at(28.5), 0.8)
+for q in range(54, 124):  # a heart, further off or nearer, from the first craving to the fall
+    lubdub(q * B, 0.6 * float(curve((13.5, 0.05), (15.6, 0.6), (17, 0.35), (20, 0.8), (24, 1), (26.5, 1), (28, 0.5), (28.6, 0.9), (31, 0.15))(q / 4)))
 pad(at(9), 3 * BAR, (68, 72, 75), 0.014, 2400), pad(at(22), 6.5 * BAR, (48, 55, 60), 0.018, 800)
 n = tt(2.8 * BAR)
 put("fx", at(28.3), fade(flt(rnd.standard_normal(len(n)), "band", [900, 5200]), 0.6, 0.6), 0.045)  # rain
-sweep(curve((0, 11000), (13.5, 11000), (16.5, 4000), (19, 6500), (22.5, 10000), (24.5, 8000), (26.4, 15000), (28.2, 15000), (28.7, 1800), (29.8, 1800), (31, 11000), (33, 11000)), "synth", "bass")
-seasick(curve((0, 0), (22, 0), (25.5, 0.35), (28, 0.45), (28.5, 0.2), (30.5, 0), (33, 0)), "synth")
-ride(curve((0, 0.92), (22, 0.95), (24.5, 0.92), (26.5, 1.05), (28.4, 1.05), (28.6, 0.95), (33, 0.92)), "synth", "bass")
+sweep(curve((0, 11000), (13.5, 11000), (15.4, 5000), (17, 3800), (20, 7000), (21.5, 7000), (24.5, 12000), (26.4, 15000), (28.2, 15000), (28.7, 1800), (29.8, 1800), (31, 11000), (33, 11000)), "synth", "bass")
+seasick(curve((0, 0), (9, 0), (11, 0.15), (12, 0), (14, 0), (17, 0.2), (20, 0.35), (24.5, 0.5), (26.5, 0.7), (28.2, 0.7), (29, 0.3), (30.8, 0), (33, 0)), "synth", "bass")
+double(curve((0, 0), (15, 0), (17, 0.1), (20, 0.3), (24.5, 0.5), (26.5, 0.75), (28.2, 0.75), (29, 0.4), (31, 0), (33, 0)), "synth")
+dirt(curve((0, 0), (13.5, 0), (17, 0.15), (20, 0.45), (24.5, 0.75), (26.5, 0.95), (28.4, 0.95), (28.8, 0.05), (33, 0)), "synth", "bass")
+ride(curve((0, 0.84), (13.5, 0.82), (17, 0.8), (18.5, 0.68), (19.9, 0.62), (20.2, 0.88), (21.5, 0.88), (22.6, 0.8), (24.5, 0.88), (26.4, 1.14), (28.4, 1.14), (28.8, 0.98), (33, 0.84)), "kick", "synth", "bass")
 left = curve((0, 1), (26.5, 1), (28.3, 0.7), (28.8, 0.35), (30, 0.35), (31, 1), (33, 1))(np.arange(synth.N) / SR / BAR)
 for name in ("synth", "fx"):  # one side of the sound goes quiet, slowly
     bus[name][:, 0] *= left

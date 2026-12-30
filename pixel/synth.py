@@ -394,3 +394,43 @@ def strings(t0, m, d, g, cut=3600):
     for j, det in enumerate((0.994, 1.0, 1.006)):
         o = 2 * ((ph * det + 0.3 * j) % 1) - 1
         put("synth", t0, fade(flt(o, "low", cut) * np.minimum(1, x * 28), 0.006, 0.07), g, 0.6 * (j - 1))
+
+
+def scene(a, b, play, tail=0.09, lead=0.0):
+    """Play one part of the story and let go of it at bar b: its notes ring for a blink past the line and then stop, so nothing sounds on top of the next part. Write each part on the shared chords and tune, so the ear hears one piece that changes clothes.
+    play(a, b) writes the part. lead: this many bars early its tune and chords (no drums, no bass) already fade in over the last part, in the same key and on the same beat, so the two sing together on purpose."""
+    kept = {k: v.copy() for k, v in bus.items()}
+    for v in bus.values():
+        v[:] = 0
+    play(a - lead, b)
+    i, j, r, z = int(a * 4 * B * SR), int(b * 4 * B * SR), int(0.012 * SR), int(tail * SR)
+    env = np.zeros(N)
+    env[max(0, i - r):j] = 1
+    end = env[j:j + z]
+    end[:] = np.linspace(1, 0, z)[:len(end)] ** 1.5
+    if i - r > 0:
+        env[i - r:i] = np.linspace(0, 1, r)
+    soft, h = env.copy(), int((a - lead) * 4 * B * SR)
+    if lead:
+        soft[h:i] = np.maximum(soft[h:i], np.linspace(0, 0.8, i - h))
+    for k in bus:
+        bus[k][:] = kept[k] + bus[k] * (soft if k == "synth" else env)[:, None]
+
+
+def dirt(f, *names):
+    """Overdrive along a curve from 0 (clean) to 1 (torn). The level stays about the same: only the tone breaks up."""
+    k = np.clip(f(_bars()), 0, 1)[:, None]
+    for n in names:
+        ref = np.percentile(np.abs(bus[n]), 98) + 1e-9
+        hot = np.tanh(bus[n] / ref * (1 + 7 * k)) * ref * (1 - 0.45 * k)
+        bus[n] = bus[n] * (1 - k) + hot * k
+
+
+def double(f, *names, late=0.115, lean=0.45):
+    """Hearing double along a curve from 0 to 1: a second copy, a little late, wandering in pitch by up to lean semitones, on the other side of the head."""
+    k, t = np.clip(f(_bars()), 0, 1), np.arange(N) / SR
+    p = np.arange(N) - (late + lean * 0.0595 / (2 * np.pi * 0.37) * (1 + np.sin(2 * np.pi * 0.37 * t))) * SR
+    for n in names:
+        old = bus[n].copy()
+        for c in (0, 1):
+            bus[n][:, c] = old[:, c] * (1 - 0.2 * k) + 0.7 * k * np.interp(p, np.arange(N), old[:, 1 - c], left=0)

@@ -47,16 +47,20 @@ and TikTok, through Buffer. Francis does not review them first
 16. Shorts about drugs or things that go wrong end in a specific, named pathology, with each organ stage explained on the way.
     Other shorts need not.
 17. The sound was made for this version of the picture (`short.sh` refuses a different length).
-18. The soundtrack builds to a real climax, and every change on the way is seamless (Francis 2026-12-30, 16:13 and 17:09).
-    The build: the first two thirds sit a little lower, then 1.5 to 2 bars climb (`climb`), then the climax is its own section
-    with its own drums, bass and high strings, in the home key and the loudest, busiest part of the short.
-    The seams: the music may change a lot, but the old part stops where the new one starts (skip its bars in the loop, never
-    play over it). A change comes at the end of a phrase, on a downbeat, after a build, a half bar of pickup or a run down
-    (`tumble`). The bass walks up into the new key note. No gaps, no slowing beats, no cut in the middle of the tune.
-    The ending: after the climax the tune comes back low, finishes its phrase, and leads into the loop.
-    Run `python pixel/joins.py sound.wav`: the peak must be on the climax scene and at least 1.8 times the usual energy; no HOLE,
-    no LEVEL jump over 6 dB. GROOVE flags are fine only where a planned section starts. A swung beat shows GRID flags all through.
-    Copy `sound_nye.py` or `sound_smoke.py`. The one Francis loved for following its story is `sound_stomach.py`.
+18. Every part of the story has its own sound, and the parts flow into each other (Francis 2026-12-30, 16:13, 17:09, 18:47, 18:49).
+    One beat all the way through is wrong; so are parts that stop dead or play over each other by accident.
+    Own sound: write one small band per scene (`scene` in `pixel/synth.py`): sober, high or drunk (clearly bent: late feet, slurred
+    tune, `seasick`, `double`), craving, the years, the damaged organ, the crisis. If he hears voices, we hear voices.
+    One piece: all scenes play the same chords and the same tune at the same beat, so each can hand over to the next. A new part may
+    sing over the end of the last one (`lead`) when it is in key and meant as harmony. Otherwise the old part lets go at the line.
+    Proportional build: the climb starts at the first repeat, not on the last night. Every week, year and organ is a step louder, busier
+    and more torn (`dirt`) than the one before, with a new step on every cut of the montage. The named pathology is the loudest.
+    The ending: a run down (`tumble`), the tune once more, low, then the loop.
+    Check: `python pixel/joins.py sound.wav` (no HOLE, no LEVEL jump over 6 dB; the climax holds the loudest bar; GROOVE flags at scene
+    changes and GRID flags on swung or drunk beats are fine) and `python pixel/tone.py sound.wav 0,6,8.5,...` with the bar where each
+    scene starts: "torn" and level must climb step by step from the first repeat to the crisis, and drunk or high must be far more
+    off-pitch than sober.
+    Copy `sound_nye.py`, `sound_smoke.py` or `sound_weed.py`. The one Francis loved for following its story is `sound_stomach.py`.
 
 ## 4. Queue it
 - `upload_asset` with the exact file size, `curl -X PUT --data-binary @file URL`, then `create_post` with `customScheduled`.
