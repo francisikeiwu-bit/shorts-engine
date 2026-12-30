@@ -18,6 +18,9 @@ Everything is drawn by code: no image files, no paid services.
 - `nightcard.mjs`: the same for the sleep film, 10 s widescreen, dissolving into the film's first frame
 - `short.sh NAME sound out.mp4`: the finished short in one command: title card, episode, loop and sound, sized for posting. `docs/DAILY_SHORTS.md` is the daily routine
 - Shorts are drawn on a 396 x 704 canvas and scaled to 1080 x 1920. Labels are laid out in the middle 360 x 640, which is what tall phones show
+- `tale.mjs`: a short as a list of shots. A cut from a person to the inside of the body dives into the part shown next, and the way back comes out of it; the part comes from the shot's `where`, or `area:` when that has no body word. Inside shots show a small body map with a dot at the place
+- `props.mjs`: food, drink and other held items (`ITEM`), lit and outlined like the people. `holding(kind, k)` takes one from the resting hand (0) to the lips (1); spread its `hands` and `carry` into `figure`. `eaten` removes bites, `crumbs` drops crumbs
+- `coffee`, `stomach`, `nye`, `weed`, `molly`, `smoke`, `shroom`, `ket` (.mjs, each with a `sound_*.py`): the daily shorts, made with both. Copy one to start a new short
 - `synth.py`: shared synth kit; `sound_chronic.py`: the chronic soundtrack
 - `sound_cocaine.py`: its soundtrack and effects, synthesised (numpy, scipy)
 
