@@ -7,7 +7,7 @@ on:
         required: true
         default: samples
         type: choice
-        options: [samples, narrators, eleven_audition, short]
+        options: [samples, narrators, eleven_audition, short, night]
       short:
         description: "Video id (folder under videos/) when mode is short"
         required: false
@@ -22,8 +22,15 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg
-      - run: pip install "torch==2.5.1" --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -r requirements.txt -r requirements-voice.txt && python -m spacy download en_core_web_sm
+      - if: inputs.mode != 'night'
+        run: |
+          pip install "torch==2.5.1" --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt -r requirements-voice.txt && python -m spacy download en_core_web_sm
+      - name: Bedtime narration (one paid read)
+        if: inputs.mode == 'night'
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: pip install numpy soundfile pyyaml && python -m pixel.night_eleven out/night
       - name: Voice samples
         if: inputs.mode == 'samples'
         run: |
@@ -51,11 +58,13 @@ jobs:
           python -m engine.voice short "videos/${{ inputs.short }}"
           mkdir -p out && cp -r "videos/${{ inputs.short }}/audio" "videos/${{ inputs.short }}/timeline.json" out/
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: voice-${{ inputs.mode }}-${{ github.run_number }}
           path: out/
           retention-days: 30
       - name: Publish to the "previews" release (easy to open from GitHub)
+        if: inputs.mode != 'night'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

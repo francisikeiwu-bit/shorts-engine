@@ -1,332 +1,161 @@
-# A whole life in one brain, the sleep version. "== id" starts a shot; each line below is spoken, then a pause.
+# A whole life in one brain, the sleep version. "== id" starts a shot; a shot with no line is left to the music, the picture and its labels.
 == settle
-Hello. Settle in, and let your eyes grow heavy.
-There is nothing you need to remember tonight. Nothing you need to do.
-We are going to follow one brain, slowly, through a whole life. You can fall asleep at any point. The story will carry on without you, and it will not mind.
+Goodnight. This is a whole life, in one brain.
 == womb
 It begins in the dark.
-Warm water. No up, and no down. A slow, steady heart, somewhere above you.
-You are very small, and you are not waiting for anything.
 == climb
-Your brain is being built from the inside out.
-New cells are born deep down, near the middle, and then they climb. Each one holds on to a long, thin fibre, like a hand on a rope, and it goes up through the dark until it finds its place.
-The first to arrive settle low. The next ones pass quietly between them, and settle a little higher.
-Layer upon layer, night after night, with no one watching.
+New cells are born deep inside, and they climb.
 == climb2
-By the time they have finished, there will be billions of them.
-Most of these cells will stay with you for your whole life. The ones that settle tonight will still be there when you are eighty.
-They are in no hurry. They have all the time in the world.
+Most of them will stay with you for your whole life.
 == hear
-And then, one evening, there is something new. A sound.
-It comes through the wall, soft at the edges, as if it were wrapped in wool. It rises, and it falls, and it comes back again.
-You do not know that it is a voice. You do not know that it is a song. You only know that, when it comes, the dark feels a little smaller.
+Then, one evening, a sound. It is someone singing.
 == breath
-Then, one morning, the world changes.
-Until now your lungs have been full of water. With your very first breath, the air comes in, and the water slips away into the blood.
-Branch by branch, one tiny room after another fills with air. They look like bunches of grapes, each one wrapped in vessels finer than a hair.
-In. And out. You will do this more than half a billion times, and hardly notice.
+Your first breath.
 == arms
-You cannot see very far yet. Everything is soft and blurred.
-But a face, held close, is just near enough. This is your grandmother. She has been waiting a long time to meet you.
-She is singing. It is the same song that came through the wall.
+This is your grandmother. She is singing the same song.
 == cortex0
-Look inside, now. Here are the cells that climbed so far.
-Nearly all of them have arrived. They simply have not met each other yet.
-So they begin to reach. Every touch, every voice, every patch of warm light helps one cell find another.
-More than a million new connections every second. All of it silent. All of it while you sleep.
+Inside, the cells begin to reach for one another.
 == newsleep
-And you do sleep. Sixteen hours in a day, or more.
-A newborn brain does some of its best work with its eyes closed. Slow waves roll across it, like the sea coming in at night.
-Nothing is being asked of you. You are growing, and growing is enough.
+And you sleep. Growing is enough.
 == song0
-Here, just above the ear, is the part of you that listens.
-And here, a few small cells have begun to answer whenever they hear that song. They do not know why. They only know that it is familiar.
-We will leave them there for now, glowing quietly. We will come back to them.
+A few small cells have learned that song. We will come back to them.
 == step
-You are one year old, and the floor is a very interesting place.
-You stand. You sway. You take a step, and then another, with both arms held out to the air.
-And then you sit down, quite suddenly, on the rug. This is not a failure. This is simply how walking is made.
+You are one year old.
 == steps2
-A small child who is learning to walk will take more than two thousand steps in an hour, and fall about seventeen times.
-Seventeen times, you get up again. Nobody tells you to.
+You fall. You get up again.
 == cereb
-At the back of your brain, tucked underneath, there is a smaller brain, folded as finely as the pages of a book.
-It is called the cerebellum. In the first three months of your life, it doubled in size.
-Its work is to notice the difference between what you meant to do, and what you did. And then, very gently, to make that difference smaller.
+At the back, a smaller brain is learning how to balance.
 == purk
-These are its great cells, spread like trees in winter.
-Thousands and thousands of fine threads pass through the branches of each one. When a step goes wrong, a quiet signal climbs the trunk, and the tree adjusts itself.
-A little less on the left. A little sooner with the heel.
-And the next step is better. Not perfect. Only better.
 == myelin
-Further down, along the nerves that run to your legs, something else is happening.
-A bare nerve is slow. So small, patient cells reach out their arms, and wrap it, round and round, in soft white layers.
-It is a little like winding wool. When they have finished, the signal no longer has to walk the whole way. It can step, lightly, from gap to gap.
+Along the nerves to your legs, small cells wrap the wires in white.
 == arms1
-So one afternoon, you let go of the wall, and you cross the whole room.
-It is only ten steps. At the far end there is a red chair, and two arms held out, and that song again.
-You arrive.
+And one afternoon, you cross the whole room.
 == nap1
-In the afternoon you sleep, and the house grows quiet around you.
-While you rest, your brain goes back over the day. The same small patterns run again, softly, like someone humming while they put things away.
-The steps you took this morning are being folded, and kept.
+While you nap, those steps are folded away, and kept.
 == words
-You are four, and you are full of words.
-Here, towards the back, is a place that knows what they mean. Here, towards the front, is a place that builds them. And between the two runs a long, curved bridge.
-A few years ago, all of this was only sound. Now it is cat, and moon, and why.
+You are four, and full of words.
 == why
-Why is the sky up? Why do cats have tails? Why does the moon come with us in the car?
-Your grandmother answers every one. When she does not know, she says so, and the two of you wonder about it together.
-Some of the very best things a brain can do begin with not knowing.
+Why does the moon come with us in the car?
 == energy
-A brain this age is hungry.
-Around now, it uses close to half of all the energy your body has. More than your legs. More than your beating heart.
-It is why small children sleep so deeply. All day long, there has been a little fire burning behind their eyes.
 == hippo
-Now, here is a place shaped like a seahorse. It is called the hippocampus, and there is one on each side of your head.
-A moment comes in along this path. It travels round the first curl, and then across, and round the second.
-Most moments pass through and go on their way. That is as it should be. We are not meant to carry everything.
+Most moments pass through here, and go on their way.
 == hippo2
-But this one stays.
-It is not an important afternoon. There is a blue cup. There is rain at the window, and a red chair, and somebody humming.
-Almost everything before this has already slipped away. This is the first day that you will get to keep.
+But this one stays. Rain at the window, and somebody humming.
 == dark
-At bedtime, the room is large, and the wardrobe is not quite closed.
-You look at the gap. You are fairly sure that the gap is looking back.
+At bedtime, the wardrobe is not quite closed.
 == amyg
-There is a small shape, deep in the side of your brain, no bigger than an almond. It keeps watch.
-It would always rather be wrong than be late, and so it wakes before you have had time to think.
-The part of you that could say, hush, it is only a coat, is still very young.
+Something small, deep inside, keeps watch.
 == catreveal
-And then the door opens a little further. And out he comes.
-It was only the cat. It has always been only the cat.
-He turns around, once, and twice, and he settles at the end of your bed. Your breathing slows. So does his.
+It was only the cat.
 == read
-You are seven, and there are marks on the board.
-Last year these were only shapes. You look, and you look, and something quite small turns over.
-Moon.
+You are seven. These were only shapes, last year.
 == letters
-No one is born with a place in the brain for reading. There has not been time to grow one.
-So you make your own. You borrow a little patch that was good at faces and at corners, and you teach it letters.
-From here on, you will never again see a word and not read it. A door has opened, and it stays open.
+Moon.
 == bike
-There is a bicycle, and it is red. There is a hand on the back of the seat.
-You are wobbling, and you are talking, and you are telling her not to let go.
 She let go three trees ago.
 == bikecereb
-Back in the cerebellum, the winter trees are busy.
-A little to the left. A little to the right. Every wobble is a question, and every correction is an answer.
-And then, some time this summer, they grow quiet. They have it. You will be able to leave a bicycle in a shed for thirty years, and your body will still remember.
 == friend
-This is Tom. He lives at the end of the road, and he has a plaster on his knee.
-The two of you ride until the light goes orange, and then until the light goes blue. No one has called you in yet.
-You do not know that this is a day you will think of. You never do.
+This is Tom. He lives at the end of the road.
 == childsleep
-Tonight you sleep as deeply as you ever will.
-And now that the cells have gone quiet, the spaces between them open, just a little. Clear water moves along the outside of the vessels, and in among the cells.
-It carries away the dust of the day. All the small, used things. In the morning, you will not know that anyone has been.
+Tonight, clear water washes the day away.
 == teennight
-You are thirteen. It is late, and you are not tired, although you ought to be.
-Your clock is changing. The signal that says, it is night now, has begun to arrive an hour or two after it used to.
-It is not laziness. It is only that, for a few years, your night will start a little further on.
+You are thirteen, and your night begins a little later now.
 == hypo
-And in the middle of the brain, just above the roof of the mouth, a tiny group of cells has begun to pulse.
-They were busy when you were a baby, and then they went quiet for years. Now, at night, while you are sleeping, they start again. Once every hour or two. Like a lighthouse.
-Below them, a gland the size of a pea sees the light, and answers.
+In the middle of the brain, something starts to pulse, like a lighthouse.
 == hormone
-The answer goes out into the blood. It is a very small amount. It would hardly wet the end of a pin.
-But it goes everywhere. Past every bone, and every hair, and every part of you.
-It does not push. It only knocks, and says, it is nearly time.
 == bone
-Near the ends of your bones, there are soft places, where the cells are stacked like coins.
-At night, they divide. They swell, and they lengthen, and slowly they turn to bone.
-You go to bed one height, and you get up very slightly another. Your mother makes a pencil mark on the door frame, and says nothing, and looks at it for quite a long time.
+You go to bed one height, and wake up very slightly another.
 == mum13
-One day, you find that you can look her straight in the eye.
-You say that you are fine. You are not quite fine. She knows, and she lets you have it anyway.
-Feelings have become very large this year. The part of you that can hold them is growing too. It is only taking a little longer.
+You say that you are fine. She lets you have it.
 == prune
-When you were small, your brain made far more connections than it would ever need.
-Now it goes around, like a gardener at the end of summer. The paths you walk on are kept, and made stronger. The paths that no one uses are allowed to fade.
-Nothing is being lost that you were still using. It is only making room.
+The paths you use are kept. The others are allowed to fade.
 == love
-You are seventeen, and it is the end of the summer. The park is the same park.
-Tom is telling you something about the swings. You have heard it before.
-And you notice that you are not listening to the words at all. You are only listening to him.
+You are seventeen. Tom is telling you something about the swings.
 == vta
-Deep in the middle of your brain, a small cluster of cells has woken up.
-It sends its light forward along an old, old path. It is the same path that lit up for milk, and for warm rooms, and for that song.
-Nothing is wrong with you. Your brain has just picked a person.
+Your brain has just picked a person.
 == synapse
-Here is the end of a single nerve, very close up. And here is the next one, waiting.
-They never quite touch. There is always a small gap between them. And so the message has to cross it, like a little boat.
-It lands. It is taken in. And then, quietly, it is carried home again.
 == heart17
 Your heart has heard about it too.
-It is beating a little harder than it needs to. It has nothing to run from. It is only happy to be there.
-It has been with you all this time, since before you had a name.
 == firstkiss
-He asks if you are cold. You say that you are not cold.
-You both look at the swings for a while.
-It is getting dark, and neither one of you is going home.
+It is getting dark, and neither of you is going home.
 == leave
-You are twenty-six. There is a suitcase in the hall.
-Your grandmother is in the red chair, waving, as if you were a ship. Your mother has packed you a sandwich, although you are only going on the train.
-You say that you will be back soon. You mean it.
+You are twenty-six. You say that you will be back soon.
 == city26
-The city is very bright, and it does not seem to sleep.
-There are new friends, and long evenings, and somebody's roof. There are lights strung along a wire. There is always one more story, and then there is one more after that.
-And high above it all, if you remember to look, is the same moon that used to follow the car.
+The same moon is here, too.
 == pfc
-Just behind your forehead, the last part of your brain is almost finished.
-It is the part that waits. The part that thinks twice, and weighs one thing against another. It has been under construction for a quarter of a century.
-The builders are packing up now. They have left it very tidy.
+Behind your forehead, the last part is almost finished.
 == white26
-All through your brain, the long white cables have been thickening, year after year.
-They join the front to the back, and the left to the right. Around the end of your twenties, there will be more of them than there have ever been, or will ever be again.
-On a quiet night, you can almost feel it. Everything in you is talking to everything else.
 == sleep26
-You do go to bed, in the end.
-Outside, there is a siren, a long way off, and then there is not. The rain has started. You are warm.
-Whatever it was that you did not finish today will still be there tomorrow. It is quite all right to leave it where it is.
+Whatever you did not finish will still be there tomorrow.
 == chair
-You are thirty-one, and it is winter. The red chair is empty.
-Everything else in the room is just as it was. The lamp. The piano. The marks on the door.
-You stand there for a while, and no one hurries you.
+You are thirty-one. The red chair is empty.
 == grief
-Your brain made a map of the world a long time ago, and she was in it.
-Every morning, very gently, it still expects her. It looks towards the chair. And then it learns again.
-This is not a fault. It is what love looks like, from the inside, when there is nowhere for it to go.
+Every morning, your brain still expects her. And then it learns again.
 == cry
-So you cry a little. That is all right. That is what it is for.
-The breath catches, and then it lengthens. The shoulders come down. The body knows how to do this. It has always known.
+The body knows how to do this.
 == memgran
-And here, in the seahorse, she is quite safe.
-There is a blue cup. There is rain at the window. There is a red chair, and somebody humming.
-Whenever you remember her, these same cells light up again, a little like the first time. You do not have to look for her. You only have to be quiet.
+And here, she is quite safe.
 == held
-Your mother comes and stands beside you.
-Neither of you says anything. After a while, she puts her arm around you, and you lean.
-When we are held, something in the body lets go. The breathing slows. The heart slows down. You stay like that for a long time.
+Your mother comes, and stands beside you.
 == baby34
-You are thirty-four. It is three o'clock in the morning, and there is somebody new.
-Her name is Ida. She is eleven days old, and she would like you to know that she is awake.
+You are thirty-four, and there is somebody new. Her name is Ida.
 == parent
-Your brain has been getting ready for this.
-It has changed its shape a little, in the places that read a face and know a voice. Out of all the sounds in the city, you would wake for this one.
-You did not learn how. You simply became someone who does.
+Out of all the sounds in the city, you would wake for this one.
 == oxy
-You hold her against your chest, and you wait.
-Skin against skin. A warm, slow signal goes out into the blood, yours and hers. It says, there is no danger here. It says, you can put that down now.
-Her fists open. One, and then the other.
 == hum
-And without thinking about it, you begin to hum.
-You do not know where the tune came from. You could not say who taught it to you.
-But she is listening. She has gone quite still.
+And without thinking, you begin to hum.
 == gold
-Do you remember the small cells that we left glowing?
-Here they are. Thirty-four years, and nobody has switched them off. They have been here through the bicycles, and the city, and the long winter. They were only waiting to be asked.
+Here they are. The small cells that we left glowing.
 == mumknows
-Your mother is standing at the door, in her dressing gown.
-She knows that song. She does not say anything. She only leans against the frame, next to all those pencil marks, and listens until it is finished.
+Your mother knows that song.
 == tomhome
-Tom has fallen asleep in his chair, with his glasses on, and a book open on his chest.
-The cat, who is a different cat now, but just as certain of himself, has fallen asleep on the rug.
-One by one, the lights go out along the street. Everyone you love is asleep. You could be, too.
+Everyone you love is asleep.
 == late47
-You are forty-seven, and it is raining, and you are still at your desk.
-There is always a little more to do. You have been tired for so long that it has started to feel like weather.
-It is all right. We are not going to stay here for long.
+You are forty-seven, and it is raining.
 == cort
-There is a signal that the body sends when it needs to be ready. It is a good signal. It was made for minutes.
-But it has been going out for months. The vessels are held a little tight. The heart is a little quick. No one has told them that they can stop.
 == branches
-And here, behind your forehead, some of the branches have drawn in.
-They have not died. They are only folded, the way a flower folds when it gets cold.
-They are waiting for it to be safe.
+Some of the branches have drawn in. They are only folded.
 == fine47
-Ida is thirteen. She says that she is fine.
-You know that sentence. You have used it yourself, in this same room, by that same door.
-And so you do what your mother did. You let her have it. And you leave the lamp on.
+Ida says that she is fine. You leave the lamp on.
 == swing47
-If you go out late enough, the park is empty.
-You sit down on the bench, by the old swings, and you let the rain fall on you for a while. This is about the lowest part of the road. A great many people have sat just here, at just this age, and thought that it was only them.
-From here, although you cannot see it yet, the path begins to go up.
+From here, the path begins to go up.
 == walk52
-You are fifty-two. It started with a walk to the gate.
-It was just to the gate, and back again. And then one day it was past the gate, and round by the trees.
-There is no hurry in it. One foot. And then the other. You have known how to do this since you were one.
+You are fifty-two. One foot, and then the other.
 == grow52
-Every time you walk, a little more blood finds its way down into the seahorse.
-And something quiet happens there. Slowly, over a year, in a place that usually grows smaller, it grows. Only by a little. Only by about two in a hundred.
-It can still do that. It could always do that.
+And something small begins to grow again.
 == unfold
-And the folded branches open.
-Not all at once. A little on the good days. A little when you sleep. A little when somebody makes you laugh, and you forget to stop.
-Rest is not the opposite of the work. Rest is where the mending is done.
+The folded branches open.
 == bench52
-You sit with Tom, on the bench in the park, and you say it out loud. I was not fine.
-He nods. He says, I know. And then he says, I am glad that you told me.
-When we give a feeling its name, the small watchful almond, deep in the brain, begins to settle. It only wanted someone to have noticed.
+You tell Tom that you were not fine. He says, I know.
 == piano
-One Sunday, you sit down at the old piano, and you try to find that tune.
-It is not that note. It is not that one, either.
-And then your fingers know, and there it is. It has been in this room the whole time.
+It is not that note. And then, there it is.
 == sleep52
 You sleep better now.
-The slow waves come in, long and even, one behind the other. The gaps open. The clear water moves.
-Somewhere in the house a clock is ticking, and you have stopped counting.
 == words68
-You are sixty-eight, and you have more words than you have ever had.
-You have been picking them up for all these years, like shells. Ember. Mercy. Tide. Enough.
-Now and then one of them hides from you for a while. You do not chase it. It comes back in its own time, usually when you are doing the dishes.
+You are sixty-eight, and you have more words than ever.
 == slow68
-The signals travel a little more slowly now. The soft white wrapping has worn thin in places, like the knees of a favourite pair of trousers.
-But they still arrive. They take the longer way round, and they see more on the way.
-There is no prize for being quick.
+They take the longer way round.
 == calm68
-And something else has changed, so gently that you almost missed it.
-The bad days weigh a little less. Your brain has started to choose. It lingers on the kind things, and it lets the others go by, like boats that belong to someone else.
-You did not have to try. It simply comes, with the years, the way silver comes into the hair.
+The bad days weigh a little less.
 == sea68
-You and Tom have come to live near the sea.
-In the evening, you walk down, and you stand where the sand is firm. The water comes in. The water goes out.
-You have known him for more than sixty years. He is telling you something about the swings.
+The water comes in. The water goes out.
 == breathsea
-Your breath has found the same pace as the waves.
-In, and the small rooms fill. Out, and they empty.
-There is nothing at all that you need to hold on to.
 == ida68
-Ida calls on Sundays. She tells you all about her week.
-She asks you a great many questions. Why, she says. And why was that? And when you do not know, you say so, and the two of you wonder about it together.
+Ida calls on Sundays. She asks you why.
 == eighty
-You are eighty. The red chair has come with you. You find that it fits you very well.
-Some of the names have gone. Some of the afternoons have closed their doors, quietly, behind them.
-You do not mind as much as you thought you would. The room is warm, and the lamp is on.
+You are eighty. The red chair fits you very well.
 == map80
-This is your brain tonight.
-It is a little smaller than it was, and the folds are a little wider. It has been a good house, and it has been lived in.
-And look. Here, just above the ear. There is a light on.
+Some of the lights have gone out. But look. This one is on.
 == gold80
-Music is among the very last things to leave us.
-They are the same small cells. They heard it through a wall, before you had a name. They heard it from the red chair, and in the small hours, and under your own hands.
-They are still here. They still know every note.
+They still know every note.
 == ida80
-There is somebody at the door. It is Ida, and she is carrying something, very carefully, as if it were full to the brim.
-He is nine days old. He cannot see very far yet. But a face, held close, is just near enough.
+Ida is at the door, with somebody new.
 == sing80
-She puts him into your arms. And you do not have to think.
-You sing.
+And you sing.
 == newcells
-And inside a very new brain, where everything is still dark and soft, a few small cells turn towards the sound.
-They do not know that it is a voice. They do not know that it is a song. They only know that the dark feels a little smaller.
+In a very new brain, a few small cells turn towards the sound.
 == sea80
-The tide is coming in now, very slowly.
-The water comes in. The water goes out. There is no one to be, and nowhere to go.
 == end1
-Your own brain has been listening to this. All those cells that climbed so far, before you were born. They are all still there, and they are ready to rest.
-In a little while, the spaces between them will open, and the clear water will come, and it will carry off the day.
-You can let it.
+All your own cells are ready to rest, too.
 == end2
-The lamp is low. The house is quiet.
 Goodnight.
