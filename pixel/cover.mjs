@@ -1,5 +1,5 @@
 // Title card covers for BrainXplain videos, drawn from the same scenes as the episodes.
-// node pixel/cover.mjs <first|firstTiktok|years|adhd|life> out.png     (6 px per art pixel: 2160 x 3840 for Shorts and TikTok, 3840 x 2160 for `life`)
+// node pixel/cover.mjs <first|firstTiktok|years|adhd|trauma|life> out.png     (6 px per art pixel: 2160 x 3840 for Shorts and TikTok, 3840 x 2160 for `life`)
 // Apps crop covers: everything that matters stays inside the middle 3:4 (art rows 80 to 560).
 import { spawnSync } from 'node:child_process';
 import { Buf, text, textW, tone, clamp, lerp, smooth, noise, fbm, bayer, hex } from './lib.mjs';
@@ -8,6 +8,7 @@ import { makeClub } from './club.mjs';
 import { makeHeart } from './heart.mjs';
 import { brain } from './avatar.mjs';
 import { makeStudy } from './study.mjs';
+import { makeCar } from './car.mjs';
 import { person, headPoint, CAST } from './cast.mjs';
 
 const SC = 6;
@@ -98,6 +99,18 @@ const make = {
     veil([10, 14, 34], (x, y) => 0.94 * smooth(275, 180, y) + 0.8 * smooth(560, 640, y));
     brand(88); title("WHY YOU'VE READ", 122, 3, CREAM);
     title('THIS LINE', 152, 5, CREAM); title('6 TIMES', 198, 7, GOLD);
+  },
+  /** Headlights on a night road, and the alarm in her brain already ringing. */
+  trauma() {
+    const car = makeCar(), s = car.draw(3.7, { road: 3.7, rt: 3.7, beam: 0.86, brace: 1, wide: 1 }), RED = [255, 70, 30];
+    const t = new Buf(180, 180), f = brain(t, { k: 0.45, s: 1.4, stem: false }), [cx, cy] = car.point(38, -82).map(Math.round), [x, y] = [cx - 7, cy + 8];
+    for (let r = 50; r <= 98; r += 16) for (let a = 0; a < 900; a++) for (let w = 0; w < 2; w++) s.mix(cx + Math.cos(a / 900 * 6.2832) * r + w, cy + Math.sin(a / 900 * 6.2832) * r, [255, 96, 60], 0.95 - r / 125);
+    for (let v = 0; v < 180; v++) for (let u = 0; u < 180; u++) { const e = f(u, v), X = cx + u - 90, Y = cy + v - 88; if (e <= -5) continue; if (e > -1.6) { const i = (v * 180 + u) * 3; s.set(X, Y, [t.d[i], t.d[i + 1] * 0.8, t.d[i + 2] * 0.85]); } else s.set(X, Y, e > -3 ? P.ice : [16, 10, 44]); }
+    s.glow(x, y, 34, RED, 1, 6); s.glow(x, y, 14, [255, 200, 90], 0.9, 4);
+    for (let j = -6; j <= 6; j++) for (let i = -8; i <= 8; i++) { const q = Math.hypot((i * 0.92 + j * 0.38) / 7.5, (-i * 0.38 + j * 0.92) / 5); if (q < 1) s.set(x + i, y + j, q > 0.78 ? [120, 12, 24] : q > 0.45 ? [255, 120, 60] : [255, 244, 210]); }
+    shot(s, 212, 304, 1);
+    veil([8, 8, 26], (x, y) => 0.93 * smooth(300, 190, y) + 0.75 * smooth(540, 640, y));
+    brand(88); title('WHY YOUR BRAIN', 118, 4, CREAM); title('REPLAYS', 156, 5, CREAM); title('TRAUMA', 202, 8, ['#5e0a22', '#dd2f3c', '#ff7a5c', '#ffe0c4'].map(hex));
   },
   /** The sleep film: one girl asleep at every age of her life, under one moon, one quiet thread through every head. Widescreen. */
   life() {
