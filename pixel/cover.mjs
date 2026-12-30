@@ -1,5 +1,5 @@
 // Title card covers for BrainXplain videos, drawn from the same scenes as the episodes.
-// node pixel/cover.mjs <first|years|adhd|life> out.png     (6 px per art pixel: 2160 x 3840 for Shorts and TikTok, 3840 x 2160 for `life`)
+// node pixel/cover.mjs <first|firstTiktok|years|adhd|life> out.png     (6 px per art pixel: 2160 x 3840 for Shorts and TikTok, 3840 x 2160 for `life`)
 // Apps crop covers: everything that matters stays inside the middle 3:4 (art rows 80 to 560).
 import { spawnSync } from 'node:child_process';
 import { Buf, text, textW, tone, clamp, lerp, smooth, noise, fbm, bayer, hex } from './lib.mjs';
@@ -43,9 +43,20 @@ function strap(str, y, k, col) { const w = textW(str, k); c.rect((W - w) / 2 - 1
 
 const CREAM = ['#8a4a5e', '#f0b98c', '#ffe2b4', '#fffaf0'].map(hex), SOFT = ['#5c4470', '#e6b48c', '#ffd9a4', '#fff2d8'].map(hex), ICE = ['#24508c', '#59a6dc', '#b4e6fa', '#ffffff'].map(hex), GOLD = ['#8a3c0c', '#ff9d1c', '#ffd45a', '#fffbdc'].map(hex), RED = ['#5e0a22', '#dd2f3c', '#ff7a5c', '#ffe0c4'].map(hex);
 
+/** Swap bright specks for the middle tone around them. */
+function calm(b, x0, y0, x1, y1, r) {
+  const src = b.d.slice(), lum = (i) => src[i] * 0.3 + src[i + 1] * 0.55 + src[i + 2] * 0.15;
+  for (let y = Math.max(0, y0 | 0); y <= Math.min(b.h - 1, y1); y++) for (let x = Math.max(0, x0 | 0); x <= Math.min(b.w - 1, x1); x++) {
+    const near = []; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= y0 && X < b.w && Y < b.h) near.push((Y * b.w + X) * 3); }
+    near.sort((p, q) => lum(p) - lum(q)); const m = near[near.length >> 1], o = (y * b.w + x) * 3; if (lum(o) > lum(m) + 10) b.set(x, y, [src[m], src[m + 1], src[m + 2]]);
+  }
+}
+
 const make = {
+  /** First-use cover for TikTok: a neutral title, nothing that looks like powder. */
+  firstTiktok() { make.first(true); },
   /** The person at the peak, skull see-through: the reward pathway floods the brain with dopamine. */
-  first() {
+  first(tiktok = false) {
     const club = makeClub(), pose = { x: 256, y: 470, rot: 0.06, high: true };
     const s = club.draw(3.1, pose, { vivid: 1, beat: 1 }), KEY = [1, 2, 3], t = new Buf(180, 180);
     for (let i = 0; i < t.d.length; i += 3) t.d.set(KEY, i);
@@ -65,9 +76,13 @@ const make = {
     arc(N[0], N[1], -7); arc(N[1], N[2], 9);
     for (let i = 0; i < 520; i++) { const a = noise(i * 5.3, 1) * 13, r = Math.sqrt(noise(i * 2.9, 4)) * 92, u = 80 + Math.cos(a) * r, v = 78 + Math.sin(a) * r * 0.7; if (f(u, v) < 3) continue; const [x, y] = inHead(u, v); s.rect(Math.round(x), Math.round(y), 2, 2, P.dopamine[3 + (i & 1)]); if (i % 3 === 0) s.glow(x, y, 7, [255, 150, 30], 0.5, 2); }
     N.forEach(([x, y], n) => { const r = [11, 13, 16][n]; s.glow(x, y, r * 3.2, [255, 150, 30], 0.8, 5); for (let i = 0; i < 14; i++) { const a = i * 2.4 + n, q = Math.sqrt(i / 14) * r, X = x + Math.cos(a) * q, Y = y + Math.sin(a) * q * 0.85; for (let j = -4; j <= 4; j++) for (let p = -4; p <= 4; p++) { const d = Math.hypot(p, j); if (d < 4.4) s.set(X + p, Y + j, d > 3.3 ? P.dopamine[1] : P.dopamine[p + j < 0 ? 4 : 3]); } } });
+    if (tiktok) { // cheek glitter and counter flecks could pass for powder
+      const [gx, gy] = club.point(pose, -46, -10); calm(s, gx - 36, gy - 24, gx + 36, gy + 24, 4); calm(s, 0, club.COUNTER + 3, s.w - 1, s.h - 1, 5);
+    }
     shot(s, 238, 392, 1.12);
     veil([26, 6, 44], (x, y) => 0.92 * smooth(265, 140, y) + 0.8 * smooth(520, 640, y));
-    brand(88); title('YOUR FIRST LINE OF', 124, 3, CREAM); title('C*CAINE', 156, 7, ICE); title('FROM THE INSIDE', 220, 3, CREAM);
+    brand(88); if (tiktok) { title('WHAT', 116, 4, CREAM); title('C*CAINE', 156, 7, ICE); title('DOES TO YOUR BRAIN', 220, 3, CREAM); }
+    else { title('YOUR FIRST LINE OF', 124, 3, CREAM); title('C*CAINE', 156, 7, ICE); title('FROM THE INSIDE', 220, 3, CREAM); }
   },
   /** The heart years later: the main artery blocked, the muscle below it dying. */
   years() {
