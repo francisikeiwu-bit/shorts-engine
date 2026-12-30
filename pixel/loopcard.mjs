@@ -29,7 +29,13 @@ Object.assign(EP, {
     scene: (u) => cover0(u), lines: [() => title('WHAT YOUR BRAIN', 122, 3, CREAM), () => title('KEEPS', 152, 9, GOLD), () => title('FOR 80 YEARS', 224, 4, CREAM)], hop: 2 },
 });
 let heart; const squeeze = (b) => Math.exp(-((b / 0.13 - 0.7) ** 2)) + 0.4 * Math.exp(-((b / 0.1 - 2.6) ** 2));
-const [name, mode, when, dest] = process.argv.slice(2), ep = EP[name], { frame, DUR, cover: cover0 } = await import(ep.mod);
+EP.chronic2 = { ...EP.chronic, mod: './chronic2.mjs' };
+const [name, mode, when, dest] = process.argv.slice(2), RP = { CREAM, ICE, GOLD, RED };
+if (!EP[name]) { // episodes made with tale.mjs carry their own card: export const CARD = { at, lines: [[words, y, size, colour]], hop }
+  const { CARD } = await import(`./${name}.mjs`);
+  EP[name] = { mod: `./${name}.mjs`, high: true, same: true, scene: (u) => cover0(u), veil: [[10, 8, 22], (y) => 0.93 * smooth(300, 190, y) + 0.8 * smooth(560, 640, y)], ...CARD, lines: CARD.lines.map(([w, y, k, c]) => () => title(w, y, k, RP[c])) };
+}
+const ep = EP[name], { frame, DUR, cover: cover0 } = await import(ep.mod);
 const crop = (l) => { let y0 = LH, y1 = 0; for (let i = 0; i < l.a.length; i++) if (l.a[i] > 0) { const y = Math.floor(i / LW); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return { ...l, y0, y1 }; };
 const made = {}, sheet = (k, f) => (made[k] ??= crop(layer(LW, LH, f)));
 function lay(l, dy) { const by = BY * S + dy, bx = BX * S; for (let Y = Math.max(0, l.y0 * S + by); Y < Math.min(OH, (l.y1 + 1) * S + by); Y++) for (let X = bx; X < OW - bx; X++) { const i = Math.floor((Y - by) / S) * LW + Math.floor((X - bx) / S), a = l.a[i]; if (a > 0) { const q = (Y * OW + X) * 3; for (let j = 0; j < 3; j++) out.d[q + j] += (l.d[i * 3 + j] - out.d[q + j]) * a; } } }

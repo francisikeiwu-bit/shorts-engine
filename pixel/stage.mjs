@@ -18,7 +18,7 @@ export function cam(keys, t, w = 440, h = 740) {
   return { x: clamp(lerp(a[1], b[1], k), Math.min(w / 2, hw + 3), Math.max(w / 2, w - hw - 3)), y: clamp(lerp(a[2], b[2], k), Math.min(h / 2, hh + 4), Math.max(h / 2, h - hh - 4)), z };
 }
 /** Beat punch: the frame sets this and every camera leans in with it. */
-export const rig = { pump: 0, bulge: 0 }; // bulge swells the middle of the picture like a chest
+export const rig = { pump: 0, bulge: 0, stamp: null }; // bulge swells the middle of the picture like a chest
 /** Looping title card (loopcard.mjs sets it). k: how much of the cover is showing; shift: seconds the card adds after the last frame; x, y, z: the cover's framing. */
 export const card = { k: 0, shift: 0, x: 0, y: 0, z: 1, paint: null };
 export const lean = (c) => (card.k > 0 ? { x: lerp(c.x, card.x, card.k), y: lerp(c.y, card.y, card.k), z: Math.exp(lerp(Math.log(c.z), Math.log(card.z), card.k)) } : c);
@@ -45,6 +45,7 @@ export const small = { rect: (x, y, w, h, c) => out.rect(x + BX * S, y + BY * S,
 function hline(x0, y0, x1, y1, c) { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1)); for (let i = 0; i <= n; i++) hud.rect(Math.round(lerp(x0, x1, i / n)) + 1, Math.round(lerp(y0, y1, i / n)) + 1, 1, 1, P.dark, 0.7); for (let i = 0; i <= n; i++) hud.rect(Math.round(lerp(x0, x1, i / n)), Math.round(lerp(y0, y1, i / n)), 1, 1, c); }
 
 export function stamp(t, from, str, icon) {
+  if (rig.stamp) [from, str, icon] = rig.stamp; // a recap keeps one stamp over borrowed shots
   const n = Math.min(str.length, Math.floor((t - from) * 34)), x = 20, y = WIDE ? 22 : 44, w = 34 + textW(str, 2);
   hud.rect(x - 7, y - 6, w, 26, P.dark, 0.78); hud.rect(x - 7, y + 20, w, 2, P.amber);
   const tri = (ox) => { for (let i = 0; i < 7; i++) hud.rect(x + ox + i, y + i, 1, 14 - 2 * i, P.amber); };

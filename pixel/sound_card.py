@@ -18,11 +18,11 @@ from synth import B, SR, boom, flt, fade, lubdub, pad, pluck, riser, tt
 name, dest = sys.argv[1:3]
 C = 28 / 30  # the card, as in loopcard.mjs
 PRE = 1.5    # room before the loop point while the card is being written
-FRAMES = {"trauma": 2250, "adhd": 1800, "cocaine": 2194, "chronic": 3713, "song": 2138}[name]  # length of the episode's picture
+FRAMES = {"trauma": 2250, "adhd": 1800, "cocaine": 2194, "chronic": 3713, "chronic2": 1969, "song": 2138}.get(name, 0)  # length of the episode's picture
 taken, ep = {}, {"__name__": "episode"}
-if name == "chronic":  # two soundtracks already mastered one after the other: keep the finished sound and lay the card over it
+if name in ("chronic", "chronic2"):  # two soundtracks already mastered one after the other: keep the finished sound and lay the card over it
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run([sys.executable, str(HERE / "sound_chronic.py"), f"{tmp}/a.wav"], check=True)
+        subprocess.run([sys.executable, str(HERE / f"sound_{name}.py"), f"{tmp}/a.wav"], check=True)
         done = wavfile.read(f"{tmp}/a.wav")[1] / 32767
     n0, old = len(done), {k: np.zeros((len(done), 2)) for k in ("kick", "bass", "synth", "fx")}
     taken["duck"] = np.ones(n0)
@@ -34,10 +34,13 @@ else:
     for v in old.values():
         v[-int(0.06 * SR):] *= np.linspace(1, 0, int(0.06 * SR))[:, None]
 
+FRAMES = FRAMES or int(ep["DUR"] * 30 + 0.5)
 synth.start(PRE + C + 2.5, 5)
 ep["rnd"] = synth.rnd  # the episode's own instruments now play into the card
 L, S0 = PRE, PRE + C - 2 * B  # loop point; two beats before the episode starts
-if name == "trauma":  # rain and engine never stop; the tune's last pickup leads into its first note
+if "card" in ep:  # newer episodes write their own two beats
+    ep["card"](L, S0, C)
+elif name == "trauma":  # rain and engine never stop; the tune's last pickup leads into its first note
     ep["rain"](L - 0.12, C + 0.25, 0.15), ep["engine"](L - 0.1, C + 0.22, 0.3)
     riser(L - 0.6, 0.6, 1.5), boom(L, 0.75)
     ep["tune"](S0, lambda t, m, d: ep["radio"](t, m, d, 0.5), 32, frm=24)
@@ -46,7 +49,7 @@ if name == "trauma":  # rain and engine never stop; the tune's last pickup leads
 elif name == "cocaine":  # the club door opens for two beats, then shuts again
     riser(L - 0.7, 0.7, 1.4), boom(L, 0.8), synth.drone(L - 0.3, C + 0.4, 0.03, 700)
     synth.drop_bar(S0, 37, silent=range(8, 16))
-elif name == "chronic":  # the heart that stopped starts again, twice, badly
+elif name in ("chronic", "chronic2"):  # the heart that stopped starts again, twice, badly
     riser(L - 0.6, 0.6, 1.3), boom(L, 0.9), pad(L - 0.2, C + 0.3, synth.CHORDS[37], 0.045, 1100)
     for k in (0, 1):
         lubdub(L + k * B, 1.5), synth.reese(L + (k + 0.5) * B, 37, B * 0.45, 0.6, 700)

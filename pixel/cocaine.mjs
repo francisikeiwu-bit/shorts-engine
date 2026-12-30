@@ -189,13 +189,15 @@ const scenes = { club: () => (club ??= makeClub()), nose: () => (nose ??= makeNo
 const SHOTS = [[0, clubShot], [NOSE, noseShot], [BODY, bodyShot], [BRAIN, brainShot], [SYN, synShot], [LIT, brainShot], [SYS, bodyShot], [HEART, heartShot], [EYE, eyeShot], [BACK, clubShot], [FADE, synShot], [CRASH, clubShot]];
 // how hard the picture swells and leans in on the beat: more in the brain, more again at the synapse, most in the heart
 const PUNCH = [[0, 0.02, 0.008], [NOSE, 0.03, 0.01], [BODY, 0.04, 0.02], [BRAIN, 0.085, 0.026], [SYN, 0.05, 0.016], [DROP - 0.1, 0.125, 0.042], [LIT, 0.11, 0.034], [SYS, 0.05, 0.026], [HEART, 0.15, 0.06], [EYE, 0.05, 0.026], [BACK, 0.03, 0.034], [FADE, 0.07, 0.02], [CRASH, 0, 0]];
-function frame(t) {
+/** cut: leave out the wipe into the next shot, for a recap that jumps elsewhere. */
+function frame(t, cut) {
   const [, bulge, pump] = PUNCH.findLast(([at]) => Math.max(t, 0) >= at), hit = t >= HEART && t < EYE ? thump(t) : pulse(t); rig.bulge = bulge * hit; rig.pump = pump * hit;
   let i = SHOTS.length - 1; while (i && t < SHOTS[i][0]) i--;
   SHOTS[i][1](t, {});
   if (i === SHOTS.length - 1) { if (t < DUR - 0.75) stamp(t, FADE, '90 MINUTES', 'fast'); return; }
   if (t >= BACK && t < FADE) stamp(t, COKE, '20 MINUTES', 'fast');
-  const [at, next] = SHOTS[i + 1]; if (t > at - W) wipe(smooth(at - W, at, t), (o) => next(t, o)); // finishes exactly on the bar
+  const [at, next] = SHOTS[i + 1]; if (!cut && t > at - W) wipe(smooth(at - W, at, t), (o) => next(t, o)); // finishes exactly on the bar
 }
 if (process.argv[1]?.endsWith('cocaine.mjs')) await run(frame, DUR, process.argv.slice(2));
-export { frame, BAR, BEAT, DUR, pulse, scenes };
+const shotAt = (t) => SHOTS.findLast(([at]) => t >= at)[1];
+export { frame, shotAt, BAR, BEAT, DUR, pulse, scenes };

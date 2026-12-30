@@ -8,6 +8,7 @@ Everything is drawn by code: no image files, no paid services.
 - `stage.mjs`: camera, wipe, time stamps, event labels, anatomy tags, brackets, video output
 - `cocaine.mjs`: the single-use cocaine episode: scenario, route, whole body, brain, systemic effects, back to the person with a window onto the organ behind each reaction (`inset`), then it wears off
 - `chronic.mjs`: the same episode, a look at where the damage will happen, then weeks, months and years of use, ending in a heart attack
+- `chronic2.mjs`, `sound_chronic2.py`: the short cut that is posted: 15 seconds of the first time, then the chronic part. Change `CUTS` in both files together
 - `adhd.mjs`, `sound_adhd.py`: ADHD, part one; `study.mjs`: its bedroom and its person, seen whole; `network.mjs`: prefrontal network, signal against noise
 - `trauma.mjs`, `sound_trauma.py`: trauma: a night drive, how it is stored, a reminder three months later, and recovery; `car.mjs`: inside a car (rain, headlights, day) and its driver; `kitchen.mjs`: her kitchen by day, at 3 AM and in the flashback; `fear.mjs`: head from the side with thalamus, amygdala, hippocampus and prefrontal brake
 - `life.mjs` (widescreen, 10 minutes), `sound_life.py`, `narrate.py`: a whole life in one brain; `people.mjs` + `figure.mjs`: one family at every age; `sets.mjs`: places; `mind.mjs`, `tissue.mjs`: brain and tissue scenes

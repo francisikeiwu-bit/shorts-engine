@@ -124,7 +124,7 @@ function lastSniff(t) {
   if (t > TONIGHT + 0.95) brackets(286, 556, lerp(80, 40, smooth(0.95, 1.25, t - TONIGHT))); // the chest this time, not the nose
 }
 
-export { DUR };
+export { DUR, MAP, mapShot };
 export function frame(t) {
   if (t < MAP) return once(t);
   if (t < START) {

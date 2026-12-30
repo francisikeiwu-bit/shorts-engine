@@ -4,7 +4,7 @@ import { shade, LIGHT } from './people.mjs';
 
 export const W = 760, H = 400, FLOOR = 306;
 /** Paint surface colours once, then light them from one lamp or window. */
-function canvas(light, src, paint, { reach = 260, amb = 0.25 } = {}) {
+export function canvas(light, src, paint, { reach = 260, amb = 0.25 } = {}) {
   const b = new Buf(W, H), alb = new Float32Array(W * H * 3), sl = new Float32Array(W * H), em = new Uint8Array(W * H), L = LIGHT[light];
   const put = (x, y, c, s = 0, e = 0) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; const i = y * W + x; alb[i * 3] = c[0]; alb[i * 3 + 1] = c[1]; alb[i * 3 + 2] = c[2]; sl[i] = s; em[i] = e; };
   const box = (x, y, w, h, c, o = {}) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const e = Math.min(i, j, w - 1 - i, h - 1 - j); put(x + i, y + j, e < 1 ? c.map((v) => v * 0.35) : o.f ? o.f(i, j) : c, (i < 3 || j < 3 ? 0.4 : i > w - 4 || j > h - 4 ? -0.35 : 0) + (o.wood ? (Math.sin(j * 0.7 + 5 * noise(i * 0.02, j * 0.12)) > 0.5 ? -0.14 : 0.05) : 0)); } };
@@ -14,12 +14,12 @@ function canvas(light, src, paint, { reach = 260, amb = 0.25 } = {}) {
   return b;
 }
 const BOOKS = [[0.8, 0.3, 0.3], [0.3, 0.6, 0.75], [0.85, 0.7, 0.35], [0.45, 0.72, 0.5], [0.6, 0.45, 0.8]];
-const wallpaper = (c1, c2, T = 30) => (x, y) => { const u = ((x + (Math.floor(y / T) & 1) * T / 2) % T) - T / 2, v = (y % T) - T / 2; return Math.abs(u) + Math.abs(v) * 0.7 < 5 || Math.abs(Math.abs(u) - 6) + Math.abs(v + 3) < 2.4 ? c2 : c1; };
-const floor = (put, c, y0 = FLOOR) => { for (let y = y0; y < H; y++) for (let x = 0; x < W; x++) { const p = (y - y0) / (H - y0), row = Math.floor(Math.pow(p, 0.7) * 7), e = Math.abs(Math.pow(p, 0.7) * 7 - row) < 0.09, ox = (x - W / 2) / (0.75 + p * 0.5) + row * 97; put(x, y, e || Math.abs(ox % 92) < 1.2 ? c.map((v) => v * 0.5) : c, 0.1 + 0.3 * (noise(ox * 0.02, y * 0.4 + row * 9) - 0.5) + (y - y0 < 3 ? -0.5 : 0)); } };
+export const wallpaper = (c1, c2, T = 30) => (x, y) => { const u = ((x + (Math.floor(y / T) & 1) * T / 2) % T) - T / 2, v = (y % T) - T / 2; return Math.abs(u) + Math.abs(v) * 0.7 < 5 || Math.abs(Math.abs(u) - 6) + Math.abs(v + 3) < 2.4 ? c2 : c1; };
+export const floor = (put, c, y0 = FLOOR) => { for (let y = y0; y < H; y++) for (let x = 0; x < W; x++) { const p = (y - y0) / (H - y0), row = Math.floor(Math.pow(p, 0.7) * 7), e = Math.abs(Math.pow(p, 0.7) * 7 - row) < 0.09, ox = (x - W / 2) / (0.75 + p * 0.5) + row * 97; put(x, y, e || Math.abs(ox % 92) < 1.2 ? c.map((v) => v * 0.5) : c, 0.1 + 0.3 * (noise(ox * 0.02, y * 0.4 + row * 9) - 0.5) + (y - y0 < 3 ? -0.5 : 0)); } };
 export const WIN = { living: [60, 58, 156, 150], bed: [70, 52, 128, 120] };
 
 /** Window view: sky, trees and weather. season 0 spring, 1 summer, 2 autumn, 3 winter; night 0..1 */
-function windowView(b, t, [wx, wy, ww, wh], { season = 0, night = 0, rain = 0 }) {
+export function windowView(b, t, [wx, wy, ww, wh], { season = 0, night = 0, rain = 0 }) {
   const sky = season === 3 ? [[150, 164, 196], [196, 204, 222], [232, 230, 236]] : season === 2 ? [[120, 130, 176], [214, 160, 130], [250, 214, 160]] : [[92, 156, 214], [150, 204, 232], [226, 240, 236]], nk = [[10, 12, 40], [18, 26, 70], [40, 44, 100]];
   const leaf = [[150, 210, 120], [70, 150, 80], [224, 120, 44], [214, 222, 236]][season];
   for (let y = wy + 7; y < wy + wh - 7; y++) for (let x = wx + 7; x < wx + ww - 7; x++) {

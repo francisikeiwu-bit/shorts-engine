@@ -1,6 +1,7 @@
 # Daily BrainXplain shorts: make, check, queue
 
-Two shorts a day, 12 PM and 6 PM UK time, on YouTube and TikTok, through Buffer. Francis does not review them first
+Three shorts a day (12 PM, 3 PM and 6 PM UK time) through Saturday 2 January 2027, then two (12 PM and 6 PM) unless Francis
+says otherwise, on YouTube and TikTok, through Buffer. Francis does not review them first
 (2026-12-30), so the checks below stand in for that review. If a short fails any of them, leave its slot empty.
 
 ## 1. Before drawing
@@ -14,6 +15,7 @@ Two shorts a day, 12 PM and 6 PM UK time, on YouTube and TikTok, through Buffer.
 - First and last shot in the same place, so the ending can run back into the title card. Add the episode to `EP` in
   `pixel/loopcard.mjs`, its cover to `pixel/cover.mjs` and its length to `FRAMES` in `pixel/sound_card.py`.
 - Length: a minute, meaning 61 to 75 seconds with the title card (Francis 2026-12-30; TikTok's rewards programme needs more than 60).
+- A follow-up to an earlier video (repeated use, part two) recaps the first one in about 15 seconds at most.
 - Drug videos: show the act of taking it, but obscured and stylised (weed: a visibly "magic" brownie). Labels name the active
   chemical, censored where needed but still recognisable (C*CAINE). Same spelling in the caption and title.
 - Lay labels out in the 360 x 640 picture; `stage.mjs` adds the margin that tall phones crop.
@@ -29,6 +31,10 @@ Two shorts a day, 12 PM and 6 PM UK time, on YouTube and TikTok, through Buffer.
 6. Drug words censored; act obscured. No injury, self-harm or graphic distress shown.
 7. 1080 x 1920, 30 fps, under 100 MB, 61 to 75 seconds, peaks below -1 dBFS; nothing important within 5% of the sides.
 8. Biology matches the sources.
+9. Bodies are drawn correctly in every shot: one neck, two arms, joined limbs. Look at each person at full size (the first
+   ADHD short went out with two necks).
+10. The everyday scene builds to a real climax, the moment where it goes wrong or peaks for that person.
+11. It ends with a biological resolution: what settles, wears off, repairs or treats it, seen in the body, then the person.
 
 ## 4. Queue it
 - `upload_asset` with the exact file size, `curl -X PUT --data-binary @file URL`, then `create_post` with `customScheduled`.
