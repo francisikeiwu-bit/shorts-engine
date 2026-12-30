@@ -211,12 +211,12 @@ function wayIn(sh, way, u, T, lv) {
   if (way.kind === 'seen') { // the main picture is already the whole head: start outside it, then see through
     const w = way.mid ? 440 : 720, h = way.mid ? 740 : 420, main = cam([[-FADE, ...sc.from], [sh.dur - S0 + FADE, ...sc.to]], Math.max(-FADE, u - S0), w, h);
     drawPortrait(way, sh.id, u < 3.4 ? wide([[0, ...far(way)], [3.4, main.x, main.y, main.z]], u) : main); return; }
-  if (way.kind === 'womb') { const f = unborn(u, T); buf = RB; at = [f.head[0], f.head[1] + 6]; K = cam([[0, 370, 205, 1.12], [S0 * 0.35, 350, 200, 1.2], [S0 + 0.8, at[0], at[1], 6.5]], u, buf.w, buf.h); }
-  else if (way.kind === 'body') { [buf, at] = glassBody(way, sh.id, T); K = cam([[0, 360, 210, 0.92], [S0 * 0.42, 360, 210, 0.97], [S0 + 0.8, at[0], at[1], 7]], u, buf.w, buf.h); }
+  if (way.kind === 'womb') { const f = unborn(u, T); buf = RB; at = [f.head[0], f.head[1] + 6]; K = cam([[0, 370, 205, 1.12], [S0 * 0.25, 350, 200, 1.2], [S0 + 0.8, at[0], at[1], 3.8]], u, buf.w, buf.h); }
+  else if (way.kind === 'body') { [buf, at] = glassBody(way, sh.id, T); K = cam([[0, 360, 210, 0.92], [S0 * 0.3, 360, 210, 0.97], [S0 + 0.8, at[0], at[1], 3.6]], u, buf.w, buf.h); }
   else { const mid = way.mid; at = mid ? midSpot[way.spot] : SPOT[way.spot]; const glow = smooth(way.near ? 0.6 : 5, way.near ? 2.6 : 7, u), old = way.age >= 80 ? 1 : way.age >= 68 ? 0.5 : 0, src = mid ? head().draw(T * 0.3, { dim: 0.5 }) : side().draw(T, { old, dim: 0.5, busy: 0.2, on: way.spot === 'song' ? {} : { [way.spot]: ['gold', 0.85 * glow, 38] }, song: way.spot === 'song' ? glow : 0 });
     buf = mid ? VM : VB; buf.d.set(src.d); if (mid) buf.glow(at[0], at[1], 34, [255, 190, 90], 0.5 * glow, 6);
-    const c0 = mid ? [218, 262, 1.5] : [360, 210, 0.96], hold = way.near ? S0 * 0.4 : S0 * 0.6, o = way.out && SPOT[way.out], _ = o && (a0 = 2.8), end = [[hold, c0[0], c0[1], c0[2] * 1.03], [S0 + 0.8, at[0], at[1], 7]];
-    K = wide(way.near ? [o ? [0, o[0], o[1], 4] : [0, ...c0], ...end] : [[0, ...far(way)], [3.6, ...c0], ...end], u);
+    const c0 = mid ? [218, 262, 1.5] : [360, 210, 0.96], hold = way.near ? S0 * 0.22 : S0 * 0.5, o = way.out && SPOT[way.out], _ = o && (a0 = 2.8), end = [[hold, c0[0], c0[1], c0[2] * 1.03], [S0 + 0.8, at[0], at[1], mid ? 3.9 : 2.9]];
+    K = wide(way.near ? [o ? [0, o[0], o[1], 2.6] : [0, ...c0], ...end] : [[0, ...far(way)], [3.6, ...c0], ...end], u);
     if (!way.near) { a0 = 5.8; k = 1 - smooth(3.2, 5.8, u); if (k > 0) { drawPortrait(way, sh.id, K); if (k < 1) held2.set(out.d); } } }
   if (k < 1) project(buf, K, T * 0.5, { sway: 0 }); if (k > 0 && k < 1) for (let i = 0; i < out.d.length; i++) out.d[i] = lerp(out.d[i], held2[i], k);
   const [x, y] = toScreen(K, ...at), a = lv * smooth(a0, a0 + 1.2, u) * (1 - smooth(S0 - 1.9, S0 - 0.9, u)); wayLabel.x = null; if (a > 0.01) wayLabel = { a, x, y, z: K.z, way };
