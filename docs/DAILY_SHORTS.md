@@ -1,0 +1,53 @@
+# Daily BrainXplain shorts: make, check, queue
+
+Two shorts a day, 12 PM and 6 PM UK time, on YouTube and TikTok, through Buffer. Francis does not review them first
+(2026-12-30), so the checks below stand in for that review. If a short fails any of them, leave its slot empty.
+
+## 1. Before drawing
+- Project memory: `posting.md` (status, IDs), `shorts-log.md` (topics, people, places and soundtracks already used),
+  `body-brain-template.md`, `body-brain-format.md`, `title-cards.md`. Read the newest messages from Francis in the thread.
+- `list_posts` in Buffer: what is out, what is queued. Never post a video twice on one platform.
+- Pick topics from the backlog in `shorts-log.md`. Look up the biology (PubMed or PMC reviews) and note the sources in the log.
+
+## 2. Make it
+- Story, scenes and sound as in `pixel/README.md`. New person (age, build, hair, skin, clothes), new place, new tune.
+- First and last shot in the same place, so the ending can run back into the title card. Add the episode to `EP` in
+  `pixel/loopcard.mjs`, its cover to `pixel/cover.mjs` and its length to `FRAMES` in `pixel/sound_card.py`.
+- Length: a minute, meaning 61 to 75 seconds with the title card (Francis 2026-12-30; TikTok's rewards programme needs more than 60).
+- Drug videos: show the act of taking it, but obscured and stylised (weed: a visibly "magic" brownie). Labels name the active
+  chemical, censored where needed but still recognisable (C*CAINE). Same spelling in the caption and title.
+- Lay labels out in the 360 x 640 picture; `stage.mjs` adds the margin that tall phones crop.
+- `python pixel/sound_card.py NAME sound.wav`, then `pixel/short.sh NAME sound.wav out.mp4` (about 88 MB; Buffer takes up to 100).
+
+## 3. Check every one of these on the finished file
+1. Soundtrack: its own tune, not a re-key of an earlier one, and it follows the story.
+2. Dynamic and upbeat: something new on screen every few seconds, movement on the beat, no dead stretch.
+3. Annotated: anatomy and events labelled; every label finishes typing and stays long enough to read; none overlap or sit
+   on the wrong part. Look at stills from every shot, full size.
+4. Understandable without sound or background knowledge. Never says whether something is a theory or a fact.
+5. Title card moves at the start, and the last frame runs into the first in picture and sound.
+6. Drug words censored; act obscured. No injury, self-harm or graphic distress shown.
+7. 1080 x 1920, 30 fps, under 100 MB, 61 to 75 seconds, peaks below -1 dBFS; nothing important within 5% of the sides.
+8. Biology matches the sources.
+
+## 4. Queue it
+- `upload_asset` with the exact file size, `curl -X PUT --data-binary @file URL`, then `create_post` with `customScheduled`.
+- TikTok: `schedulingType: automatic`, `thumbnailOffset: 200` (the title card).
+- YouTube: `schedulingType: notification` (the free plan refuses automatic): type `short`, `categoryId` 27, title = caption.
+- Caption under 100 characters with three hashtags, no claims of treatment or diagnosis.
+- Free plan: 10 queued posts per channel.
+
+## 5. Afterwards
+Update `shorts-log.md` and `posting.md`, commit and push the episode code, and tell Francis in one or two lines what is queued.
+Check that the previous day's posts went out; report failures. If a plan limit stops the run, queue what passed and stop.
+
+## Shorts that lead to an hour-long film (one a week, in place of a normal short)
+- Made from clips of the film: 61 to 75 seconds, reframed to 9:16 with labels redrawn or kept whole, its own upbeat cut of the
+  sound, a title card and a loop. All the checks in part 3 apply. End on an open question that the film answers.
+- Francis uploads the films himself. Queue the short only once `posting.md` or a message from him says the film is public, and
+  name the film in the caption ("Full hour on the channel"). First one: "A whole life in one brain" version 2.
+- No film published: make a normal short instead.
+
+## Weekly numbers (Sunday evening)
+- Views, likes, comments and shares for each short on each app from Buffer. Compare shorts of similar age. Say what is missing.
+- Best and worst on each app, a guess at why, and the new order of the backlog in `shorts-log.md`.

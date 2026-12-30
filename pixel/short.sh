@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Build a finished short, title card and loop included, small enough to post: short.sh trauma sound.(wav|mp4) out.mp4
+# The sound is the output of sound_card.py, or an earlier finished video whose soundtrack is kept. Set MB for another file size.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd); name=$1; sound=$2; out=$3; tmp=$(mktemp -d); trap 'rm -r "$tmp"' EXIT
+dur=$(node --input-type=module -e "process.argv.splice(1, 0, 'x'); console.log((await import('$here/$name.mjs')).DUR)")
+export THREADS=1; step=${STEP:-6}
+jobs=("node $here/loopcard.mjs $name --head 3 $tmp/000.mp4") ; i=1
+last=$(python3 -c "import math; print(math.floor($dur) - 3)")
+for ((a = 3; a < last; a += step)); do b=$((a + step < last ? a + step : last)); jobs+=("node $here/$name.mjs --part $a $b $tmp/$(printf %03d $i).mp4"); i=$((i + 1)); done
+jobs+=("node $here/loopcard.mjs $name --tail $last $tmp/999.mp4")
+printf '%s\n' "${jobs[@]}" | xargs -P "$(nproc)" -I{} bash -c '{}'
+for f in "$tmp"/???.mp4; do echo "file $f"; done > "$tmp/list"
+secs=$(python3 -c "print($dur + 28 / 30)"); rate=$(python3 -c "print(min(12000, int(${MB:-88} * 8000 / $secs - 330)))")
+v="-c:v libx264 -preset medium -b:v ${rate}k -maxrate $((rate * 2))k -bufsize $((rate * 3))k -passlogfile $tmp/log -pix_fmt yuv420p -colorspace bt709"
+ffmpeg -v error -y -f concat -safe 0 -i "$tmp/list" $v -pass 1 -an -f null /dev/null
+if [[ $sound == *.wav ]]; then a="-c:a aac -b:a 320k -aac_tns 0 -aac_pns 0"; else a="-c:a copy"; fi
+ffmpeg -v error -y -f concat -safe 0 -i "$tmp/list" -i "$sound" -map 0:v -map 1:a $v -pass 2 $a -movflags +faststart "$out"
+want=$(python3 -c "print(round($dur * 30) + 28)"); got=$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of csv=p=0 "$out")
+[[ $want == "$got" ]] || { echo "expected $want frames, got $got: the loop would jump" >&2; exit 1; }

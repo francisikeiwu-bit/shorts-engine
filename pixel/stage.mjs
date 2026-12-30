@@ -4,13 +4,17 @@ import { Buf, clamp, lerp, smooth, text, textW } from './lib.mjs';
 import { P } from './palette.mjs';
 
 const WIDE = !!globalThis.WIDE; // set by wide.mjs for long-form videos
-export const FPS = 30, OW = WIDE ? 1920 : 1080, OH = WIDE ? 1080 : 1920, S = 3, LW = OW / S, LH = OH / S;
+// Tall phones crop the sides of a 9:16 video, so shorts are drawn on a canvas BX x BY art pixels bigger on every side and scaled to 1080 x 1920:
+// the picture and labels (laid out in LW x LH) sit inside the crop, and the scene carries on to the edge.
+export const FPS = 30, S = 3, BX = WIDE ? 0 : 18, BY = WIDE ? 0 : 32, LW = WIDE ? 640 : 360, LH = WIDE ? 360 : 640, OW = (LW + 2 * BX) * S, OH = (LH + 2 * BY) * S;
+/** Video filter from the canvas to the finished size. */
+export const FIT = WIDE ? '' : 'scale=1080:1920:flags=area:out_color_matrix=bt709';
 export const out = new Buf(OW, OH);
 
 /** Camera keys: [time, x, y, zoom], eased between keys and kept inside a w x h scene. */
 export function cam(keys, t, w = 440, h = 740) {
   let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
-  const [a, b] = [keys[i], keys[i + 1]], k = smooth(a[0], b[0], t), z = Math.exp(lerp(Math.log(a[3]), Math.log(b[3]), k)) * (1 + rig.pump), hw = LW / 2 / z, hh = LH / 2 / z;
+  const [a, b] = [keys[i], keys[i + 1]], k = smooth(a[0], b[0], t), z = Math.exp(lerp(Math.log(a[3]), Math.log(b[3]), k)) * (1 + rig.pump), hw = OW / S / 2 / z, hh = OH / S / 2 / z;
   return { x: clamp(lerp(a[1], b[1], k), Math.min(w / 2, hw + 3), Math.max(w / 2, w - hw - 3)), y: clamp(lerp(a[2], b[2], k), Math.min(h / 2, hh + 4), Math.max(h / 2, h - hh - 4)), z };
 }
 /** Beat punch: the frame sets this and every camera leans in with it. */
@@ -36,8 +40,8 @@ export function wipe(k, drawNext) {
   if (hw < OW / 2 - 6) for (const x of [OW / 2 - hw - 6, OW / 2 + hw]) { out.rect(x - 9, 0, 24, OH, P.ice, 0.3); out.rect(x, 0, 6, OH, P.cream); }
 }
 
-export const hud = { rect: (x, y, w, h, c, a = 1) => out.rect(Math.round(x * S), Math.round(y * S), Math.round(w * S), Math.round(h * S), c, a) };
-export const small = { rect: (x, y, w, h, c) => out.rect(x, y, w, h, c) }; // glyph pixels of 4 device pixels
+export const hud = { rect: (x, y, w, h, c, a = 1) => out.rect(Math.round((x + BX) * S), Math.round((y + BY) * S), Math.round(w * S), Math.round(h * S), c, a) };
+export const small = { rect: (x, y, w, h, c) => out.rect(x + BX * S, y + BY * S, w, h, c) }; // glyph pixels of 4 device pixels
 function hline(x0, y0, x1, y1, c) { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1)); for (let i = 0; i <= n; i++) hud.rect(Math.round(lerp(x0, x1, i / n)) + 1, Math.round(lerp(y0, y1, i / n)) + 1, 1, 1, P.dark, 0.7); for (let i = 0; i <= n; i++) hud.rect(Math.round(lerp(x0, x1, i / n)), Math.round(lerp(y0, y1, i / n)), 1, 1, c); }
 
 export function stamp(t, from, str, icon) {
@@ -86,7 +90,7 @@ export function tag(t, a, b, str, [tx, ty], side, ly) {
 /** Window onto the organ behind what the person is feeling: scene point (cx, cy) shown in a framed square, with a line to the body. */
 export function inset(t, a, b, src, [cx, cy], zoom, [tx, ty], bx = 14, by = 146, size = 104) {
   if (t < a || t > b - 0.05) return;
-  const g = smooth(a, a + 0.2, t), h = Math.round(size * g * S), x0 = Math.round(bx * S), y0 = Math.round((by + (size * (1 - g)) / 2) * S);
+  const g = smooth(a, a + 0.2, t), h = Math.round(size * g * S), x0 = Math.round((bx + BX) * S), y0 = Math.round((by + BY + (size * (1 - g)) / 2) * S);
   hline(bx + size, by + size / 2, tx, ty, P.ice);
   out.rect(x0 - 9, y0 - 9, size * S + 18, h + 18, P.dark); out.rect(x0 - 6, y0 - 6, size * S + 12, h + 12, P.ice);
   for (let y = 0; y < h; y++) for (let x = 0; x < size * S; x++) {
@@ -100,11 +104,11 @@ const encode = (args) => spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo',
 /** --still 1.2,4 prefix | --part a b out.mp4 (seconds) */
 export async function run(frame, dur, argv) {
   if (argv[0] === '--still') {
-    for (const s of argv[1].split(',').map(Number)) { const p = encode(['-frames:v', '1', `${argv[2]}${s}.png`]); frame(s); p.stdin.end(Buffer.from(out.d)); await new Promise((r) => p.on('close', r)); }
+    for (const s of argv[1].split(',').map(Number)) { const p = encode([...(FIT ? ['-vf', FIT] : []), '-frames:v', '1', `${argv[2]}${s}.png`]); frame(s); p.stdin.end(Buffer.from(out.d)); await new Promise((r) => p.on('close', r)); }
     return;
   }
   const a = Math.round(Number(argv[1]) * FPS), b = Math.min(Math.round(dur * FPS), Math.round(Number(argv[2]) * FPS));
-  const p = encode(['-c:v', 'libx264', '-preset', 'medium', '-crf', process.env.CRF || '17', '-threads', process.env.THREADS || '2', '-vf', 'scale=out_color_matrix=bt709', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', argv[3]]);
+  const p = encode(['-c:v', 'libx264', '-preset', 'medium', '-crf', process.env.CRF || '17', '-threads', process.env.THREADS || '2', '-vf', FIT || 'scale=out_color_matrix=bt709', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', argv[3]]);
   for (let f = a; f < b; f++) { frame(f / FPS); if (!p.stdin.write(Buffer.from(out.d))) await new Promise((r) => p.stdin.once('drain', r)); }
   p.stdin.end(); await new Promise((r) => p.on('close', r));
 }

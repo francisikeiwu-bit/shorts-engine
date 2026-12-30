@@ -4,7 +4,7 @@
 // node pixel/loopcard.mjs <trauma|adhd> --still -0.93,0,74.9 prefix  negative times are inside the card
 import { spawn } from 'node:child_process';
 import { clamp, lerp, smooth, BEAT, bayer } from './lib.mjs';
-import { FPS, OW, OH, S, LW, LH, out, card, project, wipe } from './stage.mjs';
+import { FPS, OW, OH, S, BX, BY, LW, LH, FIT, out, card, project, wipe } from './stage.mjs';
 import { makeHeart } from './heart.mjs';
 import { layer, title, brand, alarm, flood, CREAM, ICE, GOLD, RED } from './cover.mjs';
 
@@ -27,7 +27,7 @@ let heart; const squeeze = (b) => Math.exp(-((b / 0.13 - 0.7) ** 2)) + 0.4 * Mat
 const [name, mode, when, dest] = process.argv.slice(2), ep = EP[name], { frame, DUR } = await import(ep.mod);
 const crop = (l) => { let y0 = LH, y1 = 0; for (let i = 0; i < l.a.length; i++) if (l.a[i] > 0) { const y = Math.floor(i / LW); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return { ...l, y0, y1 }; };
 const made = {}, sheet = (k, f) => (made[k] ??= crop(layer(LW, LH, f)));
-function lay(l, dy) { for (let Y = Math.max(0, l.y0 * S + dy); Y < Math.min(OH, (l.y1 + 1) * S + dy); Y++) for (let X = 0; X < OW; X++) { const i = Math.floor((Y - dy) / S) * LW + Math.floor(X / S), a = l.a[i]; if (a > 0) { const q = (Y * OW + X) * 3; for (let j = 0; j < 3; j++) out.d[q + j] += (l.d[i * 3 + j] - out.d[q + j]) * a; } } }
+function lay(l, dy) { const by = BY * S + dy, bx = BX * S; for (let Y = Math.max(0, l.y0 * S + by); Y < Math.min(OH, (l.y1 + 1) * S + by); Y++) for (let X = bx; X < OW - bx; X++) { const i = Math.floor((Y - by) / S) * LW + Math.floor((X - bx) / S), a = l.a[i]; if (a > 0) { const q = (Y * OW + X) * 3; for (let j = 0; j < 3; j++) out.d[q + j] += (l.d[i * 3 + j] - out.d[q + j]) * a; } } }
 Object.assign(card, { x: ep.at[0], y: Math.max(ep.at[1], 324 / ep.at[2]), z: ep.at[2] });
 
 /** u: seconds from the start of the episode, so the card is -C..0. The tail passes u - C - DUR. */
@@ -37,7 +37,7 @@ const place = (u, n) => { const i = clamp((u + C + 0.52 - n * 0.1) / 0.24), o = 
 const stage = new Float32Array(OW * OH * 3);
 /** Split wipe from the picture on show to whatever `next` paints. */
 function openTo(q, paint) { stage.set(out.d); paint(); const next = out.d.slice(); out.d.set(stage); wipe(q, ({ x0, x1 }) => { for (let y = 0; y < OH; y++) out.d.set(next.subarray((y * OW + x0) * 3, (y * OW + x1) * 3), (y * OW + x0) * 3); }); }
-function shade(k) { const [col, f] = ep.veil; for (let y = 0; y < OH; y++) for (let x = 0; x < OW; x++) { const X = Math.floor(x / S), Y = Math.floor(y / S), v = clamp(f(Y, X)) * k; if (v <= 0) continue; const q = Math.min(1, Math.floor(v * 10 + bayer(X, Y)) / 10), i = (y * OW + x) * 3; for (let j = 0; j < 3; j++) out.d[i + j] += (col[j] - out.d[i + j]) * q; } }
+function shade(k) { const [col, f] = ep.veil; for (let y = 0; y < OH; y++) for (let x = 0; x < OW; x++) { const X = Math.floor(x / S) - BX, Y = Math.floor(y / S) - BY, v = clamp(f(Y, X)) * k; if (v <= 0) continue; const q = Math.min(1, Math.floor(v * 10 + bayer(X + BX, Y + BY)) / 10), i = (y * OW + x) * 3; for (let j = 0; j < 3; j++) out.d[i + j] += (col[j] - out.d[i + j]) * q; } }
 export function draw(t, tail) {
   const u = tail ? t - DUR - C : t, k = cover(u); card.shift = tail ? C : 0;
   if (!ep.scene) { card.k = k; card.paint = ep.paint; frame(t); if (k > 0) shade(k); }
@@ -49,9 +49,9 @@ export function draw(t, tail) {
   all.forEach(([id, f], i) => { const dy = place(u, 3 - i); if (dy !== null) lay(sheet(id, f), dy + (i === (ep.hop ?? 3) ? hop : 0)); });
 }
 const enc = (args) => spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `${OW}x${OH}`, '-r', `${FPS}`, '-i', '-', ...args], { stdio: ['pipe', 'inherit', 'inherit'] }), closed = (p) => new Promise((r) => p.on('close', r));
-if (mode === '--still') for (const s of when.split(',').map(Number)) { const p = enc(['-frames:v', '1', `${dest}${s}.png`]); draw(s, s > DUR / 2); p.stdin.end(Buffer.from(out.d)); await closed(p); }
+if (mode === '--still') for (const s of when.split(',').map(Number)) { const p = enc(['-vf', FIT, '-frames:v', '1', `${dest}${s}.png`]); draw(s, s > DUR / 2); p.stdin.end(Buffer.from(out.d)); await closed(p); }
 else {
   const tail = mode === '--tail', a = tail ? Math.round(when * FPS) : -FRAMES, b = tail ? Math.round(DUR * FPS) : Math.round(when * FPS);
-  const p = enc(['-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-threads', '2', '-vf', 'scale=out_color_matrix=bt709', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', dest]);
+  const p = enc(['-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-threads', '2', '-vf', FIT, '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', dest]);
   for (let f = a; f < b; f++) { draw(f / FPS, tail); if (!p.stdin.write(Buffer.from(out.d))) await new Promise((r) => p.stdin.once('drain', r)); } p.stdin.end(); await closed(p);
 }
