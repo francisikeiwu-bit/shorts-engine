@@ -69,7 +69,8 @@ and TikTok, through Buffer. Francis does not review them first
 - `upload_asset` with the exact file size, `curl -X PUT --data-binary @file URL`, then `create_post` with `customScheduled`.
 - TikTok: `schedulingType: automatic`, `thumbnailOffset: 200` (the title card).
 - YouTube: `schedulingType: notification` (the free plan refuses automatic): type `short`, `categoryId` 27, title = caption.
-- Caption under 100 characters with three hashtags, no claims of treatment or diagnosis.
+- Caption and YouTube title: 100 characters or less each, counting hashtags and spaces (Francis 2026-12-31). Count them with
+  `len()` before queueing. Three hashtags, no claims of treatment or diagnosis.
 - Free plan: 10 queued posts per channel.
 
 ## 5. Afterwards
