@@ -8,7 +8,8 @@ and TikTok, through Buffer. Francis does not review them first
 - Project memory: `posting.md` (status, IDs), `shorts-log.md` (topics, people, places and soundtracks already used),
   `body-brain-template.md`, `body-brain-format.md`, `title-cards.md`. Read the newest messages from Francis in the thread.
 - `list_posts` in Buffer: what is out, what is queued. Never post a video twice on one platform.
-- Pick topics from the backlog in `shorts-log.md`. Look up the biology (PubMed or PMC reviews) and note the sources in the log.
+- Take topics, titles and hook rules from `shorts-ideas.md` in order, then from the backlog in `shorts-log.md`. Three shorts marked
+  there are an approved 30 s trial (28 to 35 s; Francis 2026-12-31): the length rule below does not apply to those three only. Look up the biology (PubMed or PMC reviews) and note the sources in the log.
 
 ## 2. Make it
 - Story, scenes and sound as in `pixel/README.md`. New person (age, build, hair, skin, clothes), new place, new tune.
