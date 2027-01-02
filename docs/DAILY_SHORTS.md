@@ -17,7 +17,8 @@ and TikTok, through Buffer. Francis does not review them first
   `pixel/loopcard.mjs`, its cover to `pixel/cover.mjs` and its length to `FRAMES` in `pixel/sound_card.py`.
 - Length: a minute, meaning 61 to 75 seconds with the title card (Francis 2026-12-30; TikTok's rewards programme needs more than 60).
 - A follow-up to an earlier video (repeated use, part two) recaps the first one in about 15 seconds at most.
-- Drug videos: show the act of taking it, but obscured and stylised (weed: a visibly "magic" brownie). Labels name the active
+- Drug videos: show the act of taking it openly, as the first-use c*caine short does (Francis 2027-01-02, replaces "obscured").
+  Adults only; no doses, mixing, buying or injecting how-to. Labels name the active
   chemical, censored where needed but still recognisable (C*CAINE). Same spelling in the caption and title.
 - Lay labels out in the 360 x 640 picture; `stage.mjs` adds the margin that tall phones crop.
 - `python pixel/sound_card.py NAME sound.wav`, then `pixel/short.sh NAME sound.wav out.mp4` (about 88 MB; Buffer takes up to 100). If the last shot's scenery scrolls (a drive, clouds), set `TAIL=` to just before that shot starts, or the scenery jumps where the pieces join.
@@ -29,7 +30,7 @@ and TikTok, through Buffer. Francis does not review them first
    on the wrong part. Look at stills from every shot, full size.
 4. Understandable without sound or background knowledge. Never says whether something is a theory or a fact.
 5. Title card moves at the start, and the last frame runs into the first in picture and sound.
-6. Drug words censored; act obscured. No injury, self-harm or graphic distress shown.
+6. Drug words censored; the taking is clearly seen, with no how-to. No injury, self-harm or graphic distress shown.
 7. 1080 x 1920, 30 fps, under 100 MB, 61 to 75 seconds, peaks below -1 dBFS; nothing important within 5% of the sides.
 8. Biology matches the sources.
 9. Bodies are drawn correctly in every shot: one neck, two arms, joined limbs. Look at each person at full size (the first
