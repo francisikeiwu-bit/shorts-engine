@@ -8,7 +8,7 @@ import { FPS, OW, OH, S, BX, BY, LW, LH, FIT, out, card, project, wipe } from '.
 import { makeHeart } from './heart.mjs';
 import { layer, title, brand, alarm, flood, CREAM, ICE, GOLD, RED } from './cover.mjs';
 
-export const FRAMES = 28, C = FRAMES / FPS; // two beats
+export const FRAMES = Math.round(2 * BEAT * FPS), C = FRAMES / FPS; // two beats
 const EP = {
   trauma: { mod: './trauma.mjs', at: [212, 304, 1], veil: [[8, 8, 26], (y) => 0.93 * smooth(300, 190, y) + 0.75 * smooth(540, 640, y)],
     paint: (s, car, u) => { if (card.k > 0.01) alarm(s, car, card.k, (((u + 10) * 56) % 64)); },

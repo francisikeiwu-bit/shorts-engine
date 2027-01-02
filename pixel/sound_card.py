@@ -16,7 +16,8 @@ import synth
 from synth import B, SR, boom, flt, fade, lubdub, pad, pluck, riser, tt
 
 name, dest = sys.argv[1:3]
-C = 28 / 30  # the card, as in loopcard.mjs
+CARD = round(2 * B * 30)  # frames in the card, as in loopcard.mjs: two beats
+C = CARD / 30
 PRE = 1.5    # room before the loop point while the card is being written
 FRAMES = {"trauma": 2250, "adhd": 1800, "cocaine": 2194, "chronic": 3713, "chronic2": 1969, "song": 2138}.get(name, 0)  # length of the episode's picture
 taken, ep = {}, {"__name__": "episode"}
@@ -69,7 +70,7 @@ else:  # the counter clicks up to six, the riff turns round, the clock keeps goi
         ep["tock"](S0 + k * B, 0.2, k == 0)
     ep["reese"](L, 36, B * 0.9, 0.4, 520), ep["reese"](L + B, 36, B * 0.9, 0.4, 700)
 
-n, first = int(round((FRAMES + 28) / 30 * SR)), int(round(C * SR))
+n, first = int(round((FRAMES + CARD) / 30 * SR)), int(round(C * SR))
 keep = min(n0, n - first)
 pre, wrap = int(PRE * SR), int(1.5 * SR)
 bus = {}

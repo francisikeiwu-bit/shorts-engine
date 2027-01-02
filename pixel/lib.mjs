@@ -1,13 +1,16 @@
 // Tiny software pixel-art toolkit: every sprite, texture and glyph is drawn by code on a small canvas,
 // shaded with fixed colour ramps and enlarged with sharp edges. No browser and no image files needed.
 
+import { readFileSync } from 'node:fs';
 export const hex = (s) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
 export const ramp = (...cs) => cs.map(hex);
 export const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const smooth = (a, b, t) => { const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k); };
 export const TAU = Math.PI * 2;
-export const BEAT = 60 / 128; // every video is cut to 128 BPM
+/** RETIME=file.json re-cuts an episode to another tempo: { bpm, bars: { shot id: bars, or [bars, speed of what happens in it] } } */
+export const RETIME = process.env.RETIME ? JSON.parse(readFileSync(process.env.RETIME, 'utf8')) : null;
+export const BEAT = 60 / (RETIME?.bpm || 128); // every video is cut to 128 BPM unless it is re-timed
 /** 0..1 bulge that runs along a vessel once per beat; s is distance along it, len the spacing between bulges. */
 export const surge = (s, t, len) => { const f = (((s / len - t / BEAT) % 1) + 1) % 1, d = Math.min(f, 1 - f); return Math.exp(-((d / 0.15) ** 2)); };
 

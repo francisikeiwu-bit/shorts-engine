@@ -3,7 +3,7 @@ The numbers are the bars where scenes start. off-pitch: how far notes sit from t
 import sys,numpy as np
 from scipy.signal import stft
 import joins
-x=joins.load(sys.argv[1]); SR=24000; BAR=1.875; C=28/30
+x=joins.load(sys.argv[1]); SR=24000; BAR=4*joins.B; C=joins.CARD
 cuts=[float(v) for v in sys.argv[2].split(',')]
 f,t,Z=stft(x,SR,nperseg=6000,noverlap=4800); A=abs(Z); ok=(f>250)&(f<2500)
 for a,b in zip(cuts,cuts[1:]):

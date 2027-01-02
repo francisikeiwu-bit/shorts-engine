@@ -1,13 +1,15 @@
 """Look for the places where a soundtrack jumps: python pixel/joins.py file.(wav|mp4) [...]
 Nobody here can listen, so every bar is compared with the one before it: loudness, the pattern of hits, the notes, hits off the beat grid, and holes in the sound.
 Flags (worst first): LEVEL more than 5 dB from one bar to the next; HOLE more than 0.6 s at 14 dB under the track; GRID hits that leave the sixteenths; GROOVE a drum pattern that shares little with the last bar; KEY notes that share little with the last bar. One flag at a planned moment is fine, two or more in the same bar is a jump."""
+import os
 import subprocess
 import sys
 
 import numpy as np
 from scipy.signal import butter, sosfilt, stft
 
-SR, B, CARD = 24000, 60 / 128, 28 / 30
+B = 60 / float(os.environ.get("BPM", 128))
+SR, CARD = 24000, round(2 * B * 30) / 30
 BAR = 4 * B
 
 

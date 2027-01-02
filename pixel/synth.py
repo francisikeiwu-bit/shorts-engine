@@ -1,10 +1,13 @@
 """Synth kit shared by the episode soundtracks: 128 BPM, everything made here, no service and no samples."""
+import os
+
 import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, fftconvolve, sosfilt
 
 SR = 48000
-B = 60 / 128
+BPM = float(os.environ.get("BPM", 128))  # another tempo only for an episode that was re-timed (retime/*.json)
+B = 60 / BPM
 N = 0
 rnd = None
 bus = {}
