@@ -52,14 +52,21 @@ and TikTok, through Buffer. Francis does not review them first
 16. Shorts about drugs or things that go wrong end in a specific, named pathology, with each organ stage explained on the way.
     Other shorts need not.
 17. The sound was made for this version of the picture (`short.sh` refuses a different length).
-18. Every part of the story has its own sound, and the parts flow into each other (Francis 2026-12-30, 16:13, 17:09, 18:47, 18:49).
+18. The music changes only when the PERSON or the BODY changes, never because the picture moves to a new place (Francis 2027-01-02
+    15:44). Good reasons: the heart speeds up, a synapse goes out of balance, they start to feel woozy, the crisis. Write the list of
+    changes first, each with its reason: about three to five in a minute. Travelling to another organ or room in the same state keeps
+    the same music. Every change is built up to for at least two bars (filter, rising part, a layer fading in under the old one) and the
+    two fade into each other; if there is no room for a build-up, drop the change.
+    Small cues on the beat mark single events on top of that music, without changing it: each drug as it is named, each receptor
+    switching on or off, each dose. They are in key and short.
+    Within that, each state has its own sound and the states flow into each other (Francis 2026-12-30, 16:13, 17:09, 18:47, 18:49).
     One beat all the way through is wrong; so are parts that stop dead or play over each other by accident.
-    Own sound: write one small band per scene (`scene` in `pixel/synth.py`): sober, high or drunk (clearly bent: late feet, slurred
+    Own sound: write one small band per state, not per shot (`scene` in `pixel/synth.py`): sober, high or drunk (clearly bent: late feet, slurred
     tune, `seasick`, `double`), craving, the years, the damaged organ, the crisis. If he hears voices, we hear voices.
     One piece: all scenes play the same chords and the same tune at the same beat, so each can hand over to the next. A new part may
     sing over the end of the last one (`lead`) when it is in key and meant as harmony. Otherwise the old part lets go at the line.
     Proportional build: the climb starts at the first repeat, not on the last night. Every week, year and organ is a step louder, busier
-    and more torn (`dirt`) than the one before, with a new step on every cut of the montage. The named pathology is the loudest:
+    and more torn (`dirt`) than the one before, rising smoothly with the montage (small steps in level and dirt, not a new band on every cut). The named pathology is the loudest:
     at least 2 dB over every scene before it, so hold the build back (`ride`, `dirt`) and open up on the downbeat of the crisis.
     A climax may be slow: for a drug that slows the mind, make it heavier and more bent, not faster (`people` in `sound_weed.py`).
     The first high only leans a little; the distortion then creeps in and never drops back until the crisis is over.
