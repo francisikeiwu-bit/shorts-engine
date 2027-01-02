@@ -81,10 +81,9 @@ def test_mix_falls_back_to_the_recording_then_to_the_usual_way(tmp_path, monkeyp
         assert (tmp_path / "sound.wav").read_text() == want[0]
 
 
-def test_fight_tunes_only_for_a_showdown(monkeypatch, tmp_path):
+def test_no_fight_tunes(monkeypatch, tmp_path):
     monkeypatch.setattr(library, "LOG", tmp_path / "used.json")
     monkeypatch.setattr(library, "incompetech", lambda: iter(()))
     b = dict(energy=0.8, credit_room=70)
-    assert all(library.boss(s) for s in library.choose(dict(b, mood="showdown")))
     for mood in ("calm", "sad", "club", "tense"):
         assert not any(library.boss(s) or library.COVER.search(s["title"]) for s in library.choose(dict(b, mood=mood)))

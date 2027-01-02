@@ -30,8 +30,7 @@ MOOD = {
     "curious": (["Bouncy", "Mysterious", "Grooving"], ["Somber", "Aggressive", "Calming", "Epic"], ["electronica", "jazz", "funk", "world", "silent film"], (90, 132), ["electropop", "electronica", "synthpop", "groovy", "breakbeat", "upbeat"]),
     "tense": (["Suspenseful", "Driving", "Intense", "Action", "Dark"], ["Calming", "Relaxed", "Humorous", "Bright"], ["soundtrack", "electronica", "modern", "rock"], (100, 150), ["drumnbass", "action", "dark", "fast", "cinematic", "trap"]),
 }
-# boss-battle music: only for a story with a real showdown (mood "showdown"); every other mood leaves these out
-MOOD["showdown"] = (["Action", "Driving", "Intense", "Aggressive", "Epic", "Suspenseful"], ["Calming", "Relaxed", "Somber"], ["electronica", "soundtrack", "rock", "classical"], (120, 185), ["8bit", "action", "epic", "fast", "powerful", "chiptunes", "videogame"])
+# fight music never fits a story here (Francis, 2 Jan 2027)
 BOSS = re.compile(r"\b(boss|battle|duel|showdown|siege|swarm)\b", re.I)
 COVER = re.compile(r"\b(cover|remix|medley|tribute|theme from|ost)\b|battletoads|mega ?man|zelda|mario|sonic|undertale|deltarune|cuphead|funkin|touhou|pokemon|castlevania|final fantasy", re.I)  # a free licence on somebody else's tune is worth nothing
 
@@ -117,7 +116,7 @@ def choose(brief, most=12):
     for s in [*incompetech(), *jamendo()]:
         if s["id"] in gone or not OPEN.search(s["licence"]) or s.get("sings") or not 75 <= s["secs"] <= 480 or len(credit(s)) > room or s.get("genre") in ("stings", "holiday"):
             continue
-        if COVER.search(s["title"]) or (boss(s) != (brief.get("mood") == "showdown") and (boss(s) or "feel" not in s)):
+        if COVER.search(s["title"]) or boss(s):
             continue
         why, v = [], 0.0
         if "feel" in s:
