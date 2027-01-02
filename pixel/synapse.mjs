@@ -214,7 +214,7 @@ export function makeSynapse({ mol = P.dopamine, hue = null, pumps = true } = {})
     if (ev.coke > -0.6) for (const c of coke) {
       const e = ev.coke + 0.6; let x, y;
       if (c.d >= 0) { const at = 1.0 + c.d * 0.09, k = clamp(e / at); x = lerp(-30 - c.d * 25, DATS[c.d], Math.sin(k * Math.PI / 2)); y = lerp(424, BOT + 9, Math.pow(k, 5)) + Math.sin(e * 9 + c.ph) * 7 * (1 - k); const q = clamp((ev.leave || 0) * 1.5 - 0.3 - c.d * 0.18); x += q * q * 420; y += Math.sin(q * 3) * 40; if (x > W + 20) continue; } else { x = c.x0 + c.v * e; y = c.y0 + Math.sin(e * 5 + c.ph) * 7; if (x > W + 10) continue; }
-      b.glow(x, y, c.d >= 0 ? 17 : 11, [70, 140, 190], 0.6, 3); b.blit(c.d >= 0 ? BIG : MOL, x, y);
+      b.glow(x, y, c.d >= 0 ? 17 : 11, ev.cokeHue || [70, 140, 190], 0.6, 3); b.blit(ev.cokeSpr || (c.d >= 0 ? BIG : MOL), x, y);
     }
     return b;
   }
