@@ -1,0 +1,3 @@
+{"about": "The full console rebuild: pulse lead, triangle bass, noise drums. Nothing of the recording stays in.",
+ "lead": "pulse25", "double": null, "lead_at": 76, "steps": 15, "vib": 0.2, "echo": [0.3], "bass": "triangle", "chord": "pulse25", "pad": false, "inner": "pulse50", "room": 0.25, "drums": "8bit",
+ "real_drums": 0, "real_bass": 0, "pump": 0.25, "loud": -14}

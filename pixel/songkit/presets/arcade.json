@@ -1,0 +1,3 @@
+{"about": "Bright and busy: thin lead an octave up, fast chords, all console.",
+ "lead": "pulse12", "double": "pulse50", "lead_at": 81, "steps": 15, "vib": 0.3, "echo": [0.35, 0.2], "bass": "pulse50", "chord": "pulse12", "pad": false, "inner": "pulse50", "room": 0.1, "drums": "8bit",
+ "real_drums": 0, "real_bass": 0, "pump": 0.15, "loud": -14, "levels": {"arp": -29, "chords": -30}}

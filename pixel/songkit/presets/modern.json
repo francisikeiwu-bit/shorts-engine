@@ -1,0 +1,3 @@
+{"about": "Club record with a console lead: the song's own drums and bass, a wide bright lead, strong pumping.",
+ "lead": "pulse25", "double": "saw", "lead_at": 76, "steps": 0, "vib": 0.2, "echo": [0.3, 0.15], "bass": "saw", "chord": "pulse25", "pad": true, "inner": "pulse12", "room": 0.25, "drums": "16bit",
+ "real_drums": 1, "real_bass": 1, "pump": 0.5, "loud": -14}

@@ -1,0 +1,3 @@
+{"about": "Rounder lead and bigger drums over some of the song's own drums and bass.",
+ "lead": "pulse50", "double": "soft", "lead_at": 76, "steps": 0, "vib": 0.25, "echo": [0.32, 0.15], "bass": "soft", "chord": "soft", "pad": true, "inner": "pulse12", "room": 0.25, "drums": "16bit",
+ "real_drums": 0.7, "real_bass": 0.6, "pump": 0.35, "loud": -14}
