@@ -25,9 +25,9 @@ and TikTok, through Buffer. Francis does not review them first
 
 ## 3. Check every one of these on the finished file
 1. Soundtrack: its own tune, not a re-key of an earlier one, and it follows the story.
-   Set in a club or at a party: once project memory says Francis has approved the four example tracks (not before), follow the
-   workflow in `club-songs.md`. A known club song is
-   only the reference for groove, energy and structure; the melody and riff are ours, no vocals.
+   Set in a club or at a party: a famous out-of-copyright tune as a pixel club track that changes with the story, as in the
+   Mountain King version of c*ke and alcohol (Francis liked it 2027-01-02). Plan for each: `club-songs.md` in project memory.
+   Never make a new soundtrack for a short Francis already likes or that is already posted on either app.
 2. Dynamic and upbeat: something new on screen every few seconds, movement on the beat, no dead stretch.
 3. Annotated: anatomy and events labelled; every label finishes typing and stays long enough to read; none overlap or sit
    on the wrong part. Look at stills from every shot, full size.
