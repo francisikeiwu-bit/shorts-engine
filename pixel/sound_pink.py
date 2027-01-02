@@ -78,21 +78,35 @@ def full(t, m, d, g=1.0):
     pulse(t, m, d * 0.95, 0.18 * g, 0.5, -0.3, 0.005, 0.4, 2), pulse(t, m + 0.09, d * 0.95, 0.15 * g, 0.25, 0.3, 0.005, 0.4, 2), pulse(t, m + 12, d * 0.9, 0.07 * g, 0.125, 0, 0, 0, 3), strings(t, m, d, 0.03 * g, 4200)
 
 
+FLOOR = []
+
+
 def bed(s, i, k, t, root, g=1.0, foot=1.0, low=1.0, sand=1.0):
     """What every scene up to the crisis stands on, so that the night is one piece: the same kick, the same rocking bass, the same shaker."""
-    root = root - 12 if root > 46 else root
+    FLOOR.append((s, k, t, root - 12 if root > 47 else root, foot, low, sand))
+
+
+def lay_floor():
+    """All of it in one go, over the scene lines: the bass note that starts before a line is still sounding after it, and the last one before a line walks to the next root."""
+    for (s, k, t, root, foot, low, sand), nxt in zip(FLOOR, FLOOR[1:] + [None]):
+        near = next((v for v in FLOOR if 0 < v[0] - s <= 2 and v[3] != root), None)
+        one_bed(s, k, t, root, foot, low, sand)
+        if near and (near[0] - s) == 1 and low: round_bass(t, near[3] - 1 if near[3] > root else near[3] + 1, B * 0.27, 0.34 * low)
+
+
+def one_bed(s, k, t, root, foot, low, sand):
     if foot and k % 4 == 0: kick(t, foot)
     shaker(t, (0.08, 0.05, 0.13, 0.06)[k % 4] * sand)
     if low and k in (0, 3, 6, 8, 11, 14):
-        r = root + (12 if k in (3, 6, 11, 14) else 0)
-        round_bass(t, r, B * 0.4, 0.44 * low), tri(t, r, B * 0.4, 0.2 * low)
+        r, d = root + (12 if k in (3, 6, 11, 14) else 0), B * (0.72 if k in (0, 3, 8, 11) else 0.48)
+        round_bass(t, r, d, 0.42 * low), tri(t, r, d, 0.19 * low)
 
 
 # ---- the scenes ----
 def booth(src, tired=0.0, out=False):
     """The club booth: a bouncing bass, claps, a music box. tired: the second visit, lower and duller. out: the last line, ends at home."""
     def play(a, b):
-        L = Line(a, src, 1, -2 if tired else 0)
+        L = Line(a, src)
         for s, i, k, t, p in go(a, b):
             root, ns = L.chord(s)
             bed(s, i, k, t, root, foot=1 - 0.15 * tired, sand=1 - 0.5 * tired)
@@ -139,7 +153,7 @@ def dye(a, b):
 
 def three(a, b):
     """Three strangers in the blood: the tune is passed from voice to voice, half a bar each, over a broken beat."""
-    L = Line(a, 4)
+    L = Line(a, 5)
     for s, i, k, t, p in go(a, b):
         root, ns = L.chord(s)
         bed(s, i, k, t, root, foot=1.0)
@@ -165,8 +179,8 @@ def gates(a, b):
 
 def pour(a, b):
     """M*MA: the light comes on. Wide chords in the major, pushed along by the off-beat, the tune in thirds, and more of everything each half bar."""
-    L = Line(a, 5, 1)
-    chords = ((43, (55, 59, 62)), (50, (54, 57, 62)), (48, (55, 60, 64)), (47, (54, 59, 63)))
+    L = Line(a, 4)
+    chords = ((43, (55, 59, 62)), (50, (54, 57, 62)), (48, (55, 60, 64)), (43, (55, 59, 62)))
     for s, i, k, t, p in go(a, b):
         root, ns = chords[i // 8]
         bed(s, i, k, t, root, foot=0.9 + 0.15 * p)
@@ -188,7 +202,7 @@ def awake(a, b):
         hat(t, 0.13 if i % 2 else 0.08, 0.03)
         tri(t, root + 12 * (i % 2), B * 0.16, 0.22)
         n = L.note(s)
-        if n: tick(t, n[0], n[1], 1.35)
+        if n: tick(t, n[0], n[1], 1.75)
         elif i % 2 == 0: pulse(t, 88, 0.03, 0.06, 0.125, 0.5 * (-1) ** (i // 2), 0, 0, 30)
 
 
@@ -280,15 +294,15 @@ def nerves(a, b):
 
 
 def locked(a, b):
-    """Stiff: the whole band clenched on one chord, harder and closer together, while a siren of strings is wound up under it. The last beat is all roll."""
+    """Stiff: the whole band clenched on the one chord that wants to go home (B seventh), harder and closer together, while a siren of strings is wound up under it. The last beat is all roll."""
     n = round((b - a) * 16)
     hits = {0, 4, 7, 10, 12, 14, 16, 17, 18, 19, 20, 21, 22, 23}
     for s, i, k, t, p in go(a, b):
-        if i in hits: kick(t, 1.1), stab(t, B * 0.22, [58, 61, 64, 70], 0.1 + 0.05 * p, 2600 + 3000 * p), reese(t, 46, B * 0.24, 0.65, 1100), snare(t, 0.3 + 0.25 * p)
+        if i in hits: kick(t, 1.1), stab(t, B * 0.22, [59, 63, 66, 69], 0.1 + 0.05 * p, 2600 + 3000 * p), reese(t, 47, B * 0.24, 0.65, 1100), snare(t, 0.3 + 0.25 * p)
         if i >= 16: hat(t, 0.15)
         if i >= n - 4: snare(t + B / 8, 0.5)
-        if i % 4 == 0: strings(t, 70 + i // 4, 1.02 * B, 0.05 + 0.04 * p, 3600), strings(t, 64 + i // 4, 1.02 * B, 0.05 + 0.03 * p, 3600)
-        if i in (2, 5, 8, 11, 13, 15): tick(t, 82, B * 0.25, 1.2, 1)
+        if i % 4 == 0: strings(t, (71, 72, 74, 75, 77, 78)[i // 4], 1.02 * B, 0.05 + 0.04 * p, 3600), strings(t, (63, 64, 66, 66, 69, 71)[i // 4], 1.02 * B, 0.05 + 0.03 * p, 3600)
+        if i in (2, 5, 8, 11, 13, 15): tick(t, 83, B * 0.25, 1.2, 1)
 
 
 def syndrome(a, b):
@@ -351,27 +365,49 @@ def clearing(a, b):
         if n: bell(t, n[0] + 12, n[1], 1.3), pulse(t, n[0], n[1], 0.05, 0.5, 0, 0.004, 0, 1.4, 2400)
 
 
-scene(0, 1.5, booth(0))
-scene(1.5, 3.5, lines)
-scene(3.5, 5, dye)
-scene(5, 7, three)
-scene(7, 9, gates)
-scene(9, 11, pour)
-scene(11, 12.5, awake)
-scene(12.5, 14.5, floor_)
-scene(14.5, 15.5, racing)
-scene(15.5, 17, booth(4, 0.9))
-scene(17, 18.5, climbing)
-scene(18.5, 20.5, flooding)
-scene(20.5, 22, trembling)
-scene(22, 23.5, nerves)
-scene(23.5, 25, locked)
-scene(25, 27, syndrome)
-scene(27, 27.5, down)
-scene(27.5, 29, floorboards)
-scene(29, 31, cooling)
-scene(31, 33, clearing)
-scene(33, 35, booth(6))
+# ---- the joins: nothing stops at a line ----
+def swell(b, ns, g=1.0, before=0.5, after=0.6):
+    """A chord both sides share, breathing in before the line and out after it."""
+    d = (before + after) * BAR
+    x = tt(d)
+    k = x / d
+    top = before / (before + after)
+    e = np.where(k < top, np.sin(np.pi / 2 * k / top) ** 2, np.maximum(0, np.cos(np.pi / 2 * (k - top) / (1 - top))) ** 1.5)
+    for n, m in enumerate(ns):
+        p = 2 * np.pi * hz(m) * x
+        v = sum(np.sin(q * p * (1 + 0.0015 * w) + w) / q for q in range(1, 9) for w in (-1, 1))
+        put("synth", at(b) - before * BAR, v * np.clip(e, 0, 1), 0.021 * g, 0.5 * (-1) ** n)
+
+
+def run_in(b, ms, voice, g=0.6):
+    """The next scene's own voice comes in early and walks up to its first note."""
+    for q, m in enumerate(ms):
+        voice(at(b) - (len(ms) - q) * B / 4, m, B / 4, g * (0.55 + 0.45 * (q + 1) / len(ms)))
+
+
+def brush(b, g=1.0):
+    """A breath drawn in and let go: no hole above the drums."""
+    for t0, d, e in ((at(b) - B, B, lambda k: k ** 2), (at(b), 1.6 * B, lambda k: (1 - k) ** 2.5)):
+        x = tt(d)
+        put("fx", t0, flt(rnd.standard_normal(len(x)), "band", [2500, 9000]) * e(x / d), 0.05 * g)
+
+
+thin = lambda t, m, d, g: pulse(t, m, d * 0.95, 0.17 * g, 0.25, 0.15, 0, 0, 4)
+JOINS = [  # (bar, the chord both sides share, the walk into the next scene, its voice, how strong)
+    (1.5, (64, 67, 71), (67, 69, 71, 74), bell, 1.0), (3.5, (59, 64, 67), (76, 79, 81, 83), bell, 1.2), (5, (59, 64, 67), (67, 69, 71, 74), full, 1.0),
+    (7, (52, 59, 64), (71, 69, 67, 66), numb, 1.7), (9, (55, 59, 64), (55, 59, 62, 66), thin, 1.7), (11, (59, 64, 67), (76, 74, 76, 74), tick, 1.5),
+    (12.5, (59, 64, 67), (71, 74, 75, 78), full, 1.8), (14.5, (57, 60, 64), (76, 75, 74, 73), thin, 1.2), (15.5, (55, 59, 64), (71, 69, 67, 66), warm, 1.4),
+    (17, (53, 60, 65), (62, 64, 65, 67), warm, 1.2), (18.5, (55, 62, 67), (68, 69, 70, 72), full, 1.7), (20.5, (56, 63, 68), (74, 75, 76, 77), thin, 1.0),
+    (22, (57, 64, 69), (84, 86, 88, 91), thin, 1.0), (23.5, (59, 66, 71), (71, 74, 78, 81), thin, 1.7), (25, (59, 63, 69), (75, 78, 81, 83), full, 1.0)]
+scene(0, 1.5, booth(0), 0.3)
+for a_, b_, part in ((1.5, 3.5, lines), (3.5, 5, dye), (5, 7, three), (7, 9, gates), (9, 11, pour), (11, 12.5, awake), (12.5, 14.5, floor_), (14.5, 15.5, racing), (15.5, 17, booth(4, 0.9)), (17, 18.5, climbing),
+                     (18.5, 20.5, flooding), (20.5, 22, trembling), (22, 23.5, nerves), (23.5, 25, locked), (25, 27, syndrome), (27, 27.5, down), (27.5, 29, floorboards), (29, 31, cooling), (31, 33, clearing), (33, 35, booth(6))):
+    scene(a_, b_, part, 0.35)
+for b_, ns_, walk, voice_, g_ in JOINS:
+    swell(b_, ns_, g_), run_in(b_, walk, voice_), brush(b_, 0.8)
+swell(27, (64, 67, 71), 1.4, 0.3, 0.9), swell(27.5, (52, 59, 64), 1.6, 0.4, 1.2)
+swell(29, (55, 59, 62, 66), 2.2, 0.9, 1.0), run_in(29, (62, 66, 67, 71, 74, 78), bell, 0.45), swell(31, (59, 64, 67), 1.8, 0.7, 0.9), swell(33, (59, 63, 66), 1.4, 0.7, 0.5)
+lay_floor()
 
 
 # ---- what happens on top ----
@@ -384,10 +420,11 @@ def sniff(t0, d, g=0.3):
 sniff(at(1.5) + 0.75, 0.85), sniff(at(1.5) + 1.85, 0.8), sniff(at(15.5) + 0.45, 0.6, 0.26), sniff(at(15.5) + 1.15, 0.6, 0.3)
 for i, b0 in enumerate((0.55, 0.9, 1.25, 1.6)): boom(at(7) + b0, 0.25)  # the plugs land
 riser(at(12), 0.5 * BAR, 0.45), boom(at(12.5), 0.7), riser(at(17.5), BAR, 0.35), boom(at(18.5), 0.5), riser(at(23.5), 1.5 * BAR, 0.8), boom(at(25), 1.2), boom(at(26), 0.6), boom(at(27.5), 0.9), riser(at(32.25), 0.75 * BAR, 0.4), boom(at(33), 0.4)
-sweep(curve((0, 12000), (1.5, 12000), (3.4, 9000), (3.6, 7000), (5, 8000), (6.9, 7000), (7.2, 2200), (8.8, 2400), (9.3, 7000), (11, 12000), (12.5, 14000), (15.3, 12000), (15.6, 5000), (17, 5500), (18.5, 11000), (22, 14000), (25, 16000), (27, 16000), (27.7, 1600), (29, 2200), (31, 9000), (33, 12000), (35, 12000)), "synth", "bass")
+LOUD = [(0, 1.0), (1.2, 1.0), (1.8, 0.9), (3.3, 0.9), (3.8, 1.3), (4.9, 1.2), (5.5, 0.85), (9, 0.85), (10, 0.72), (10.9, 0.72), (11.3, 1.15), (12.2, 1.05), (12.8, 0.72), (14.2, 0.75), (14.8, 1.15), (15.6, 1.0), (17, 0.85), (18.5, 0.75), (22, 0.75), (23.5, 0.72), (24.9, 0.74), (25.05, 0.88), (27.2, 0.9), (28, 1.05), (29, 1.15), (31, 1.15), (33, 1.0), (35, 1.0)]
+sweep(curve((0, 12000), (2.5, 12000), (4.5, 9000), (6, 9000), (7.8, 3200), (8.4, 3200), (9.8, 9000), (12.5, 14000), (14.5, 13000), (16.2, 7500), (17, 8000), (19, 12000), (22, 14000), (25, 16000), (27, 16000), (28.1, 2600), (29, 3600), (31, 9000), (33, 12000), (35, 12000)), "synth", "bass")
 seasick(curve((0, 0), (5, 0), (7, 0.05), (7.5, 0.3), (8.8, 0.3), (9.2, 0), (12.5, 0), (14.5, 0.12), (17, 0.15), (20.5, 0.2), (23.5, 0.3), (25, 0.5), (27, 0.5), (28, 0.3), (29.5, 0), (35, 0)), "synth")
 dirt(curve((0, 0), (12.5, 0), (14.5, 0.1), (15.5, 0.05), (18.5, 0.12), (22, 0.3), (24.9, 0.5), (25.05, 0.75), (27.2, 0.75), (27.7, 0.05), (29, 0), (35, 0)), "synth", "bass")
-ride(curve((0, 1.0), (1.5, 1.0), (3.4, 1.0), (3.6, 1.1), (5, 0.8), (7, 0.9), (9, 0.72), (11, 0.8), (11.2, 1.05), (12.4, 1.05), (12.55, 0.8), (14.5, 0.8), (15.5, 0.8), (17, 0.78), (18.5, 0.72), (20.5, 0.78), (22, 0.78), (23.5, 0.7), (24.9, 0.74), (25.05, 0.88), (27.3, 0.9), (27.6, 1.0), (29, 1.15), (31, 1.15), (33, 1.0), (35, 1.0)), "kick", "synth", "bass", "fx")
+ride(curve(*LOUD), "kick", "synth", "bass", "fx")
 LEVEL = dict(kick=0.8, bass=1.25, synth=1.45, fx=1.0)
 balance(**LEVEL)
 
