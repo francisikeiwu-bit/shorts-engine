@@ -69,18 +69,19 @@ and TikTok, through Buffer. Francis does not review them first
 ## 4. Queue it
 - `upload_asset` with the exact file size, `curl -X PUT --data-binary @file URL`, then `create_post` with `customScheduled`.
 - TikTok: `schedulingType: automatic`, `thumbnailOffset: 200` (the title card).
-- YouTube: `schedulingType: notification` (the free plan refuses automatic): type `short`, `categoryId` 27, title = caption.
+- YouTube: `schedulingType: automatic` (since 2 January 2027, Buffer Essentials). Only if Buffer refuses it because of the plan, use
+  `notification` and tell Francis the exact error. Type `short`, `categoryId` 27, title = caption.
 - Caption and YouTube title: 100 characters or less each, counting hashtags and spaces (Francis 2026-12-31). Count them with
   `len()` before queueing. Three hashtags, no claims of treatment or diagnosis.
-- Free plan: 10 queued posts per channel.
+- If the plan falls back to free: 10 queued posts per channel and no automatic YouTube.
 
 ## 5. Afterwards
 Update `shorts-log.md` and `posting.md`, commit and push the episode code, and tell Francis in one or two lines what is queued.
 Check that the previous day's posts went out; report failures.
 
 Storage (Francis said yes to this, 2026-12-30 14:54 UTC): delete the project copy of a short (`body-brain/NAME-post.mp4`) once it has
-been live for a week on BOTH TikTok and YouTube. Check both first: a YouTube post only goes live when Francis taps it, so a sent
-reminder is not proof. Its code must be committed and pushed before the copy goes. This never covers films, drafts (the ADHD
+been live for a week on BOTH TikTok and YouTube. Check both first: an automatic YouTube post has a public link once it is live;
+for the phone reminders used up to 1 January 2027, sent is not proof, so look at the channel page. Its code must be committed and pushed before the copy goes. This never covers films, drafts (the ADHD
 remake) or anything else.
  If a plan limit stops the run, queue what passed and stop.
 
