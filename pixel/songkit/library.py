@@ -1,6 +1,6 @@
 """Songs from the open libraries, looked up fresh for every short. Only songs whose licence allows remixing and use on a channel that earns are taken;
 the credit travels with the sound. A song used once is not used again (the log)."""
-import html
+import gzip
 import json
 import os
 import re
@@ -12,23 +12,36 @@ from pathlib import Path
 
 from common import HOME
 
-LOG = Path(os.environ.get("SONGKIT_LOG", HOME / "used.json"))
+SHARED = Path("/mnt/project-files/body-brain")  # kept between nights, unlike the machine's own disk
+LOG = Path(os.environ.get("SONGKIT_LOG") or (SHARED / "music-log.json" if SHARED.is_dir() else HOME / "used.json"))
 INC = "https://incompetech.com/music/royalty-free/"
 GENRE = {2: "african", 3: "blues", 4: "classical", 5: "contemporary", 6: "disco", 7: "electronica", 8: "funk", 9: "holiday", 10: "horror", 11: "jazz", 12: "latin", 13: "modern", 14: "musical", 15: "polka",
          16: "pop", 18: "reggae", 19: "rock", 20: "silent film", 21: "ska", 22: "soundtrack", 23: "stings", 24: "unclassifiable", 25: "world", 26: "urban"}
-# what a mood asks of a song: feelings wanted, feelings that spoil it, genres, tempo, words for ccMixter
+# what a mood asks of a song: feelings wanted, feelings that spoil it, genres, tempo, words for Jamendo, the best fit first
 MOOD = {
-    "club": (["Grooving", "Driving", "Intense", "Bouncy", "Aggressive"], ["Calming", "Relaxed", "Somber", "Humorous"], ["electronica", "disco", "funk", "urban", "african", "latin"], (98, 135), ["house", "club", "dance", "hip_hop"]),
-    "funny": (["Humorous", "Bouncy", "Bright"], ["Dark", "Somber", "Eerie", "Calming"], ["funk", "jazz", "silent film", "polka", "ska", "latin"], (95, 150), ["funky", "quirky", "swing"]),
-    "sad": (["Somber", "Calming", "Relaxed"], ["Humorous", "Bouncy", "Aggressive", "Epic"], ["contemporary", "classical", "blues", "soundtrack"], (60, 100), ["sad", "soul", "piano"]),
-    "dark": (["Dark", "Mysterious", "Driving", "Suspenseful", "Unnerving"], ["Bright", "Humorous", "Calming", "Uplifting"], ["electronica", "soundtrack", "modern", "horror"], (80, 130), ["dark", "trip_hop", "industrial"]),
-    "calm": (["Calming", "Relaxed", "Mystical", "Uplifting"], ["Aggressive", "Intense", "Unnerving", "Humorous", "Eerie"], ["contemporary", "electronica", "world", "classical"], (65, 105), ["chill", "downtempo", "lofi"]),
-    "gym": (["Aggressive", "Driving", "Intense", "Action"], ["Calming", "Relaxed", "Somber", "Humorous"], ["rock", "electronica", "urban", "funk"], (90, 150), ["hip_hop", "trap", "breakbeat"]),
-    "smooth": (["Grooving", "Relaxed", "Bright"], ["Eerie", "Unnerving", "Humorous", "Aggressive"], ["funk", "jazz", "disco", "reggae", "latin", "african"], (80, 118), ["funky", "soul", "r_and_b"]),
-    "hopeful": (["Uplifting", "Bright", "Driving", "Epic"], ["Dark", "Eerie", "Somber", "Humorous"], ["pop", "electronica", "contemporary", "soundtrack"], (90, 130), ["uplifting", "upbeat", "pop"]),
-    "curious": (["Bouncy", "Mysterious", "Grooving"], ["Somber", "Aggressive", "Calming", "Epic"], ["electronica", "jazz", "funk", "world", "silent film"], (90, 132), ["electronic", "funky", "groove"]),
-    "tense": (["Suspenseful", "Driving", "Intense", "Action", "Dark"], ["Calming", "Relaxed", "Humorous", "Bright"], ["soundtrack", "electronica", "modern", "rock"], (100, 150), ["dark", "drum_n_bass", "intense"]),
+    "club": (["Grooving", "Driving", "Intense", "Bouncy", "Aggressive"], ["Calming", "Relaxed", "Somber", "Humorous"], ["electronica", "disco", "funk", "urban", "african", "latin"], (98, 135), ["house", "dance", "deephouse", "edm", "party", "techno", "disco", "energetic", "trance"]),
+    "funny": (["Humorous", "Bouncy", "Bright"], ["Dark", "Somber", "Eerie", "Calming"], ["funk", "jazz", "silent film", "polka", "ska", "latin"], (95, 150), ["quirky", "fun", "happy", "funk", "80s"]),
+    "sad": (["Somber", "Calming", "Relaxed"], ["Humorous", "Bouncy", "Aggressive", "Epic"], ["contemporary", "classical", "blues", "soundtrack"], (60, 100), ["sad", "melancholic", "emotional", "soul", "neoclassical"]),
+    "dark": (["Dark", "Mysterious", "Driving", "Suspenseful", "Unnerving"], ["Bright", "Humorous", "Calming", "Uplifting"], ["electronica", "soundtrack", "modern", "horror"], (80, 130), ["dark", "triphop", "industrial", "darkwave", "synthwave", "trap"]),
+    "calm": (["Calming", "Relaxed", "Mystical", "Uplifting"], ["Aggressive", "Intense", "Unnerving", "Humorous", "Eerie"], ["contemporary", "electronica", "world", "classical"], (65, 105), ["peaceful", "chillout", "lofi", "downtempo", "dreamy", "soft"]),
+    "gym": (["Aggressive", "Driving", "Intense", "Action"], ["Calming", "Relaxed", "Somber", "Humorous"], ["rock", "electronica", "urban", "funk"], (90, 150), ["trap", "energetic", "hiphop", "breakbeat", "aggressive", "powerful"]),
+    "smooth": (["Grooving", "Relaxed", "Bright"], ["Eerie", "Unnerving", "Humorous", "Aggressive"], ["funk", "jazz", "disco", "reggae", "latin", "african"], (80, 118), ["rnb", "soul", "funk", "groovy", "acidjazz", "lounge", "sexy"]),
+    "hopeful": (["Uplifting", "Bright", "Driving", "Epic"], ["Dark", "Eerie", "Somber", "Humorous"], ["pop", "electronica", "contemporary", "soundtrack"], (90, 130), ["uplifting", "inspirational", "upbeat", "happy", "pop"]),
+    "curious": (["Bouncy", "Mysterious", "Grooving"], ["Somber", "Aggressive", "Calming", "Epic"], ["electronica", "jazz", "funk", "world", "silent film"], (90, 132), ["electropop", "electronica", "synthpop", "groovy", "breakbeat", "upbeat"]),
+    "tense": (["Suspenseful", "Driving", "Intense", "Action", "Dark"], ["Calming", "Relaxed", "Humorous", "Bright"], ["soundtrack", "electronica", "modern", "rock"], (100, 150), ["drumnbass", "action", "dark", "fast", "cinematic", "trap"]),
 }
+# boss-battle music: only for a story with a real showdown (mood "showdown"); every other mood leaves these out
+MOOD["showdown"] = (["Action", "Driving", "Intense", "Aggressive", "Epic", "Suspenseful"], ["Calming", "Relaxed", "Somber"], ["electronica", "soundtrack", "rock", "classical"], (120, 185), ["8bit", "action", "epic", "fast", "powerful", "chiptunes", "videogame"])
+BOSS = re.compile(r"\b(boss|battle|duel|showdown|siege|swarm)\b", re.I)
+COVER = re.compile(r"\b(cover|remix|medley|tribute|theme from|ost)\b|battletoads|mega ?man|zelda|mario|sonic|undertale|deltarune|cuphead|funkin|touhou|pokemon|castlevania|final fantasy", re.I)  # a free licence on somebody else's tune is worth nothing
+
+
+def boss(s):
+    """Is this a fight tune? By its title, or chip music that is tagged as action."""
+    t = set(s.get("tags", []))
+    return bool(BOSS.search(s["title"])) or bool(t & {"8bit", "chiptunes"}) and bool(t & {"action", "epic", "powerful"})
+
+
 KNOWN = "Bach Beethoven Mozart Tchaikovsky Grieg Brahms Chopin Vivaldi Strauss Bizet Rossini Offenbach Satie Debussy Dvorak Mussorgsky Handel Pachelbel Joplin Saint-Saens Wagner Liszt Schubert Traditional Folk".split()
 OPEN = re.compile(r"creativecommons\.org/(licenses/by/[1-4]\.[05]|publicdomain/(zero|mark)/1\.0)", re.I)  # no NC, no ND, no SA
 
@@ -66,22 +79,13 @@ def incompetech():
                    liked=0.5 * bool(p.get("video")) + 0.5 * bool(p.get("itunes")))
 
 
-def ccmixter(tags):
-    for tag in tags:
-        for lic in ("by", "pd"):
-            q = urllib.parse.urlencode(dict(f="json", tags=f"instrumental+{tag}", type="all", lic=lic, sort="score", limit=20), safe="+")
-            try:
-                found = json.loads(_get(f"https://ccmixter.org/api/query?{q}"), strict=False)
-            except (OSError, ValueError):
-                continue
-            for u in found:
-                mp3 = next((f for f in u["files"] if f["download_url"].lower().endswith(".mp3") and _seconds(f["file_format_info"].get("ps"))), None)
-                t = u["upload_tags"].lower()
-                if not mp3 or "vocals" in t or "acappella" in t or "sample," in t or u["upload_extra"].get("nsfw") not in (False, "false", None):
-                    continue
-                name, who = html.unescape(u["upload_name"]), html.unescape(u["user_real_name"])
-                yield dict(id=f"ccmixter:{u['upload_id']}", title=name, by=who, url=mp3["download_url"], page=u["file_page_url"], licence=u["license_url"], credit_full=f'"{name}" by {who} ({u["file_page_url"]}), {u["license_url"]}', bpm=_bpm(u["upload_extra"].get("bpm")),
-                           secs=_seconds(mp3["file_format_info"]["ps"]), feel=[], genre="", words=t.replace("_", " "), year=int((re.search(r"(19|20)\d\d", u["upload_date_format"]) or [2000])[0]), sings=False, liked=min(1.0, int(u.get("upload_num_scores") or 0) / 40), tag=tag)
+def jamendo():
+    """Instrumental songs by independent artists, all CC BY (jamendo.json.gz: id, title, artist, seconds, year, licence, speed, genres, moods, instruments)."""
+    for i, name, who, secs, year, lic, speed, ge, va, ins in json.loads(gzip.decompress((Path(__file__).parent / "jamendo.json.gz").read_bytes())):
+        page = f"https://www.jamendo.com/track/{i}"
+        url = f"https://creativecommons.org/licenses/{lic}/"
+        yield dict(id=f"jamendo:{i}", title=name, by=who, url=f"https://prod-1.storage.jamendo.com/download/track/{i}/mp32/", page=page, licence=url, credit_full=f'"{name}" by {who} ({page}), {url}', bpm=0.0, speed=speed, secs=secs,
+                   tags=ge + va, words=" ".join([name, *ge, *va, *ins]), year=int(year), liked=0)
 
 
 def credit(s):
@@ -110,18 +114,23 @@ def choose(brief, most=12):
     past = used()
     gone, recent = {u["id"] for u in past}, [u.get("by") for u in past[-3:]]
     out = []
-    for s in [*incompetech(), *ccmixter(tags)]:
-        if s["id"] in gone or not OPEN.search(s["licence"]) or s["sings"] or not 75 <= s["secs"] <= 480 or len(credit(s)) > room or s["genre"] in ("stings", "holiday"):
+    for s in [*incompetech(), *jamendo()]:
+        if s["id"] in gone or not OPEN.search(s["licence"]) or s.get("sings") or not 75 <= s["secs"] <= 480 or len(credit(s)) > room or s.get("genre") in ("stings", "holiday"):
+            continue
+        if COVER.search(s["title"]) or (boss(s) != (brief.get("mood") == "showdown") and (boss(s) or "feel" not in s)):
             continue
         why, v = [], 0.0
-        if s["feel"]:
+        if "feel" in s:
             good, bad = [f for f in s["feel"] if f in want], [f for f in s["feel"] if f in spoil]
             v += sum(1.0 / (1 + want.index(f) * 0.35) for f in good) - 1.0 * len(bad)
             why += good
         else:
-            v += 1.1 - 0.2 * tags.index(s["tag"])
-            why.append(s["tag"].replace("_", " "))
-        if s["genre"] in genres:
+            good = sorted({t for t in s["tags"] if t in tags}, key=tags.index)
+            if not good or set(s["tags"]) & {"ambient", "drone", "experimental", "avantgarde", "soundscape", "abstract"}:
+                continue
+            v += sum(1.25 / (1 + 0.12 * tags.index(t)) for t in good[:3]) + (0.3 if s["speed"] in (("high", "veryhigh") if lo >= 88 else ("low", "medium")) else 0)
+            why += good
+        if s.get("genre") in genres:
             v += 0.9 - 0.08 * genres.index(s["genre"])
             why.append(s["genre"])
         b = s["bpm"]
@@ -129,7 +138,7 @@ def choose(brief, most=12):
             off = min(max(0, lo - x, x - hi) for x in (b, b / 2 if b > 150 else b))
             v -= off / 25
             why.append(f"{b:.0f} BPM")
-        else:
+        elif "feel" in s:
             v -= 0.3
         both = story & set(re.findall(r"[a-z]{4,}", s["words"].lower()))
         v += 0.35 * min(2, len(both))

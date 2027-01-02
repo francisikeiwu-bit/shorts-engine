@@ -110,7 +110,7 @@ def understand(song, redo=None, hook_at=None, hook_bars=None, hook_part=None, no
     return got, took
 
 
-def make(song, scenes=None, style="8bit", out="out", *, length=None, video=None, ai=False, notes=None, credit="", redo=None, hook_at=None, hook_bars=None, hook_part=None, name=None):
+def make(song, scenes=None, style="8bit", out="out", *, length=None, video=None, notes=None, credit="", redo=None, hook_at=None, hook_bars=None, hook_part=None, name=None):
     """The whole thing. Writes NAME.wav (and NAME.mp4 when a video is given), notes.json, notes.mid and report.json into `out`; returns the report."""
     t0, out = time.time(), Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -123,12 +123,7 @@ def make(song, scenes=None, style="8bit", out="out", *, length=None, video=None,
     L, sc = scenes_of(spec, length)
     plan = lay(got["grid"], got["passages"], sc, L)
     parts, t = Path(got["parts"]), time.time()
-    layer = None
-    if ai:
-        import ailayer
-        layer = ailayer.layer(got, plan, parts.parent)
-        took["ai"], t = round(time.time() - t, 1), time.time()
-    tracks = produce.play(got, plan, st, L, parts, layer)
+    tracks = produce.play(got, plan, st, L, parts)
     y, lead = produce.mix(tracks, got, plan, st, song)
     took["play_and_mix"], t = round(time.time() - t, 1), time.time()
     name = name or f"{Path(song).stem}-{style if isinstance(style, str) else 'custom'}"
@@ -176,7 +171,6 @@ if __name__ == "__main__":
     a.add_argument("--style", default="8bit", help="8bit, 16bit, arcade, modern, original, or any file name in presets/")
     a.add_argument("--out", default="out")
     a.add_argument("--video", help="also write this video with the new sound")
-    a.add_argument("--ai", action="store_true", help="add the AI supporting layer (needs setup --ai)")
     a.add_argument("--notes", help="a corrected notes.json or notes.mid")
     a.add_argument("--credit", default="", help="optional, copied into the report")
     a.add_argument("--redo", choices=STAGES[1:])
